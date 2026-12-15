@@ -2261,3 +2261,56 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 **Testes adicionados pelo testador:** nenhum.
 
 **Falhas encontradas:** nenhuma.
+
+### DS-040 · Auditoria final de acessibilidade (WCAG 2.1 AA) — Relatório 5 — 2026-12-15
+
+- **Commit testado:** da36756 (confirmado com `git log`, no histórico de `develop`; HEAD = 2ee6275). `git status --short` vazio antes de começar. Não mudei de branch.
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, stylelint, Prettier) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 99, example 28; zero falhas) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes) | ✔ |
+| Reflow | `pnpm test:a11y:reflow` (33 suites, 233 testes) | ✔ |
+| Alturas e alvos | `pnpm test:a11y:sizes` (33 suites, 233 testes) | ✔ |
+| Tamanho | `pnpm size` (código 0; todos os exports < 5 kB, `DataTable` 3,38 kB; CSS 8,66 kB de 15 kB) | ✔ |
+| Storybook | `pnpm --filter ./apps/docs build-storybook` | ✔ |
+| Browser | um só `node apps/docs/coverage/qa/run.mjs` (`http-server` com `spawn`, `wait-on`, Playwright por `createRequire` de `apps/docs/package.json`, `axe-playwright`, servidor morto num `finally`) e um segundo script para o teclado; 11 páginas x 2 temas x 320px e 1280px | ✔ (ver abaixo) |
+| Pasta temporária | `rm -r apps/docs/coverage/qa` | apagada; `git status --short` só com o workflow |
+
+**Falha 1 do relatório 4 (tabelas da página de conformidade): corrigida.** `iframe.html?id=accessibility-conformance--docs&viewMode=docs`, dois temas (`globals=theme` e `data-theme` no `<html>`), 320px e 1280px (4 casos, todos ✔):
+- Há uma `<table>` real (a outra tabela é a `ArgTypes` oculta do Storybook), com as 6 colunas (Component, ARIA roles and attributes, APG pattern, Keys, WCAG 2.1 AA, Verified by) e 26 linhas no `tbody`; a primeira coluna lista todos os exports de `index.ts` (agrupados por componente: Button, IconButton, Field…, Input, Textarea, Checkbox, RadioGroup/Radio, Switch, Select…, Dialog…, DropdownMenu…, Popover…, Tooltip…, Toast…, Alert, Badge, Spinner, Skeleton, Stack/Grid/GridItem, Card…, Tabs…, Accordion…, Table…/useTableSort, Pagination/usePagination, DataTable, VisuallyHidden). Zero ocorrências de `| ---` no texto. Capturas lidas (320px com focus e 1280px): legíveis, sem sobreposição.
+- Axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`): sem violações nos 4 casos. Consola sem erros.
+- Reflow: `scrollWidth` da página = 320px a 320px (antes 943px). A região da tabela tem 923px de conteúdo para 280px visíveis e `overflow-x: auto`; a 1280px cabe (1000px).
+- Região com scroll (`ScrollableTable`): `role="region"`, `aria-label="Table"`, `tabindex="0"`. Teclado: Tab chega à região (`:focus-visible` verdadeiro, `outline: solid 2px rgb(29, 78, 216)`, offset 2px; contraste 6,70:1 sobre branco); 30 x ArrowRight leva `scrollLeft` ao máximo (643px) e 40 x ArrowLeft volta a 0, com o focus a manter-se na região; Tab seguinte sai da região e Shift+Tab volta (sem armadilha). Home/End dão scroll vertical da página (comportamento do Chromium para contentores, não é defeito).
+- Contraste do texto de todas as células: mínimo 12,04:1.
+- Os testes novos (`accessibility.test.ts`, "Storybook MDX configuration", 3 casos) estão no `pnpm test` verde e verificam `remark-gfm` nas opções do `addon-docs`, `addon-essentials` com `docs: false` e a região com scroll no CSS (não são triviais: falham se o plugin for retirado, segundo o registo do programador; li o código e as asserções verificam as opções reais de `main.ts`).
+
+**Sem regressões nas outras páginas (320px e 1280px, dois temas):**
+- Fundações (`Colors`, `Semantic`, `Spacing`, `Shadows`, `Theme`): sem scroll horizontal, axe sem violações, consola limpa, nos 4 casos de cada página.
+- `Getting started`: a 1280px sem violações e sem scroll horizontal (dois temas). A 320px a página não tem scroll horizontal, mas o axe assinala `scrollable-region-focusable` (6 nós) nas áreas de scroll dos blocos de código do `<Source>` do Storybook (`.docblock-source … [data-radix-scroll-area-viewport]`), nos dois temas. Ver nota 1: não é causada por esta iteração.
+- Páginas `docs` de componentes (`Button`, `Table`, `DataTable`, `Icons`, amostra): as tabelas `ArgTypes` não usam o `ScrollableTable` (0 regiões criadas), por isso a alteração não as afeta. Têm scroll horizontal a 320px e violações axe do Storybook/stories (`aria-allowed-attr` nos controlos do `ArgTypes`, `button-name`, `nested-interactive`, contraste no tema escuro simulado), mas iguais a 1280px e com origem em elementos que a alteração não toca (ver nota 2).
+
+**Critérios de aceitação:**
+- [x] Página "Accessibility/Conformance" com tabelas legíveis, uma linha por componente, com todas as colunas pedidas: verificado no browser (acima); o conteúdo das linhas (`focusableWhenDisabled` em `Button`/`IconButton`, `play` com `userEvent` da DS-054) está visível na captura de 1280px.
+- [x] Teclado, `pnpm test:a11y` e `DarkTheme`, reflow, movimento, alturas, alvos 24px, linhas de `Button`/`IconButton`/`Pagination`, `LongWord`: `pnpm test` (inclui `keyboard-coverage.test.ts`, `motion.test.ts`, `accessibility.test.ts`), `pnpm test:a11y`, `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` repetidos nesta iteração, todos verdes.
+- [x] Revisão visual do DataTable (a) a (d) e teclado manual de Select, Dialog, DropdownMenu, Popover, Tooltip e DataTable: feitos no relatório 4 sem defeitos. O código do DataTable e dos componentes não mudou desde então (a iteração 2 só toca em `apps/docs/.storybook`, `accessibility.test.ts`, `package.json` e lockfile); `pnpm test:a11y` e `pnpm test:a11y:reflow` (que correm `checkDataTable` nos dois temas) continuam verdes. Não repeti os pontos manuais.
+- [x] Changeset `patch` e G1 a G3: o commit só toca em `apps/docs` (sem alteração a componentes, logo sem changeset novo). G1: dependências novas `remark-gfm` (plugin oficial do Storybook para GFM) e `@storybook/addon-docs` (já na árvore, mesma versão 8.6.x), ambas devDependencies de `apps/docs` e justificadas no registo; sem impacto em `pnpm size` (o `ui` não mudou).
+- [ ] Prova negativa das alturas: não repetida por mim (exige alterar código de produção); aceito o registo do programador, como nos relatórios anteriores. Não é falha.
+
+**Testes exigidos:** unitários, `test:a11y*`: ✔ (acima). Visual/Storybook (página de conformidade "abre sem erros e tem uma linha por cada componente exportado"): ✔ no browser (26 linhas cobrindo todos os exports) e `accessibility.test.ts` verde.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `Getting started` a 320px, axe `scrollable-region-focusable` nos blocos `<Source>`: a página só foi aprovada (DS-042) com axe a 1280px; o elemento afetado é o `ScrollArea` do próprio Storybook (código que overflow a 320px) e nada no commit da36756 lhe toca (só mapeia `table` no MDX, configura `addon-docs` com `remark-gfm` e acrescenta CSS de `.docs-table-scroll`). Não consegui provar com um build da versão anterior (não mudo de branch nem faço worktree). Sugestão ao planeador: tarefa para tornar focáveis (ou evitar o scroll dos) blocos de código das páginas de docs a 320px, se o João quiser reflow nas páginas de docs (o critério de reflow da DS-040 é sobre as stories e a página de conformidade).
+2. As páginas `docs` de componentes (scroll horizontal e violações axe a 320px/Storybook) são do chrome do Storybook (`ArgTypes`, canvas) e das stories embebidas no modo docs; a 1280px o `Button` e `Table` mantêm as violações dos controlos `ArgTypes` (`aria-allowed-attr`, `button-name`, `nested-interactive`). `pnpm test:a11y` não as cobre (corre stories isoladas). Fora do âmbito desta correção; sugestão ao planeador, se o João quiser auditar as páginas `docs` de componentes.
+3. A página de conformidade (docs) não muda com o tema (fundo branco nos dois temas), tal como no relatório 4; as medidas "dois temas" dão por isso o mesmo resultado.
+4. `aria-label="Table"` genérico na região (só há uma tabela real na página), como o programador notou. Não é falha; melhoria possível ao planeador.
+5. Falso alarme do meu script (corrigido): Home/End num contentor com scroll não fazem scroll horizontal; as setas sim.
+6. Ficheiros temporários: `apps/docs/coverage/qa/` (scripts e capturas) apagada; nada foi commitado; nenhum processo ficou a correr.
+
+**Testes adicionados pelo testador:** nenhum.
