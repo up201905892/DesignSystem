@@ -2180,3 +2180,42 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 5. Ficheiros temporários: `apps/docs/coverage/qa/` (script, capturas, registo) apagada; nada foi commitado; nenhum processo ficou a correr.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-042 · Página "Getting started" no Storybook — Relatório 3 — 2026-12-15
+
+- **Commit testado:** 4aab936 (confirmado com `git merge-base --is-ancestor 4aab936 HEAD`; HEAD = 15a08ba; `git status --short` vazio antes de começar). Não mudei de branch.
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 94, example 28) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes; constrói o Storybook) | ✔ (não cobre páginas só de docs) |
+| Falha 1 do relatório 2 (comentários dos blocos de código) | script node em `apps/docs/coverage/qa/` (`http-server` com `spawn`, `wait-on`, Playwright por `createRequire`, fechado num `finally`), `iframe.html?id=getting-started--docs&viewMode=docs`, `data-theme` claro e escuro | ✔ corrigida: os 11 tokens `.comment` em 6 blocos calculam `rgb(148, 163, 184)` nos dois temas (cerca de 6,9:1 sobre `rgb(27, 28, 29)`); a regra `.docblock-source .token.comment` vem de `docs.css` |
+| Axe `color-contrast` (e wcag2a, wcag2aa, wcag21a, wcag21aa) na página, tema claro e escuro | mesmo script | ✘ (falha 1: 4 ligações, nos dois temas) |
+| Erros de página na consola | mesmo script | ✔ (0) |
+| Teste novo `docs-code-contrast.test.ts` | leitura e `pnpm test` | ✔ (não é trivial: falha se a cor for literal ou o contraste descer de 4,5:1) |
+
+**Critérios de aceitação:** inalterados face ao relatório 2 (página em inglês, página de entrada, secções e ordem, ligação de acessibilidade condicional não aplicável, nomes reais de pacotes, snippets `?raw` verificados, texto sem erros, G1 a G3): código da página não mudou desde o relatório 2 (a iteração 2 só acrescentou `docs.css`, a importação em `preview.tsx`, o teste e o `css.include`); `pnpm test` e `pnpm typecheck` confirmam-nos.
+
+**Testes exigidos:**
+- [x] Unitários: snippets compilam; `getting-started.test.ts` e `docs-code-contrast.test.ts` verdes.
+- [ ] Acessibilidade: o critério "contraste dos blocos de código nos dois temas" está cumprido, mas o axe `color-contrast` continua a falhar na página (ligações; falha 1). A tarefa pede que a página passe na verificação de acessibilidade.
+- [ ] Visual/Storybook: ver falha 1.
+
+**Casos limite e notas:**
+- Esta falha já existia antes da iteração 2 (as ligações são o componente `sbdocs-a` do Storybook, sem alteração nesta iteração); não foi referida no relatório 2, onde só os comentários foram anotados. Agora que os comentários passam, é a única violação que resta.
+- A página de docs mantém fundo branco nos dois temas (o `data-theme` não altera o tema do Storybook docs), por isso o resultado é igual nos dois.
+- Os botões "Copy" sem contorno de focus (relatório 2) continuam anotados, não são falha desta tarefa.
+- Pasta `apps/docs/coverage/qa/` apagada; `git status` só mostra os registos de workflow; nada dela commitado.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:**
+1. Ligações do corpo da página com contraste insuficiente (WCAG 1.4.3), nos dois temas.
+   - Passos: `pnpm --filter ./apps/docs build-storybook`; servir `apps/docs/storybook-static`; abrir `iframe.html?id=getting-started--docs&viewMode=docs`; correr axe (regra `color-contrast`) com `data-theme="light"` e com `"dark"`.
+   - Esperado: 0 violações `color-contrast` (>= 4,5:1).
+   - Obtido: 4 nós, todos `a.sbdocs-a`: "Colors", "Scales", "Theme" e "Source code on GitHub", com cor `#029cfd` sobre `#ffffff` = 2,92:1 (14px, peso normal).
+   - Ficheiro provável: `apps/docs/.storybook/docs.css` (acrescentar uma regra para `.sbdocs-a` com um token de cor com contraste >= 4,5:1 sobre branco, por exemplo um azul escuro da escala de `brand`/`primary`, com `!important` como na regra dos comentários) ou o `theme` de docs em `apps/docs/.storybook/preview.tsx` (`linkColor`/`colorSecondary`).
