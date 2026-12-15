@@ -6,6 +6,9 @@ import tokens from '../../../packages/tokens/dist/tokens.css?raw';
 /** Background of `<Source dark>` blocks in Storybook 8 (the same in both themes). */
 const CODE_BACKGROUND = '#1b1c1d';
 
+/** Background of the Storybook docs page (it does not follow `data-theme`). */
+const DOCS_PAGE_BACKGROUND = '#ffffff';
+
 const luminance = (hex: string) => {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -33,5 +36,17 @@ describe('docs code block colours', () => {
     const value = new RegExp(name + ':\\s*(#[0-9a-fA-F]{6})').exec(tokens)?.[1] ?? '';
     expect(value).not.toBe('');
     expect(contrast(value, CODE_BACKGROUND)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('colours docs links with a token that reaches 4.5:1 against the white docs page', () => {
+    const name = /\.sbdocs-a\s*\{[^}]*color:\s*var\((--ds-color-[\w-]+)\)/.exec(css)?.[1] ?? '';
+    expect(name).not.toBe('');
+    const value = new RegExp(name + ':\\s*(#[0-9a-fA-F]{6})').exec(tokens)?.[1] ?? '';
+    expect(value).not.toBe('');
+    expect(contrast(value, DOCS_PAGE_BACKGROUND)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('underlines docs links so they do not rely on colour alone', () => {
+    expect(css).toMatch(/\.sbdocs-a\s*\{[^}]*text-decoration:\s*underline/);
   });
 });
