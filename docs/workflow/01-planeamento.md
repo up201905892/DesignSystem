@@ -47,7 +47,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-037 | Changesets: versionamento e changelog | Publicação | Alta | DS-036 | Concluído |
 | DS-038 | Limite de tamanho de bundle (< 5 kB gzip por componente) | Publicação | Alta | DS-036, DS-010 a DS-035, DS-051 a DS-057, DS-060 | Concluído |
 | DS-039 | Verificação do pacote: `pnpm pack`, publint e projeto consumidor | Publicação | Alta | DS-037, DS-038 | Concluído |
-| DS-040 | Auditoria final de acessibilidade (WCAG 2.1 AA) | Publicação | Alta | DS-010 a DS-035, DS-051 a DS-057 | Em teste |
+| DS-040 | Auditoria final de acessibilidade (WCAG 2.1 AA) | Publicação | Alta | DS-010 a DS-035, DS-051 a DS-057 | Reprovado |
 | DS-041 | Preparação da versão 1.0.0 e guia de publicação manual | Publicação | Alta | DS-039, DS-040 | Planeado |
 | DS-042 | Página "Getting started" no Storybook | Documentação | Alta | DS-036 | Reprovado |
 | DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Planeado |
@@ -1633,6 +1633,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-11-26 · planeador · Em teste (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-11-26, Responder): os passos `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` foram acrescentados ao `ci.yml`; pedido fechado, não repetir
 - 2026-11-26 · testador · Em teste (sem mudança de estado) · relatório 3 em 03-testing.md, incompleto: build e build do Storybook ✔, mas a sessão só permite escrever na raiz do repositório (Write e `mkdir` em `/tmp` recusados), por isso o script de browser não pôde ser criado fora do repositório e a revisão visual do DataTable e a verificação por teclado continuam por fazer
 - 2026-12-15 · planeador · Em teste (sem mudança de estado) · desbloqueada pelo João (aprovacoes.md, 2026-12-14, Desbloquear): o testador está autorizado a escrever o script node (que serve o `storybook-static` no próprio processo) e as capturas em `apps/docs/coverage/qa/`, dentro do repositório e já ignorada pelo git, em vez de uma pasta temporária externa; repete só a verificação em browser que ficou por fazer nos relatórios 1 a 3 (revisão visual do DataTable e verificação manual só com teclado); se não for possível apagar a pasta no fim, pode ficar; nunca fazer commit dela
+- 2026-12-15 · testador · Em teste → Reprovado · relatório 4 em 03-testing.md: revisão visual do DataTable (a) a (d) e teclado manual (Select, Dialog, DropdownMenu, Popover, Tooltip, DataTable, dois temas) verificados sem defeitos; falha 1: as tabelas da página "Accessibility/Conformance" não renderizam como `<table>` no Storybook (aparecem como texto com `|`; falta `remark-gfm` no MDX)
 
 ### DS-041 · Preparação da versão 1.0.0 e guia de publicação manual
 

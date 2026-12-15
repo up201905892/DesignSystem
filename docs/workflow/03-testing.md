@@ -2125,3 +2125,58 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
    - Esperado: contraste >= 4,5:1 em todo o texto dos blocos (critério da tarefa: "contraste dos blocos de código nos dois temas").
    - Obtido: 6 dos 7 blocos têm tokens `.comment.token` com cor `rgb(124, 124, 124)` sobre `rgb(27, 28, 29)` = 4,09:1 (por exemplo `# or`, `// Import the styles`, `// <Button variant="…`). Violação `color-contrast` (serious) em ambos os temas.
    - Ficheiro provável: `apps/docs/src/getting-started.mdx` (blocos `<Source dark>`) e `apps/docs/.storybook/preview.tsx` (ou um CSS de docs carregado por ele) para definir uma cor de `.token.comment` com contraste suficiente; alternativa, retirar os comentários dos snippets em `apps/docs/src/snippets/`, mas isso piora os exemplos.
+
+### DS-040 · Auditoria final de acessibilidade (WCAG 2.1 AA) — Relatório 4 — 2026-12-15
+
+- **Commit testado:** 674e068 (código da tarefa, no histórico de `develop`, confirmado com `git log --grep=DS-040`); HEAD de `develop` = e7e842c. `git status --short` vazio antes de começar (nenhum ficheiro por guardar). Não mudei de branch. Depois de 674e068 só mudaram `packages/ui` (DS-060, DS-062, build e helper de testes) e workflow; não mexem na página de conformidade nem no DataTable.
+- **Resultado:** Reprovado
+- **Retoma:** tarefa já em `Em teste`, desbloqueada pelo João (aprovacoes.md, 2026-12-14, Desbloquear: script e capturas em `apps/docs/coverage/qa/`). Repeti só a verificação em browser que ficou por fazer nos relatórios 1 a 3; as verificações automáticas (lint, typecheck, test, test:a11y, reflow, sizes) não foram repetidas, por indicação do João (verdes no relatório 1). Corri `pnpm build` e `pnpm --filter ./apps/docs build-storybook` (ambos ✔).
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Build dos pacotes e do Storybook | `pnpm build`; `pnpm --filter ./apps/docs build-storybook` | ✔ |
+| Script de browser | um só `node apps/docs/coverage/qa/run.mjs`: servidor `node:http` no próprio processo sobre `storybook-static`, Chromium (Playwright carregado por `createRequire` de `apps/docs/package.json`), `axe-playwright`, fechado num `finally`; 366 verificações no total, 362 ✔ e 4 ✘ (todas a mesma falha, página de conformidade) | ✘ (falha 1) |
+| DataTable, pontos (a) a (d), `Default`, `Empty`, `NoPagination`, `KeyboardInteraction`, `DarkTheme` × tema claro e escuro × 320px e 1280px | ver abaixo | ✔ |
+| Teclado manual: Select, Dialog, DropdownMenu, Popover, Tooltip, DataTable × dois temas | só `page.keyboard` (Tab, Shift+Tab, Enter, Space, setas, Home, End, Escape, escrita) | ✔ |
+| Página "Accessibility/Conformance" aberta no browser | `iframe.html?id=accessibility-conformance--docs&viewMode=docs`, 1280px e 320px | ✘ (falha 1); sem erros na consola, axe `wcag2a/2aa/21a/21aa` sem violações, sem scroll horizontal da página a 320px |
+| Pasta temporária | `rm -r apps/docs/coverage/qa` | apagada; `git status --short` vazio |
+
+**Revisão visual do DataTable (resultado de cada ponto).** Cada story foi aberta com `globals=theme:light|dark` (e verificado o `data-theme`), a 320px e a 1280px; o `play` de cada story passou. A `DarkTheme` força o tema escuro por `parameters.theme`; para o tema claro mudei o `data-theme` no `<html>` depois de carregada (mesmo método do `checkDataTable`). Nenhuma story tem `striped` exceto a `DarkTheme`; nas outras liguei `data-striped="true"` no DOM só para medir.
+- (a) Rodapé: ✔ nas stories com rodapé (`Default`, `KeyboardInteraction`, `DarkTheme`), nos dois temas e nas duas larguras. Rodapé dentro do componente e do viewport; resumo e `Pagination` dentro do rodapé e sem sobreposição (resumo, botões entre si, tabela/rodapé). A 320px a `Pagination` quebra em duas linhas (o botão "Next page" fica sozinho na segunda, alinhado à esquerda, ou "… 10 ›" na `DarkTheme`), tudo dentro do contentor e sem scroll horizontal da página. `Empty` e `NoPagination` não têm rodapé (aceite: `pageSize={0}` sem resumo não é defeito; `Empty` não tem dados). Capturas lidas (`Default` claro 320px, `DarkTheme` escuro 320px).
+- (b) `aria-live`: ✔ lido por script com teclado (Tab até "Next page", Enter, Space) sobre a `Default` recém-aberta, nos dois temas e nas duas larguras: "1–10 of 50" → "11–20 of 50" (Enter) → "21–30 of 50" (Space), `aria-live="polite"`, focus mantém-se em "Next page" com anel. O `play` de `LiveSummary`/`KeyboardInteraction` também passou no browser.
+- (c) Focus visível: ✔ em todos os cabeçalhos ordenáveis e em todos os botões da paginação (incluindo o "Previous page" com `aria-disabled`, que continua focável) em cada story, tema e largura: `:focus-visible` verdadeiro, `outline: solid 2px` (offset 2px nos botões da paginação, -4px nos cabeçalhos); contraste do anel contra o fundo 4,72 a 4,94 (claro) e 5,74 a 9,9 (escuro), todos >= 3:1. O contentor da tabela (`.ds-table-container`, região com scroll) é a primeira paragem de Tab e também tem anel (2px, 4,94 claro, 9,9 escuro).
+- (d) Contraste: ✔ >= 4,5:1 em legenda (7,58 claro, 9,85 escuro), texto do cabeçalho (16,3; 9,9), botão de ordenação, células das linhas 1 e 2 (17,85 / 13,98), resumo (7,24; 12,02) e botões da paginação (17,06; atual 5,17 claro, 7,02 escuro). `striped`: fundos das linhas distintos (claro 255,255,255 / 241,245,249; escuro 30,41,59 / 51,65,85) e texto >= 4,5:1 em ambas. O botão "Previous page" desativado mede 2,34:1 no tema claro: isento (componente inativo, WCAG 1.4.3), não conta.
+
+**Teclado manual (só teclado, dois temas; todos ✔).**
+- Select: Tab foca o `combobox` com anel; ArrowDown abre com "Apple" focado; ArrowDown salta "Banana" (desativado) para "Cherry"; End → Date; Home → Apple; ArrowUp no primeiro fica; "c" (typeahead) → Cherry; Enter seleciona, fecha e devolve o focus; Space reabre com o valor atual focado; Escape fecha, mantém o valor e o focus; Tab sai.
+- Dialog: Tab foca o gatilho; Enter abre e o focus entra (primeiro "Close"); 7 Tab e um Shift+Tab ficam sempre dentro (ciclo Close → First field → Done); `aria-modal="true"` e nome "Keyboard"; Escape fecha e devolve o focus ao gatilho; Space também abre; Enter em "Done" fecha e devolve o focus.
+- DropdownMenu: ArrowDown abre com "Edit"; salta "Duplicate" (desativado); End → Archive; Home → Edit; "a" → Archive; Escape devolve o focus ao gatilho; Enter abre; Enter num item ativa e fecha; Space abre; Tab fecha.
+- Popover: Enter abre e o focus entra (INPUT), `aria-expanded="true"`; Escape fecha e devolve o focus; Space abre.
+- Tooltip: Tab foca o gatilho e o tooltip aparece; `aria-describedby` aponta para o conteúdo; contraste do texto 17,06; Escape fecha e o focus fica; Shift+Tab e Tab reabrem; Tab para fora fecha.
+- DataTable (após o `play`: "11–20 of 50", Age ascendente): Tab/Enter em "Previous page" → "1–10 of 50"; Tab/Enter na página 3 → "21–30 of 50", `aria-current` na página 3; Enter e Space nos cabeçalhos ordenam (`aria-sort` ascending, depois descending).
+
+**Critérios de aceitação:**
+- [ ] Página "Accessibility/Conformance": NÃO CUMPRIDO no browser (falha 1). O MDX tem uma tabela por componente, mas no Storybook as tabelas aparecem como texto com barras verticais, não como `<table>`.
+- [x] Teclado: testes de teclado por componente (relatório 1) e verificação manual agora feita (acima).
+- [x] `pnpm test:a11y` e `DarkTheme` em todos; reflow; movimento; alturas; alvos 24px; linhas de `Button`/`IconButton`/`Pagination` e referência aos `play` (relatório 1, código inalterado nestes pontos). Nota: a página mostra estes factos em tabelas que não renderizam (falha 1).
+- [x] Revisão visual do DataTable (a) a (d), 320px e 1280px, dois temas: feita e registada acima, sem defeitos. Ressalva ligada à falha 1: a secção "Visual review of the DataTable" da página (texto normal, fora das tabelas) renderiza bem e descreve esta revisão.
+- [x] Changeset `patch` e G1 a G3 (relatório 1).
+- [ ] Prova negativa das alturas: não repetida por mim (exige alterar código de produção); aceito o registo do programador (`Button size md: height 38px < 40px`), como nos relatórios anteriores.
+
+**Testes exigidos:** unitários, `test:a11y*` e `LiveSummary`: ver relatório 1. Visual/Storybook (DataTable): ✔. Visual/Storybook (página de conformidade "abre sem erros e tem uma linha por cada componente exportado"): o teste `accessibility.test.ts` passa, mas só lê o texto do `.mdx`; no browser não há nenhuma linha de tabela (falha 1).
+
+**Falhas encontradas:**
+1. As tabelas da página "Accessibility/Conformance" não são renderizadas como tabelas no Storybook (critério 1 e teste "Visual/Storybook").
+   - Passos: `pnpm --filter ./apps/docs build-storybook`; servir `apps/docs/storybook-static`; abrir `iframe.html?id=accessibility-conformance--docs&viewMode=docs`; contar `.sbdocs-content table` e ler o texto da secção "Components".
+   - Esperado: uma tabela com uma linha por componente exportado e as colunas Component, ARIA roles and attributes, APG pattern, Keys, WCAG 2.1 AA, Verified by (a página diz "component by component").
+   - Obtido: 0 elementos `<table>` na página; a secção "Components" é um parágrafo de texto corrido com as barras `|` e as linhas `| ---- |` visíveis (6 separadores), com o texto dos `code` inline misturado. A declaração de conformidade é ilegível. Reproduzido a 1280px e a 320px, nos dois temas (a página de docs não muda com `globals=theme`; `data-theme` fica indefinido). O axe não assinala nada porque não há tabela para validar.
+   - Causa provável: o MDX do Storybook 8 não tem o plugin GFM, por isso as tabelas em markdown (`| a | b |`) não são interpretadas. `apps/docs/.storybook/main.ts` não configura `remark-gfm` (por exemplo em `addons: [{ name: '@storybook/addon-docs', options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } } }]`, com `remark-gfm` como dependência, o que passa por G1) ou então escrever as tabelas em HTML/JSX dentro do MDX. O teste `apps/docs/src/accessibility.test.ts` devia passar a verificar a página renderizada (ou compilar o MDX com as mesmas opções), para detetar isto.
+
+**Notas (não são falhas):**
+1. Problema da DS-042 (contraste dos comentários nos blocos de código): não afeta a DS-040. A página de conformidade não tem blocos de código (só `code` inline); contraste mínimo medido em todo o texto de `code`/`pre`: 8,94:1; axe sem violações.
+2. A 320px o DataTable faz scroll horizontal dentro do seu contentor (a coluna "Age" fica cortada), como previsto no critério de reflow; o contentor é focável por teclado e tem anel. Os botões da paginação do tema claro/escuro são legíveis.
+3. Destaque do item focado nos menus e no Select: é só uma cor de fundo (`outline: none`). No tema escuro vê-se bem; no tema claro o tom (cinza muito claro sobre branco) é discreto nas capturas. Não medi o contraste numericamente; sugestão ao planeador: confirmar contra a WCAG 1.4.11 (indicador de estado de componente) numa tarefa própria, se o João o entender.
+4. Dois detalhes do meu script foram ajustados durante a execução (primeira paragem de Tab é o contentor da tabela; o anel dos campos de texto está no wrapper `.ds-input`); eram erros do script, não do código.
+5. Ficheiros temporários: `apps/docs/coverage/qa/` (script, capturas, registo) apagada; nada foi commitado; nenhum processo ficou a correr.
+
+**Testes adicionados pelo testador:** nenhum.
