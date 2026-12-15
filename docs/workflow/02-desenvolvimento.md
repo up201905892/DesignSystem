@@ -932,6 +932,17 @@ Modelo de entrada:
   - O `typecheck` de `apps/docs` precisa do `build` do `ui` (os snippets importam `@up201905892/ui` por `dist`).
   - Sugestão para o planeador: tarefa para acrescentar a ligação à página de acessibilidade depois da DS-040.
 
+**Iteração 2 — 2026-12-15** (correção do relatório 2 de `03-testing.md`)
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** falha 1 (comentários dos blocos de código a 4,09:1, `rgb(124,124,124)` sobre `rgb(27,28,29)`, nos dois temas). Novo `apps/docs/.storybook/docs.css`, importado por `preview.tsx`: `.docblock-source .token.comment` (e `prolog`, `doctype`, `cdata`) usa `color: var(--ds-color-neutral-400)` (`#94a3b8`, cerca de 6,9:1 sobre `#1b1c1d`). Precisa de `!important` porque o Storybook define a cor dos tokens com CSS de maior especificidade (emotion). Sem cores à mão. O fundo dos blocos `<Source dark>` é o mesmo nos dois temas, por isso a correção vale para ambos.
+- **Ficheiros alterados:** `apps/docs/.storybook/docs.css` (novo), `apps/docs/.storybook/preview.tsx`, `apps/docs/src/docs-code-contrast.test.ts` (novo), `apps/docs/vitest.config.ts` (`css.include` para ler `.css?raw` como texto), `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`.
+- **Commit(s):** 4aab936 `fix(ui): DS-042 raise contrast of code comments in docs code blocks`
+- **Falhas tratadas:** falha 1 do relatório 2.
+- **Testes escritos pelo programador:** `docs-code-contrast.test.ts` (o CSS é carregado pelo preview, usa um token e nenhuma cor literal, e o valor do token em `packages/tokens/dist/tokens.css` tem >= 4,5:1 contra `#1b1c1d`; falha se alguém voltar a baixar o contraste ou trocar por um valor fixo).
+- **Verificações locais:** lint ✔ · typecheck ✔ · test ✔ (docs: 94) · build ✔ · `pnpm test:a11y` ✔ (233 testes; não cobre páginas só de docs). Verificação em browser (script em `apps/docs/coverage/qa/`, ignorado, não commitado): nos dois temas, os 11 tokens `.comment` calculam `rgb(148, 163, 184)`.
+- **Notas para o testador:** repetir o axe `color-contrast` na página `getting-started--docs` nos dois temas. O teste novo lê `packages/tokens/dist/tokens.css`, por isso precisa do build dos tokens (já feito pelo `typecheck` e pelo `build`). Sem sugestões para o planeador.
+
 ### DS-057 · Palavras longas no Accordion e no Dialog (`overflow-wrap`)
 
 **Iteração 1 — 2026-11-13**
