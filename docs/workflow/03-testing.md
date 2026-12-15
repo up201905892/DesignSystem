@@ -2219,3 +2219,45 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
    - Esperado: 0 violações `color-contrast` (>= 4,5:1).
    - Obtido: 4 nós, todos `a.sbdocs-a`: "Colors", "Scales", "Theme" e "Source code on GitHub", com cor `#029cfd` sobre `#ffffff` = 2,92:1 (14px, peso normal).
    - Ficheiro provável: `apps/docs/.storybook/docs.css` (acrescentar uma regra para `.sbdocs-a` com um token de cor com contraste >= 4,5:1 sobre branco, por exemplo um azul escuro da escala de `brand`/`primary`, com `!important` como na regra dos comentários) ou o `theme` de docs em `apps/docs/.storybook/preview.tsx` (`linkColor`/`colorSecondary`).
+
+### DS-042 · Página "Getting started" no Storybook — Relatório 4 — 2026-12-15
+
+- **Commit testado:** 424e254 (presente no histórico de `develop`; HEAD = e216215; `git status --short` vazio antes de começar). Não mudei de branch.
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 96, example 28) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes) | ✔ (não cobre páginas só de docs) |
+| Axe (wcag2a, wcag2aa, wcag21a, wcag21aa) sobre a página inteira, `getting-started--docs`, tema claro e escuro | script node em `apps/docs/coverage/qa/` (`http-server` com `spawn`, `wait-on`, Playwright por `createRequire`, servidor fechado num `finally`), `data-theme` light e dark | ✔ 0 violações, 0 incompletos; `color-contrast` com 156 nós aprovados |
+| Mesmo axe em `accessibility-conformance--docs` (regressão do CSS global) | mesmo script | ✔ 0 violações, 303 nós de contraste aprovados |
+| Ligações `a.sbdocs-a` | `getComputedStyle` | ✔ as 4 ligações (Colors, Scales, Theme, Source code on GitHub) calculam `rgb(29, 78, 216)` (cerca de 6,7:1 sobre branco) e `text-decoration-line: underline`, nos dois temas |
+| Teclado | Tab pela página; Enter numa ligação | ✔ as 4 ligações recebem focus por ordem, com contorno visível (`outline auto`, confirmado em captura); Enter em "Theme" navega para `foundations-theme--default` |
+| Navegação no Storybook | UI completa: abrir `/`, clicar "Colors", voltar atrás | ✔ abre em `?path=/docs/getting-started--docs` (página inicial); "Colors" vai para `foundations-colors--colors`; voltar regressa à página |
+| Captura de página inteira (tema escuro) | revisão visual | ✔ ordem das secções correta, 6 blocos de código legíveis (comentários visíveis), botão renderizado, sem sobreposições |
+| Erros de página na consola | mesmo script | ✔ (0) |
+
+**Critérios de aceitação:** todos verificados.
+- Inglês, página de entrada, secções e ordem, nomes reais dos pacotes, exemplos `?raw` verificados e botão renderizado: confirmados na captura e nos testes `getting-started.test.ts` (verdes).
+- Ligação de acessibilidade: condicional, não aplicável (a página não existia ao desenvolver); a tarefa DS-061 trata dela.
+- Texto sem erros nem conteúdo provisório: leitura da captura e teste automático.
+- Contraste dos blocos de código (comentários, falha do relatório 2) e das ligações (falha do relatório 3): ambos corrigidos, axe limpo.
+- G1 a G3: sem alterações de dependências nesta iteração.
+
+**Testes exigidos:**
+- [x] Unitários: snippets compilam; `getting-started.test.ts` e `docs-code-contrast.test.ts` (inclui os 2 casos novos da cor e do sublinhado das ligações, não triviais: falham com cor literal, contraste < 4,5:1 ou sem sublinhado).
+- [x] Acessibilidade: axe sobre a página inteira nos dois temas sem violações; hierarquia de títulos sem saltos.
+- [x] Visual/Storybook: a página abre como inicial; exemplo renderizado e blocos de código legíveis.
+
+**Casos limite e notas:**
+- Com a tag `best-practice` o axe assinala `landmark-one-main` e `region` (moderate) em todas as páginas de docs, incluindo a de conformidade já aprovada. Vêm da estrutura do iframe do Storybook (sem `main`), não são regras WCAG e não são específicas desta tarefa; não conto como falha.
+- A página de docs mantém fundo branco nos dois temas, por isso o resultado é igual nos dois.
+- Os botões "Copy" sem contorno de focus (relatório 2) continuam anotados, fora do âmbito.
+- Pasta `apps/docs/coverage/qa/` apagada; nada dela commitado.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:** nenhuma.
