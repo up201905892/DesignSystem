@@ -1,6 +1,7 @@
 import type { Decorator, Preview } from '@storybook/react';
 import { useLayoutEffect } from 'react';
 import '../../../packages/ui/src/styles.css';
+import './docs.css';
 
 type Theme = 'light' | 'dark';
 

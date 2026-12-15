@@ -1,0 +1,11 @@
+/*
+ * Code blocks of the docs pages (`<Source dark>`) always use a dark background, in both themes.
+ * The default colour of Prism comments (#7C7C7C) has only 4.09:1 against it (WCAG 1.4.3 needs 4.5:1),
+ * so comments use a neutral token that reaches AA on that background.
+ */
+.docblock-source .token.comment,
+.docblock-source .token.prolog,
+.docblock-source .token.doctype,
+.docblock-source .token.cdata {
+  color: var(--ds-color-neutral-400) !important;
+}
