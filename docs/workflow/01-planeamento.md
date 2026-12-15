@@ -49,7 +49,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-039 | Verificação do pacote: `pnpm pack`, publint e projeto consumidor | Publicação | Alta | DS-037, DS-038 | Concluído |
 | DS-040 | Auditoria final de acessibilidade (WCAG 2.1 AA) | Publicação | Alta | DS-010 a DS-035, DS-051 a DS-057 | Reprovado |
 | DS-041 | Preparação da versão 1.0.0 e guia de publicação manual | Publicação | Alta | DS-039, DS-040 | Planeado |
-| DS-042 | Página "Getting started" no Storybook | Documentação | Alta | DS-036 | Aprovado |
+| DS-042 | Página "Getting started" no Storybook | Documentação | Alta | DS-036 | Concluído |
 | DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Planeado |
 | DS-044 | App de exemplo: estrutura, layout e tema | Documentação | Alta | DS-036, DS-010 a DS-035 | Concluído |
 | DS-045 | App de exemplo: formulário e tabela de dados | Documentação | Alta | DS-044 | Concluído |
@@ -1717,6 +1717,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-15 · programador · Em desenvolvimento → Pronto para teste · commit 424e254
 - 2026-12-15 · testador · Pronto para teste → Em teste · início dos testes da iteração 3
 - 2026-12-15 · testador · Em teste → Aprovado · relatório 4: todas as verificações verdes; axe sobre a página inteira sem violações nos dois temas, ligações a 6,7:1 e sublinhadas (ver 03-testing.md)
+- 2026-12-15 · finalizador · Aprovado → Concluído · relatório 4 aprovado; changeset não aplicável (só `apps/docs`, privado); entrada em 04-concluded.md
 
 ### DS-043 · Guias de temas e de personalização de estilos
 

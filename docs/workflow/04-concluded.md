@@ -494,6 +494,15 @@ Modelo de entrada:
 - **Documentação:** JSDoc do helper reescrito (verificação, quatro motivos e o que fazer); stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** o testador acrescentou 4 casos (`inert`, `hidden` e `display: none` no alvo; `display: none` por folha de estilo) e repetiu a prova negativa (12 falhas em 19 sem a verificação). Nenhuma violação real nova encontrada. Sem sugestões novas para o planeador.
 
+### DS-042 · Página "Getting started" no Storybook — concluída a 2026-12-15
+
+- **Relatório de testes que aprovou:** Relatório 4 (2026-12-15), commit 424e254; depois dele só há documentação do fluxo (e216215, 4de6386), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 3 (reprovada nos relatórios 2 e 3 por contraste dos comentários dos blocos de código e das ligações)
+- **Entregue:** `apps/docs/src/getting-started.mdx` é a página inicial do Storybook (em inglês, primeira por `storySort`): instalação com pnpm, npm e yarn, estilos, primeiro `Button` renderizado, tema escuro, ícones, TypeScript e ligações; exemplos em `apps/docs/src/snippets/` verificados pelo `typecheck`. `apps/docs/.storybook/docs.css` garante contraste mínimo de 4,5:1 nos comentários dos blocos de código e nas ligações (sublinhadas), com tokens.
+- **Changeset:** não aplicável (só `apps/docs`, que é privado e está em `ignore` no Changesets; nenhum pacote publicado muda)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (página MDX, sem componente). Sem `TODO` na tarefa (os únicos `TODO` em `apps/docs/src` são expressões de testes que proíbem conteúdo provisório).
+- **Lições:** o `pnpm test:a11y` não cobre páginas só de docs, por isso o axe sobre a página inteira tem de ser feito em browser. A ligação para "Accessibility/Conformance" fica para a DS-061 (já `Planeado`). Anotado pelo testador, fora de âmbito: os botões "Copy" dos blocos de código não mostram contorno de focus. Sem sugestões novas para o planeador além desta nota.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
