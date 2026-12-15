@@ -104,6 +104,8 @@ Linhas de `aprovacoes.md` já tratadas pelo planeador (evita aplicar a mesma dec
 | 2026-11-26 | Responder | DS-038 | 2026-11-26 |
 | 2026-11-26 | Responder | DS-040 | 2026-11-26 |
 | 2026-11-26 | Responder | DS-039 | 2026-11-26 |
+| 2026-12-14 | Desbloquear | DS-040, DS-042 | 2026-12-15 |
+| 2026-12-14 | Responder | DS-041, DS-043, DS-046 a DS-049, DS-061 | 2026-12-15 |
 
 ## Decisões técnicas
 
@@ -1630,6 +1632,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-11-26 · planeador · Em teste (sem mudança de estado) · desbloqueada pelo João (aprovacoes.md, 2026-11-26, Desbloquear): a verificação em browser (revisão visual do DataTable e verificação manual só com teclado) faz-se com um script node que serve o `storybook-static` no próprio processo (sem servidor em segundo plano); só se repete o que ficou por fazer nos relatórios 1 e 2
 - 2026-11-26 · planeador · Em teste (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-11-26, Responder): os passos `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` foram acrescentados ao `ci.yml`; pedido fechado, não repetir
 - 2026-11-26 · testador · Em teste (sem mudança de estado) · relatório 3 em 03-testing.md, incompleto: build e build do Storybook ✔, mas a sessão só permite escrever na raiz do repositório (Write e `mkdir` em `/tmp` recusados), por isso o script de browser não pôde ser criado fora do repositório e a revisão visual do DataTable e a verificação por teclado continuam por fazer
+- 2026-12-15 · planeador · Em teste (sem mudança de estado) · desbloqueada pelo João (aprovacoes.md, 2026-12-14, Desbloquear): o testador está autorizado a escrever o script node (que serve o `storybook-static` no próprio processo) e as capturas em `apps/docs/coverage/qa/`, dentro do repositório e já ignorada pelo git, em vez de uma pasta temporária externa; repete só a verificação em browser que ficou por fazer nos relatórios 1 a 3 (revisão visual do DataTable e verificação manual só com teclado); se não for possível apagar a pasta no fim, pode ficar; nunca fazer commit dela
 
 ### DS-041 · Preparação da versão 1.0.0 e guia de publicação manual
 
@@ -1663,6 +1666,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-10-09 · planeador · especificação revista a pedido do João (conversa): o guia recomenda publicar só depois de DS-042 a DS-047 (inclui a DS-047, que altera o campo `homepage` dos pacotes)
 - 2026-10-09 · planeador · especificação revista a pedido do João (conversa): o guia passa a `docs/publishing.md`, em inglês; a lista de tarefas a concluir antes de publicar passa a DS-042 a DS-048
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
+- 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 
 ### DS-042 · Página "Getting started" no Storybook
 
@@ -1702,6 +1706,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-11-16 · testador · Em teste (sem mudança de estado) · relatório 1 incompleto: G1 verde, falta a verificação em browser da página MDX (servidor em segundo plano bloqueado pelas permissões; ver 03-testing.md)
 - 2026-11-20 · planeador · Em teste (sem mudança de estado) · desbloqueada pelo João (aprovacoes.md, 2026-11-20, Desbloquear): o testador serve o `storybook-static` com `run_in_background` (ver `.claude/agents/testador.md`) e repete só a verificação em browser da página MDX que ficou por fazer no relatório 1; as verificações já verdes não são repetidas
 - 2026-11-26 · planeador · Em teste (sem mudança de estado) · desbloqueada pelo João (aprovacoes.md, 2026-11-26, Desbloquear): a verificação em browser da página MDX faz-se com um script node que serve o `storybook-static` no próprio processo (sem servidor em segundo plano); as verificações já verdes não são repetidas
+- 2026-12-15 · planeador · Em teste (sem mudança de estado) · desbloqueada pelo João (aprovacoes.md, 2026-12-14, Desbloquear): o testador está autorizado a escrever o script node (que serve o `storybook-static` no próprio processo) e as capturas em `apps/docs/coverage/qa/`, dentro do repositório e já ignorada pelo git, em vez de uma pasta temporária externa; repete só a verificação em browser da página MDX que ficou por fazer; se não for possível apagar a pasta no fim, pode ficar; nunca fazer commit dela
 
 ### DS-043 · Guias de temas e de personalização de estilos
 
@@ -1730,6 +1735,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 **Histórico:**
 - 2026-10-09 · planeador · criada como Proposta
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
+- 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 
 ### DS-044 · App de exemplo: estrutura, layout e tema
 
@@ -1836,6 +1842,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-10-09 · planeador · especificação alinhada com a regra de língua decidida pelo João (conversa): o README da raiz é escrito em inglês, sem remeter para uma decisão pendente
 - 2026-10-09 · planeador · especificação revista a pedido do João (conversa): títulos de secção em inglês ("Credits", "How to create a component", "License"); licença MIT; nomes reais dos pacotes com o scope `@up201905892`; a ligação para o Storybook publicado passa para a DS-047
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
+- 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 
 ### DS-047 · Storybook no GitHub Pages: build estático e proposta de workflow
 
@@ -1869,6 +1876,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-10-09 · planeador · especificação revista a pedido do João (conversa): a publicação da app de exemplo no mesmo site passa a remeter para a DS-048
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
 - 2026-11-13 · planeador · Planeado (sem mudança de estado) · especificação revista a pedido do João (aprovacoes.md, 2026-11-13, Alterar): passa a depender só de DS-042 (deixa de depender da DS-046); se o README ainda não tiver sido reescrito pela DS-046, a secção "Documentation" é acrescentada ao README atual
+- 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 
 ### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`)
 
@@ -1900,6 +1908,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 **Histórico:**
 - 2026-10-09 · planeador · criada como Proposta
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
+- 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 
 ### DS-049 · Referência técnica e apresentação do projeto (versão inicial)
 
@@ -1955,6 +1964,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 **Histórico:**
 - 2026-10-16 · planeador · — → Proposta · pedida pelo João na conversa
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
+- 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 
 ### DS-050 · Pacotes do workspace resolvidos a partir do código-fonte (typecheck e testes sem build prévio)
 
@@ -2405,6 +2415,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 **Histórico:**
 - 2026-11-16 · planeador · — → Proposta · sugestão do programador nos registos da DS-042 e da DS-040 (02-desenvolvimento.md)
 - 2026-11-20 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-20); só pode ser desenvolvida quando DS-040 e DS-042 estiverem `Concluído`
+- 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 
 ### DS-062 · Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`)
 
