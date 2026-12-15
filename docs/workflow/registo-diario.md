@@ -2,6 +2,19 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-15
+
+- **Decisões para o João:** nenhuma pendente. O desbloqueio de 2026-12-14 funcionou.
+  - Sugestões do testador, ainda sem tarefa (podes pedir ao planeador que as proponha): (a) "Getting started" a 320px: o axe assinala `scrollable-region-focusable` nos blocos `<Source>` do Storybook; (b) páginas `docs` de componentes (Button, Table, DataTable, Icons) têm scroll horizontal e violações axe do Storybook a 320px, fora do alcance de `pnpm test:a11y`; (c) `aria-label="Table"` genérico na região de scroll da página de conformidade; (d) botões "Copy" dos blocos de código sem focus visível.
+  - Nota: o `finalizador` não conseguiu fazer `git add`; o commit foi feito pelo orquestrador.
+- **Concluídas:** DS-042 (Getting started) e DS-040 (auditoria WCAG 2.1 AA).
+- **Testadas:** DS-042 reprovou 2 vezes (contraste dos comentários nos blocos de código; contraste das ligações) e foi aprovada à 3.ª tentativa. DS-040 reprovou uma vez (tabelas da página Conformance não renderizavam, faltava `remark-gfm`) e foi aprovada à 2.ª.
+- **Desenvolvidas:** DS-042 (3 iterações) e DS-040 (1 correção). Adicionada a dependência `remark-gfm` em `apps/docs`.
+- **Decisões aplicadas:** as duas linhas de 2026-12-14 (desbloquear DS-040/042; autorização de `apps/docs/coverage/qa/` para DS-041, 043, 046 a 049 e 061).
+- **Propostas novas:** nenhuma (5 tarefas `Planeado` com dependências satisfeitas).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento.
+- **Próximo passo:** amanhã arrancam DS-041 e a próxima por prioridade (DS-061 ou DS-043).
+
 ## 2026-12-11
 
 - **Decisões para o João** (iguais às de 2026-12-10; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
