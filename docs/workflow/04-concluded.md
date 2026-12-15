@@ -503,6 +503,19 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (página MDX, sem componente). Sem `TODO` na tarefa (os únicos `TODO` em `apps/docs/src` são expressões de testes que proíbem conteúdo provisório).
 - **Lições:** o `pnpm test:a11y` não cobre páginas só de docs, por isso o axe sobre a página inteira tem de ser feito em browser. A ligação para "Accessibility/Conformance" fica para a DS-061 (já `Planeado`). Anotado pelo testador, fora de âmbito: os botões "Copy" dos blocos de código não mostram contorno de focus. Sem sugestões novas para o planeador além desta nota.
 
+### DS-040 · Auditoria final de acessibilidade (WCAG 2.1 AA) — concluída a 2026-12-15
+
+- **Relatório de testes que aprovou:** Relatório 5 (2026-12-15), commit da36756; depois dele só há documentação do fluxo (2ee6275, 648a1e8), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 2 (reprovada no relatório 4: as tabelas da página de conformidade não renderizavam como `<table>` por falta de `remark-gfm`)
+- **Entregue:** página "Accessibility/Conformance" (`apps/docs/src/accessibility.mdx`) com uma linha por export (26 linhas, 6 colunas) e tabelas com região de scroll focável e navegável por teclado a 320px; testes de teclado em falta, `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` (32/40/48px e alvos de 24px); verificação de movimento; revisão visual do DataTable (a) a (d) e teclado manual de Select, Dialog, DropdownMenu, Popover, Tooltip e DataTable, nos dois temas, sem defeitos.
+- **Changeset:** `.changeset/ds-040-sort-button-target.md` (patch para `@up201905892/ui`: o botão de ordenação do cabeçalho de `Table` tem pelo menos 24px de altura); a segunda iteração só toca em `apps/docs` (privado) e não precisa de changeset.
+- **Documentação:** a própria tarefa é documentação (página de conformidade com ARIA, padrão do APG, teclas, WCAG, verificação, exceções e limitações conhecidas); stories e props não aplicáveis (sem componente novo). Sem `TODO` na tarefa (os únicos em `apps/docs/src` são expressões de testes).
+- **Lições:** a prova negativa das alturas não foi repetida pelo testador (exigiria alterar código de produção); fica com o registo do programador, aceite sem falha. O `pnpm test:a11y` corre stories isoladas e não cobre páginas `docs`. Sugestões para o planeador (relatório 5, notas do testador):
+  1. `Getting started` a 320px: axe `scrollable-region-focusable` (6 nós) nos blocos de código `<Source>` do Storybook; tarefa possível para tornar focáveis (ou evitar o scroll dos) blocos de código das páginas de docs, se o João quiser reflow nas páginas de docs (o critério da DS-040 cobre as stories e a página de conformidade). Anterior a esta tarefa.
+  2. Páginas `docs` de componentes (`Button`, `Table`, `DataTable`, `Icons`): scroll horizontal a 320px e violações axe do chrome do Storybook (`aria-allowed-attr`, `button-name`, `nested-interactive` nos controlos `ArgTypes`) que o `pnpm test:a11y` não cobre; tarefa possível para auditar as páginas `docs`, se o João quiser.
+  3. Melhoria menor: `aria-label="Table"` genérico na região de scroll da página de conformidade (só há uma tabela real).
+  Relacionado: a DS-061 (já `Planeado`) passa a poder ser desenvolvida, com a DS-042 e a DS-040 `Concluído`.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
