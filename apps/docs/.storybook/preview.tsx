@@ -2,6 +2,7 @@ import type { Decorator, Preview } from '@storybook/react';
 import { useLayoutEffect } from 'react';
 import '../../../packages/ui/src/styles.css';
 import './docs.css';
+import { ScrollableTable } from './ScrollableTable';
 
 type Theme = 'light' | 'dark';
 
@@ -52,6 +53,7 @@ const preview: Preview = {
   initialGlobals: { theme: 'light' },
   parameters: {
     layout: 'padded',
+    docs: { components: { table: ScrollableTable } },
     options: {
       storySort: { order: ['Getting started', 'Foundations', 'Components', 'Utilities', 'Icons'] },
     },

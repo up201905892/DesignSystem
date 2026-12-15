@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import remarkGfm from 'remark-gfm';
+import scrollableTable from '../.storybook/ScrollableTable.tsx?raw';
+import docsCss from '../.storybook/docs.css?raw';
 import { reflowExceptions } from '../.storybook/a11y-checks';
 import page from './accessibility.mdx?raw';
 import indexSource from '../../../packages/ui/src/index.ts?raw';
@@ -75,5 +78,45 @@ describe('Accessibility/Conformance page', () => {
 
   it('has no placeholders', () => {
     expect(page).not.toMatch(/TODO|lorem ipsum|TBD/i);
+  });
+});
+
+/**
+ * The page is written with markdown (GFM) tables. Without `remark-gfm` in the MDX options, Storybook
+ * renders them as plain text with `|` (DS-040, report 4), so the configuration is part of the contract.
+ */
+describe('Storybook MDX configuration', () => {
+  type AddonEntry = string | { name: string; options?: Record<string, unknown> };
+
+  const loadAddons = async () => {
+    const { default: config } = await import('../.storybook/main');
+    return (config.addons ?? []) as AddonEntry[];
+  };
+
+  it('compiles docs pages with remark-gfm', async () => {
+    const addons = await loadAddons();
+    const docs = addons.find(
+      (addon): addon is Exclude<AddonEntry, string> =>
+        typeof addon !== 'string' && addon.name === '@storybook/addon-docs',
+    );
+    expect(docs).toBeDefined();
+    const options = docs?.options as {
+      mdxPluginOptions?: { mdxCompileOptions?: { remarkPlugins?: unknown[] } };
+    };
+    expect(options.mdxPluginOptions?.mdxCompileOptions?.remarkPlugins).toContain(remarkGfm);
+  });
+
+  it('does not load docs twice', async () => {
+    const addons = await loadAddons();
+    const essentials = addons.find(
+      (addon): addon is Exclude<AddonEntry, string> =>
+        typeof addon !== 'string' && addon.name === '@storybook/addon-essentials',
+    );
+    expect(essentials?.options?.['docs']).toBe(false);
+  });
+
+  it('keeps wide tables inside their own scrolling region', () => {
+    expect(scrollableTable).toContain('tabIndex={0}');
+    expect(docsCss).toMatch(/\.docs-table-scroll\s*\{[^}]*overflow-x:\s*auto/);
   });
 });

@@ -20,3 +20,17 @@
   color: var(--ds-color-primary-700) !important;
   text-decoration: underline !important;
 }
+
+/*
+ * Wide tables of the docs pages scroll inside their own region (see ScrollableTable.tsx), so the page
+ * never scrolls horizontally at 320px (WCAG 1.4.10). The region is focusable, so it shows a focus ring.
+ */
+.docs-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.docs-table-scroll:focus-visible {
+  outline: 2px solid var(--ds-color-primary-700);
+  outline-offset: 2px;
+}
