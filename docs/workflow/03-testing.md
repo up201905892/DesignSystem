@@ -2076,3 +2076,52 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 **Testes adicionados pelo testador:** `packages/ui/test/a11y.test.tsx` (4 casos: `inert`, `hidden` e `display: none` no próprio alvo; `display: none` vindo de folha de estilo num ascendente a vários níveis), commit fd97595 `test(ui): DS-062 …`. Ficheiro a 19 testes verdes, eslint e prettier limpos.
 
 **Falhas encontradas:** nenhuma.
+
+### DS-042 · Página "Getting started" no Storybook — Relatório 2 — 2026-12-15
+
+- **Commit testado:** b920cc7 (confirmado com `git merge-base --is-ancestor b920cc7 HEAD`; `git status` limpo antes de começar). Retoma do relatório 1 (desbloqueio do João em `aprovacoes.md`, 2026-12-14); só a verificação em browser que faltava foi feita de novo, mais as verificações automáticas para este relatório.
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 91, example 28) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes; constrói o Storybook) | ✔ |
+| Página MDX no browser: axe (wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice), tema claro e escuro | script node em `apps/docs/coverage/qa/` (servia `storybook-static` com `http-server` no próprio processo, Chromium com Playwright e axe-core), `iframe.html?id=getting-started--docs&viewMode=docs`, `data-theme` claro e escuro | ✘ (`color-contrast`, serious, nos dois temas) |
+| Contraste dos blocos de código (cor de cada token contra o fundo do bloco), dois temas | mesmo script | ✘ (comentários a 4,09:1) |
+| Hierarquia de títulos renderizada | mesmo script | ✔ |
+| Exemplo `FirstButton` renderizado, teclado e focus | mesmo script | ✔ |
+| Página inicial, ordem na barra lateral, ligações internas | mesmo script, Storybook completo | ✔ |
+
+**Critérios de aceitação:**
+- [x] Página em inglês, sem "TODO" nem "lorem": leitura de `getting-started.mdx`; teste `getting-started.test.ts` verde (verificado no relatório 1 e repetido no `pnpm test`).
+- [x] Página de entrada: o URL raiz redireciona para `?path=/docs/getting-started--docs` e o primeiro item da barra lateral é `getting-started--docs` (texto "Getting started"), a seguir `foundations`.
+- [x] Secções pela ordem pedida: títulos renderizados `h1` "Getting started" e `h2` "What is this library", "Requirements", "Installation", "Import the styles", "Your first component", "Dark theme", "Icons", "TypeScript", "Next steps"; sem saltos de nível, um só `h1`, iguais nos dois temas.
+- [x] Ligação para "Accessibility/Conformance": só entra se a página existisse ao desenvolver; não existia, e a página não tem ligação nem texto provisório (a ligação é da DS-061). Condicional não aplicável.
+- [x] Nomes reais de pacotes (`@up201905892/ui`, `@up201905892/icons`): leitura do MDX e do teste.
+- [x] Exemplos não se desatualizam: cinco ficheiros em `snippets/*.tsx` importados com `?raw`, `pnpm typecheck` verde; 7 blocos de código renderizados e o primeiro exemplo renderizado (botão "Save changes", `ds-button`, fundo azul com texto branco).
+- [x] Texto sem erros ortográficos: leitura do MDX.
+- [x] G1 a G3: sem dependências novas além das registadas; lint, typecheck, test e build verdes.
+
+**Testes exigidos:**
+- [x] Unitários: snippets compilam e `getting-started.test.ts` verifica que todos são referenciados.
+- [ ] Acessibilidade: `pnpm test:a11y` passa, mas não cobre esta página (o test runner ignora páginas só de docs). A verificação no browser **falha** no contraste dos blocos de código nos dois temas (ver falha 1).
+- [ ] Visual/Storybook: a página abre como página inicial e o exemplo renderizado funciona (botão alcançável por Tab com contorno de 2px e sem erros na consola), mas os blocos de código não são legíveis com contraste suficiente (falha 1).
+
+**Casos limite e notas:**
+- Teclado: Tab percorre os 7 botões "Copy" dos blocos, o botão "Save changes" e as quatro ligações finais (Colors, Scales, Theme, Source code on GitHub). Os botões "Copy" não mostram contorno de focus (`outline: none 0px`, componente do Storybook, não do repositório; o axe não o assinala). Anotado, não é falha desta tarefa.
+- As ligações Colors, Scales e Theme navegam para `foundations-colors`, `foundations-scales` e `foundations-theme` e o regresso funciona.
+- O axe com a etiqueta `best-practice` também assinalou `landmark-one-main` e `region` (moderate) no `iframe` de docs: vêm do enquadramento de docs do Storybook e não dependem do conteúdo da página; não as conto como falha.
+- O tema escuro só muda o `data-theme` no `<html>`: os blocos usam `<Source dark>`, que força o mesmo fundo escuro (`rgb(27, 28, 29)`) nos dois temas, daí o resultado idêntico.
+- Pasta `apps/docs/coverage/qa/` (script e capturas) apagada no fim; está coberta por `coverage/` no `.gitignore` (confirmado por leitura do ficheiro; `git check-ignore` não foi permitido); nada dela entrou em commit.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:**
+1. Contraste insuficiente dos comentários nos blocos de código (WCAG 1.4.3, mínimo 4,5:1), nos dois temas.
+   - Passos: `pnpm --filter ./apps/docs build-storybook`; servir `apps/docs/storybook-static`; abrir `iframe.html?id=getting-started--docs&viewMode=docs`; correr axe (regra `color-contrast`) com `data-theme="light"` e com `"dark"`.
+   - Esperado: contraste >= 4,5:1 em todo o texto dos blocos (critério da tarefa: "contraste dos blocos de código nos dois temas").
+   - Obtido: 6 dos 7 blocos têm tokens `.comment.token` com cor `rgb(124, 124, 124)` sobre `rgb(27, 28, 29)` = 4,09:1 (por exemplo `# or`, `// Import the styles`, `// <Button variant="…`). Violação `color-contrast` (serious) em ambos os temas.
+   - Ficheiro provável: `apps/docs/src/getting-started.mdx` (blocos `<Source dark>`) e `apps/docs/.storybook/preview.tsx` (ou um CSS de docs carregado por ele) para definir uma cor de `.token.comment` com contraste suficiente; alternativa, retirar os comentários dos snippets em `apps/docs/src/snippets/`, mas isso piora os exemplos.
