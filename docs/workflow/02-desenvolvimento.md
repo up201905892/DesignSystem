@@ -1030,6 +1030,23 @@ Modelo de entrada:
   - Opcional: passos `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` no CI (`.github/`, ficheiro do João).
 - **Sugestões para o planeador:** tarefa para a ligação "Getting started" → "Accessibility/Conformance" depois da DS-042; nenhuma limitação conhecida nova ficou por corrigir.
 
+**Iteração 2 — 2026-12-15** (correção da falha 1 do relatório 4)
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:**
+  - Causa: o MDX do Storybook 8 não compila tabelas GFM sem `remark-gfm`; a tabela da página saía como texto com `|`. `apps/docs/.storybook/main.ts` passa a configurar `@storybook/addon-docs` com `mdxPluginOptions.mdxCompileOptions.remarkPlugins: [remarkGfm]` e carrega o `addon-essentials` com `docs: false` (para o docs não ser carregado duas vezes).
+  - Reflow a 320px: com a tabela já renderizada, a página tinha `scrollWidth` 943px. `ScrollableTable.tsx` (novo, ligado em `preview.tsx` por `parameters.docs.components.table`) envolve cada tabela das páginas MDX numa região com scroll próprio (`role="region"`, `aria-label`, `tabIndex={0}` para o scroll por teclado e para o axe `scrollable-region-focusable`); `docs.css` com `overflow-x: auto` e anel de focus.
+  - Dependências (justificação): `remark-gfm` (devDependency de `apps/docs`, é o plugin oficial que o Storybook documenta para tabelas GFM; sem alternativa mais pequena que não obrigue a reescrever a tabela de 26 linhas em JSX) e `@storybook/addon-docs` (já estava na árvore como dependência do `addon-essentials`; passa a declarada porque o pnpm não deixa resolvê-la de `main.ts` sem isso, mesma versão 8.6.x).
+- **Verificação em browser (Chromium, `storybook-static` servido por script node em `apps/docs/coverage/qa/`, apagado no fim, não commitado):** `Accessibility/Conformance` com 1280px e 320px, tema claro e escuro: `<table>` presente (a outra tabela da página é a `ArgTypes` oculta do Storybook), 26 linhas no `tbody` (uma por grupo de componente), axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) sem violações nos 4 casos, `scrollWidth` da página = 320px a 320px (a região da tabela tem 923px de conteúdo para 280px visíveis, com `tabindex=0`).
+- **Ficheiros alterados:** `apps/docs/.storybook/{main.ts,preview.tsx,docs.css,ScrollableTable.tsx}`, `apps/docs/src/accessibility.test.ts`, `apps/docs/package.json`, `pnpm-lock.yaml`.
+- **Commit(s):** da36756 `fix(ui): DS-040 render GFM tables on the conformance page`
+- **Critérios de aceitação cobertos:** página de conformidade com uma tabela legível por componente; reflow (WCAG 1.4.10) na própria página.
+- **Testes escritos pelo programador:** em `accessibility.test.ts`, "Storybook MDX configuration" (3 casos: `remark-gfm` nas opções do `addon-docs`, `addon-essentials` com `docs: false`, região com scroll focusável e `overflow-x: auto` no CSS). Falham se o plugin for retirado.
+- **Verificações locais:** lint ✔ · typecheck ✔ · test ✔ (docs: 99, example: 28) · build ✔ · `build-storybook` ✔. `pnpm test:a11y` e `pnpm test:a11y:reflow` não repetidos (a alteração só toca nas páginas MDX; o axe e o reflow da página foram medidos no script acima).
+- **Notas para o testador:** o `aria-label` das regiões é genérico ("Table"); só há uma tabela real na página. Se o testador preferir um nome por tabela, é uma melhoria para o planeador.
+- **Decisões para o João:** nenhuma (`pnpm approve-builds` avisa que `@swc/core` tem scripts ignorados; já acontecia, não é novo).
+- **Sugestões para o planeador:** nenhuma.
+
 ### DS-058 · Páginas de fundações no Storybook: sombras semânticas e larguras de borda por token
 
 **Iteração 1 — 2026-11-17**
