@@ -943,6 +943,17 @@ Modelo de entrada:
 - **Verificações locais:** lint ✔ · typecheck ✔ · test ✔ (docs: 94) · build ✔ · `pnpm test:a11y` ✔ (233 testes; não cobre páginas só de docs). Verificação em browser (script em `apps/docs/coverage/qa/`, ignorado, não commitado): nos dois temas, os 11 tokens `.comment` calculam `rgb(148, 163, 184)`.
 - **Notas para o testador:** repetir o axe `color-contrast` na página `getting-started--docs` nos dois temas. O teste novo lê `packages/tokens/dist/tokens.css`, por isso precisa do build dos tokens (já feito pelo `typecheck` e pelo `build`). Sem sugestões para o planeador.
 
+**Iteração 3 — 2026-12-15** (correção do relatório 3 de `03-testing.md`)
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** falha 1 (4 ligações `a.sbdocs-a` — "Colors", "Scales", "Theme", "Source code on GitHub" — com `#029cfd` sobre `#fff` = 2,92:1). `docs.css` ganhou a regra `.sbdocs-a { color: var(--ds-color-primary-700) !important; text-decoration: underline !important; }` (`#1d4ed8`, cerca de 6,7:1 sobre branco). O sublinhado é necessário: na primeira tentativa (só cor) o axe passou a assinalar `link-in-text-block` (1,88:1 contra o texto à volta, mínimo 3:1; WCAG 1.4.1), e a cor escura deixou de distinguir as ligações. Sem cores à mão. A página de docs mantém fundo branco nos dois temas, por isso um só token serve.
+- **Ficheiros alterados:** `apps/docs/.storybook/docs.css`, `apps/docs/src/docs-code-contrast.test.ts`, `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`.
+- **Commit(s):** 424e254 `fix(ui): DS-042 raise contrast of links in docs pages`
+- **Falhas tratadas:** falha 1 do relatório 3.
+- **Testes escritos pelo programador:** `docs-code-contrast.test.ts` com 2 casos novos: a cor de `.sbdocs-a` é um token com >= 4,5:1 contra `#ffffff`, e as ligações estão sublinhadas.
+- **Verificações locais:** lint ✔ · typecheck ✔ · test ✔ (docs: 96) · build ✔ · build do Storybook ✔. Verificação em browser (script em `apps/docs/coverage/qa/`, ignorado, apagado no fim, não commitado): axe (wcag2a, wcag2aa, wcag21a, wcag21aa) sobre a página inteira de `getting-started--docs` e de `accessibility-conformance--docs`, nos temas claro e escuro: 0 violações (incluindo `color-contrast`: 0 nós, 0 incompletos; as ligações calculam `rgb(29, 78, 216)`). `pnpm test:a11y` não executado (não cobre páginas só de docs).
+- **Notas para o testador:** o axe sobre a página inteira, nos dois temas, já foi feito por mim e está limpo; basta repetir. Sem sugestões para o planeador.
+
 ### DS-057 · Palavras longas no Accordion e no Dialog (`overflow-wrap`)
 
 **Iteração 1 — 2026-11-13**
