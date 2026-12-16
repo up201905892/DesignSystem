@@ -534,6 +534,15 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props de componente não aplicáveis. Sem `TODO` na tarefa (o único em `guides.test.ts` é uma expressão de teste).
 - **Lições:** duas "Decisões para o João" do programador ficam por decidir (política de API pública; alteração a `stylelint.config.js` e ao script `lint`). Ao recarregar a story `Theme toggle` o `play` volta a alternar, pelo que a persistência só se vê nos testes unitários.
 
+### DS-046 · README do repositório e dos pacotes — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit 0c7cead; depois dele só há o teste acrescentado pelo testador (85115a9, `readme-content.test.ts`) e documentação do fluxo, sem alterações de código de produção
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `README.md` da raiz reescrito em inglês (conteúdo, instalação e exemplo, pacotes, componentes por fase, comandos, "Accessibility", "How this project is built", "License", "Credits"); o README anterior foi preservado em `docs/workflow-kit.md`; READMEs de `ui`, `tokens` e `icons` com instalação, utilização, API/documentação e licença; testes `readme.test.ts` e `readme-content.test.ts` (30 testes).
+- **Changeset:** `.changeset/ds-046-readmes.md` (patch para `@up201905892/ui`, `tokens` e `icons`: READMEs novos nos tarballs; o programador não o criou, acrescentado pelo finalizador)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** sem ligações para npm nem Storybook publicado (decisão do programador, a rever pelo João). Sugestão para o planeador: quando a DS-047 estiver `Concluído`, trocar as referências a `pnpm storybook` nos READMEs dos pacotes pela ligação para o Storybook publicado.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
