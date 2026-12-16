@@ -53,7 +53,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Concluído |
 | DS-044 | App de exemplo: estrutura, layout e tema | Documentação | Alta | DS-036, DS-010 a DS-035 | Concluído |
 | DS-045 | App de exemplo: formulário e tabela de dados | Documentação | Alta | DS-044 | Concluído |
-| DS-046 | README do repositório e dos pacotes | Documentação | Média | DS-039, DS-042, DS-045 | Planeado |
+| DS-046 | README do repositório e dos pacotes | Documentação | Média | DS-039, DS-042, DS-045 | Pronto para teste |
 | DS-047 | Storybook no GitHub Pages: build estático e proposta de workflow | Documentação | Média | DS-042 | Planeado |
 | DS-048 | App de exemplo no GitHub Pages (subpasta `example/`) | Documentação | Média | DS-045, DS-047 | Planeado |
 | DS-049 | Referência técnica e apresentação do projeto (versão inicial) | Documentação | Média | DS-041, DS-048 | Planeado |
@@ -1869,6 +1869,8 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-10-09 · planeador · especificação revista a pedido do João (conversa): títulos de secção em inglês ("Credits", "How to create a component", "License"); licença MIT; nomes reais dos pacotes com o scope `@up201905892`; a ligação para o Storybook publicado passa para a DS-047
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
 - 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
+- 2026-12-16 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-16 · programador · Em desenvolvimento → Pronto para teste · commit 0c7cead
 
 ### DS-047 · Storybook no GitHub Pages: build estático e proposta de workflow
 

@@ -1182,3 +1182,21 @@ Modelo de entrada:
 - **Notas para o testador:** o teste "clicar muda `data-theme` e grava em `localStorage`" está em duas camadas: lógica pura em `guides.test.ts` (o `docs` corre em Node e não tem jsdom nem Testing Library; acrescentá-los violaria G2) e o clique real, Enter e Espaço no `play` da story `Theme toggle` (corre no `pnpm test:a11y`). Repetir o axe sobre as páginas de docs inteiras nos dois temas (o test runner ignora páginas só de docs). O `typecheck` do `docs` precisa do `build` do `ui` e do `icons`.
 - **Decisões para o João:** (1) a secção "What is public API" do guia de estilos é uma proposta minha (API pública: props, classe raiz `ds-<componente>`, atributos `data-*`, nomes de tokens; sem garantia: DOM interno, classes de partes internas, variáveis CSS dos componentes como `--ds-alert-bg`, ordem e especificidade das regras). Confirmar se é a política que se quer assumir na 1.0. (2) A alteração a `stylelint.config.js` e ao script `lint` da raiz não toca em ficheiros reservados, mas muda a verificação do repositório; rever. Pedidos para `.github/` ou `.claude/`: nenhum.
 - **Sugestões para o planeador:** nenhuma.
+
+### DS-046 · README do repositório e dos pacotes
+
+**Iteração 1 — 2026-12-16**
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** `README.md` da raiz reescrito em inglês (descrição, conteúdo, instalação e exemplo iguais aos de "Getting started", tabela de pacotes, componentes por fase, comandos, "Accessibility", "How this project is built", "License", "Credits"). O README anterior (kit do fluxo de trabalho: instalação, segurança, ajustes) foi movido sem alterações para `docs/workflow-kit.md` e a secção "How this project is built" liga-lhe. Os READMEs de `ui`, `tokens` e `icons` ganharam secções "License" e, conforme o caso, "API", "Themes" e "Documentation"; `ui` mantém "How to create a component" e `icons` mantém "Credits".
+- **Ficheiros alterados:** `README.md`, `docs/workflow-kit.md` (novo, conteúdo do README anterior), `packages/ui/README.md`, `packages/tokens/README.md`, `packages/icons/README.md`, `packages/ui/src/readme.test.ts` (novo).
+- **Commit(s):** 0c7cead `feat(ui): DS-046 add repository and package READMEs with link tests`
+- **Critérios de aceitação cobertos:** README da raiz e dos três pacotes (secções pedidas, em inglês); conteúdo antigo preservado em `docs/workflow-kit.md`; nomes reais dos pacotes, sem placeholders; ligações relativas verificadas por teste; Prettier passa (`pnpm lint`).
+- **Testes escritos pelo programador:** `packages/ui/src/readme.test.ts` (ligações relativas existem, nome do pacote em cada README, sem placeholders, títulos sem saltos de nível e um só `h1`, texto das ligações descritivo, secções obrigatórias).
+- **Verificações locais:** lint ✔ · typecheck ✔ (precisa de `pnpm build` antes, por causa de `apps/example`) · test ✔ (tokens 92, icons 10, ui 1201, docs 142, example 28) · build ✔ · `pnpm verify:package` ✔.
+- **Notas para o testador:**
+  - Não há ligações para o Storybook publicado (DS-047) nem para o npm: as ligações da raiz para "Getting started" e "Accessibility conformance" apontam para os `.mdx` do repositório. Os READMEs dos pacotes não têm ligações relativas para fora do pacote (não existiriam no tarball); remetem para `pnpm storybook`.
+  - Sem imagens nem badges (fora de âmbito).
+  - Verificar que os tarballs incluem os README novos (`pnpm verify:package` passa).
+- **Decisões para o João:** (1) as ligações para o npm foram omitidas por não haver confirmação de que os pacotes estão publicados; quando estiverem, podem acrescentar-se. (2) O README antigo foi movido para `docs/workflow-kit.md` em vez de apagado.
+- **Sugestões para o planeador:** quando a DS-047 estiver concluída, trocar as referências a `pnpm storybook` nos READMEs dos pacotes pela ligação para o Storybook publicado. Não foi acrescentado changeset: só mudam READMEs.
