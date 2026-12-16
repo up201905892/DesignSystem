@@ -2314,3 +2314,42 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 6. Ficheiros temporários: `apps/docs/coverage/qa/` (scripts e capturas) apagada; nada foi commitado; nenhum processo ficou a correr.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-041 · Preparação da versão 1.0.0 e guia de publicação manual — Relatório 1 — 2026-12-16
+
+- **Commit testado:** ec53184 (presente no histórico de `develop`; `git status` limpo antes de começar; o commit 188fe43 só toca nos registos)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint, Prettier) | ✔ |
+| Build | `pnpm build` (feito antes do typecheck, como o programador avisou) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (ui 1179, docs 99, example 28; tokens e icons verdes) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (33 suites, 233 testes) | ✔ |
+| Tamanho | `pnpm size` (código 0; styles.css 8,66 kB de 15 kB) | ✔ |
+| Pacotes | `pnpm verify:package` (9 testes, 0 falhas, "passed") | ✔ |
+| Changesets | `pnpm changeset status` | código 1, esperado (ver nota 1) |
+
+**Critérios de aceitação:**
+- [x] Changeset `major` e `pnpm version-packages` corrido: `packages/{tokens,icons,ui}/package.json` com `"version": "1.0.0"`; cada pacote tem `CHANGELOG.md` com `## 1.0.0` e uma secção "Major Changes" ("Version 1.0.0 ..."). `.changeset/` só tem `README.md` e `config.json` (4 changesets consumidos no commit). `changeset status` sai com 1 só porque compara com `main` (ver nota 1); não há changesets pendentes.
+- [x] `pnpm build`, `pnpm size` e `pnpm verify:package` passam com as versões 1.0.0 (corridos).
+- [x] `docs/publishing.md` em inglês, com os nove passos por ordem: (1) pré-requisitos (conta, scope, 2FA, `npm login`); (2) `main` com merge do `develop` e CI verde; (3) `pnpm install --frozen-lockfile && pnpm build && pnpm verify:package`; (4) `pnpm -r publish --dry-run --access public` e o que conferir; (5) `pnpm changeset publish`; (6) `git push --follow-tags`; (7) `npm view` dos três pacotes e instalação em projeto vazio; (8) release no GitHub com o `CHANGELOG.md`; (9) o que fazer se correr mal (versão já publicada, `npm deprecate`, `patch`). Os nomes `@up201905892/tokens|icons|ui` coincidem com os `package.json`; o grupo `fixed` descrito coincide com `.changeset/config.json`.
+- [x] O guia recomenda publicar só depois da fase Documentação (DS-042 a DS-048), explicando o motivo (README e `homepage`), e tem a secção "Releasing later versions" (changeset, `version-packages`, passos 3 a 9).
+- [x] O guia afirma, no segundo parágrafo, que nenhum agente publica nem faz push e que os passos 4 a 6 estão bloqueados nas permissões.
+- [x] Nenhum comando de publicação executado: o commit só altera ficheiros de versão, changelogs, guia e teste; `grep -E "(changeset|pnpm|npm) publish"` nos `package.json` da raiz e dos três pacotes não devolve nada. Não consegui correr `npm view @up201905892/ui` (comando pedia aprovação em modo autónomo); sem evidência de publicação, e o critério é sobre não ter publicado nesta tarefa.
+- [x] G1: lint, typecheck, test, test:a11y e build com código 0. G2: sem dependências novas (o commit não toca em `pnpm-lock.yaml` nem em `package.json` além de `version`). G3: commit `feat(ui): DS-041 ...` em inglês com o ID; não altera ficheiros do João.
+
+**Testes exigidos:**
+- Unitário `packages/ui/src/release-version.test.ts` (4 casos, verdes): lê os três `package.json` e `CHANGELOG.md` reais; verifica versão única e igual a 1.0.0, existência do changelog e que a primeira entrada `## x.y.z` é a versão do pacote. Não é trivial: falha se um pacote ficar com outra versão ou o changelog estiver desatualizado.
+- Acessibilidade e Storybook: não aplicável (nenhum componente, story ou CSS alterado); `pnpm test:a11y` continua a passar.
+- Verificação manual: `changeset status`, `verify:package` e leitura do guia, feitos acima.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm changeset status` sai com código 1 ("Some packages have been changed but no changesets were found") porque o `baseBranch` é `main` e o `develop` ainda não foi fundido; o `version-packages` já consumiu os changesets. Avaliado com isto em conta, como indicado; deve passar a 0 depois do merge.
+2. Os `CHANGELOG.md` de `tokens` e `icons` repetem o texto "First release" que descreve também os componentes (vem do changeset único com os três pacotes). Cosmético; sem impacto.
+3. O guia (passo 2) usa `git checkout main`: é para o João, não para os agentes.
+
+**Testes adicionados pelo testador:** nenhum.
