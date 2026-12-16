@@ -56,14 +56,14 @@ describe('README content matches the repository (DS-046)', () => {
     expect(read('LICENSE')).toMatch(/MIT License/i);
   });
 
-  it('no README links to an npm or Pages URL that may not exist yet', () => {
+  it('no README links to an npm URL, and only the root README to the Pages URL (DS-047)', () => {
     for (const f of [
       'README.md',
       'packages/ui/README.md',
       'packages/tokens/README.md',
       'packages/icons/README.md',
     ]) {
-      expect(read(f), f).not.toMatch(/npmjs\.com|github\.io/);
+      expect(read(f), f).not.toMatch(f === 'README.md' ? /npmjs\.com/ : /npmjs\.com|github\.io/);
     }
   });
 });

@@ -67,6 +67,10 @@ pnpm storybook     # local documentation
 
 Node.js 22 or later and pnpm are required. Publishing is a manual step described in [the publishing guide](./docs/publishing.md).
 
+## Documentation
+
+The Storybook with every component, the guides and the accessibility notes is published at <https://up201905892.github.io/DesignSystem/>. See [GitHub Pages setup](./docs/github-pages.md) for how the site is built and published.
+
 ## Accessibility
 
 The target is WCAG 2.1 level AA. The conformance page lists, component by component, the ARIA attributes, keyboard keys and checks: [Accessibility conformance](./apps/docs/src/accessibility.mdx). It states what was verified; it is not an external audit.
