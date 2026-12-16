@@ -2353,3 +2353,39 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 3. O guia (passo 2) usa `git checkout main`: é para o João, não para os agentes.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-043 · Guias de temas e de personalização de estilos — Relatório 1 — 2026-12-16
+
+- **Commit testado:** 16b3d0f (presente no histórico de `develop`; `git status` limpo antes de começar; 0b46ba3 só toca nos registos)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint incl. `snippets/**/*.css`, Prettier) | ✔ |
+| Build | `pnpm build` (antes do typecheck) | ✔ |
+| Tipos | `pnpm typecheck` (inclui os snippets) | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1179, docs 142, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Browser | Chromium via Playwright, Storybook estático, claro e escuro | ✔ |
+
+**Critérios de aceitação:**
+- [x] Theming: leitura de `theming.mdx` e captura da página. Tem resolução `[data-theme]` e fallback `prefers-color-scheme` (conferido com `packages/tokens/dist/themes.css`), botão de alternância com `localStorage`, script em linha no `<head>` (`theme-init.ts`, mesma chave `ds-theme`), tema "forest" redefinindo tokens semânticos e tema numa secção.
+- [x] Styling: leitura de `styling.mdx`. Classes `ds-*` e `data-*` (conferi `data-variant`, `data-size`, `data-disabled`, `data-loading` em `Button.tsx`; as classes e variáveis internas citadas existem em CSS do `ui`), `className` e CSS variables, tokens em CSS e TS, secção de API pública vs interna.
+- [x] Snippets em `apps/docs/src/snippets/guides/`, importados com `?raw` e verificados pelo `typecheck`; os `.css` passam o Stylelint; cada página mostra exemplos renderizados (ForestThemeDemo e DarkSection no Theming; TeamCard no Styling).
+- [x] Tema próprio com contraste AA: story `CustomTheme` com 0 violações axe nos dois esquemas do sistema, mais 10 pares calculados em `guides.test.ts`.
+- [x] Ligações: Getting started liga a Theming e Styling; Theming liga a Styling e a Getting started; Styling liga a Theming e a Getting started (hrefs lidos no DOM).
+- [x] G1 (todos os comandos com código 0), G2 (sem dependências novas), G3 (nenhum ficheiro do João alterado; commit com ID, em inglês).
+
+**Testes exigidos:**
+- Snippets compilam: `pnpm typecheck` verde. Teste de alternância: lógica em `guides.test.ts` (alterar `data-theme` na raiz e gravar a chave, valores inválidos, storage bloqueado) e clique real na story com `play`. Não são triviais.
+- Acessibilidade: `pnpm test:a11y` verde; axe (wcag2a/aa, 21a/aa) sobre a página inteira de `guides-theming--docs`, `guides-styling--docs` e `getting-started--docs` com sistema claro e escuro: 0 violações nas seis combinações. Botão com nome acessível "Dark theme" e `aria-pressed`. Em teclado (foco no botão): Enter claro para escuro (`data-theme` e `localStorage` = dark, `aria-pressed` true), Espaço de volta a claro, clique novamente dark. Foco visível: outline sólido de 2px.
+- Visual: páginas dos dois guias com capturas sem problemas; stories `CustomTheme`, `ThemeOnlyOnASection`, `CustomisedCard` e `CustomisedCardDarkTheme` com 0 violações axe nos dois esquemas.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. Ao recarregar a story `Theme toggle` o `play` volta a alternar, por isso a persistência entre recarregamentos não se vê nessa story; fica coberta pelos testes unitários e pelo script em linha (lê a mesma chave).
+2. As duas "Decisões para o João" do programador (política de API pública; alteração a `stylelint.config.js` e ao script `lint`) ficam para o João; não bloqueiam.
+3. Ficheiros temporários em `apps/docs/coverage/qa/` (ignorada pelo git, não commitada).
+
+**Testes adicionados pelo testador:** nenhum.

@@ -50,7 +50,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-040 | Auditoria final de acessibilidade (WCAG 2.1 AA) | Publicação | Alta | DS-010 a DS-035, DS-051 a DS-057 | Concluído |
 | DS-041 | Preparação da versão 1.0.0 e guia de publicação manual | Publicação | Alta | DS-039, DS-040 | Concluído |
 | DS-042 | Página "Getting started" no Storybook | Documentação | Alta | DS-036 | Concluído |
-| DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Pronto para teste |
+| DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Aprovado |
 | DS-044 | App de exemplo: estrutura, layout e tema | Documentação | Alta | DS-036, DS-010 a DS-035 | Concluído |
 | DS-045 | App de exemplo: formulário e tabela de dados | Documentação | Alta | DS-044 | Concluído |
 | DS-046 | README do repositório e dos pacotes | Documentação | Média | DS-039, DS-042, DS-045 | Planeado |
@@ -1759,6 +1759,8 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 - 2026-12-16 · programador · Planeado → Em desenvolvimento · início da implementação
 - 2026-12-16 · programador · Em desenvolvimento → Pronto para teste · commit 16b3d0f
+- 2026-12-16 · testador · Pronto para teste → Em teste · início do teste
+- 2026-12-16 · testador · Em teste → Aprovado · relatório 1 aprovado, zero falhas
 
 ### DS-044 · App de exemplo: estrutura, layout e tema
 
