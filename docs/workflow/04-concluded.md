@@ -525,6 +525,15 @@ Modelo de entrada:
 - **Documentação:** o guia de publicação é o entregável; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** `pnpm changeset status` sai com código 1 enquanto o `develop` não for fundido no `main` (compara com `main`); deve passar a 0 depois do merge. Nada foi publicado nem enviado (push); os passos 4 a 6 do guia são do João. Sugestões para o planeador (notas do testador): (1) os `CHANGELOG.md` de `tokens` e `icons` repetem o texto "First release" que descreve também os componentes (cosmético, vem do changeset único); (2) o passo 2 do guia usa `git checkout main`, que é para o João e não para os agentes.
 
+### DS-043 · Guias de temas e de personalização de estilos — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit 16b3d0f; depois dele só há documentação do fluxo (0b46ba3, ab641db), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** páginas "Guides/Theming" (`theming.mdx`) e "Guides/Styling" (`styling.mdx`) com snippets verificados pelo typecheck e Stylelint em `apps/docs/src/snippets/guides/`, exemplos renderizados (alternância de tema, tema "forest", tema numa secção, `TeamCard`), ligações a partir de "Getting started" e entre si; `guides.test.ts` e `guides.stories.tsx` (claro e escuro; 0 violações axe e contraste AA).
+- **Changeset:** não aplicável (só `apps/docs`, pacote privado; nenhum pacote publicado alterado)
+- **Documentação:** a própria tarefa é documentação; stories e props de componente não aplicáveis. Sem `TODO` na tarefa (o único em `guides.test.ts` é uma expressão de teste).
+- **Lições:** duas "Decisões para o João" do programador ficam por decidir (política de API pública; alteração a `stylelint.config.js` e ao script `lint`). Ao recarregar a story `Theme toggle` o `play` volta a alternar, pelo que a persistência só se vê nos testes unitários.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)

@@ -50,7 +50,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-040 | Auditoria final de acessibilidade (WCAG 2.1 AA) | Publicação | Alta | DS-010 a DS-035, DS-051 a DS-057 | Concluído |
 | DS-041 | Preparação da versão 1.0.0 e guia de publicação manual | Publicação | Alta | DS-039, DS-040 | Concluído |
 | DS-042 | Página "Getting started" no Storybook | Documentação | Alta | DS-036 | Concluído |
-| DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Aprovado |
+| DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Concluído |
 | DS-044 | App de exemplo: estrutura, layout e tema | Documentação | Alta | DS-036, DS-010 a DS-035 | Concluído |
 | DS-045 | App de exemplo: formulário e tabela de dados | Documentação | Alta | DS-044 | Concluído |
 | DS-046 | README do repositório e dos pacotes | Documentação | Média | DS-039, DS-042, DS-045 | Planeado |
@@ -1761,6 +1761,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-16 · programador · Em desenvolvimento → Pronto para teste · commit 16b3d0f
 - 2026-12-16 · testador · Pronto para teste → Em teste · início do teste
 - 2026-12-16 · testador · Em teste → Aprovado · relatório 1 aprovado, zero falhas
+- 2026-12-16 · finalizador · Aprovado → Concluído · relatório 1 aprovado; changeset não aplicável (só `apps/docs`, privado); entrada em 04-concluded.md
 
 ### DS-044 · App de exemplo: estrutura, layout e tema
 
