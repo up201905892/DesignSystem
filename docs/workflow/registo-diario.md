@@ -2,6 +2,21 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-16
+
+- **Decisões para o João:**
+  1. **DS-043, política de API pública (proposta do programador):** o guia "Styling" considera público as props, a classe raiz `ds-*`, os atributos `data-*` e os nomes dos tokens; não garante o DOM interno nem variáveis como `--ds-alert-bg`. Confirma se é a política a assumir na 1.0.
+  2. **DS-043 mexeu em `stylelint.config.js` e no script `lint` da raiz** (não são ficheiros reservados): o Stylelint passa a verificar `apps/docs/src/snippets/**/*.css`, sem a regra do prefixo `ds-` nesses ficheiros. Só para o saberes.
+  3. Notas cosméticas: os `CHANGELOG.md` de `tokens` e `icons` repetem o texto "First release" dos componentes; o passo 2 de `docs/publishing.md` usa `git checkout main` (para o João, não para os agentes). `pnpm changeset status` sai com 1 até o `develop` ir para o `main`; deve passar a 0 depois do merge.
+  4. As sugestões (a) a (d) do testador de 2026-12-15 continuam sem tarefa.
+- **Concluídas:** DS-041 (versão 1.0.0 e guia de publicação `docs/publishing.md`; fase Publicação fechada) e DS-043 (guias Theming e Styling).
+- **Testadas:** ambas aprovadas à 1.ª tentativa.
+- **Desenvolvidas:** DS-041 e DS-043. Sem novas dependências.
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma (3 `Planeado` com dependências satisfeitas: DS-046, DS-047, DS-061).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento.
+- **Próximo passo:** DS-046 e DS-047 (ou DS-061).
+
 ## 2026-12-15
 
 - **Decisões para o João:** nenhuma pendente. O desbloqueio de 2026-12-14 funcionou.
