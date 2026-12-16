@@ -54,7 +54,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-044 | App de exemplo: estrutura, layout e tema | Documentação | Alta | DS-036, DS-010 a DS-035 | Concluído |
 | DS-045 | App de exemplo: formulário e tabela de dados | Documentação | Alta | DS-044 | Concluído |
 | DS-046 | README do repositório e dos pacotes | Documentação | Média | DS-039, DS-042, DS-045 | Concluído |
-| DS-047 | Storybook no GitHub Pages: build estático e proposta de workflow | Documentação | Média | DS-042 | Aprovado |
+| DS-047 | Storybook no GitHub Pages: build estático e proposta de workflow | Documentação | Média | DS-042 | Concluído |
 | DS-048 | App de exemplo no GitHub Pages (subpasta `example/`) | Documentação | Média | DS-045, DS-047 | Planeado |
 | DS-049 | Referência técnica e apresentação do projeto (versão inicial) | Documentação | Média | DS-041, DS-048 | Planeado |
 | DS-050 | Pacotes do workspace resolvidos a partir do código-fonte (typecheck e testes sem build prévio) | Fundações | Alta | — | Concluído |
@@ -1912,6 +1912,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-16 · programador · Em desenvolvimento → Pronto para teste · commit 22e0720
 - 2026-12-16 · testador · Pronto para teste → Em teste · início dos testes
 - 2026-12-16 · testador · Em teste → Aprovado · relatório 1 aprovado, zero falhas
+- 2026-12-16 · finalizador · Aprovado → Concluído · relatório 1 aprovado; changeset patch já existente (homepage dos três pacotes publicados)
 
 ### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`)
 

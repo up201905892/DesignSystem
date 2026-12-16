@@ -543,6 +543,15 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** sem ligações para npm nem Storybook publicado (decisão do programador, a rever pelo João). Sugestão para o planeador: quando a DS-047 estiver `Concluído`, trocar as referências a `pnpm storybook` nos READMEs dos pacotes pela ligação para o Storybook publicado.
 
+### DS-047 · Storybook no GitHub Pages: build estático e proposta de workflow — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit 22e0720; depois dele só há registos de fluxo (87acb38, 5604431), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `pnpm build:pages`, `pnpm preview:pages` e `pnpm test:pages` (scripts em `apps/docs/scripts/`, caminhos relativos, `.nojekyll`, nome do repositório lido de `repository`); `docs/github-pages.md` com o workflow proposto `pages.yml`, passos do João e URL esperado; secção "Documentation" no `README.md` e `homepage` dos três pacotes; `pages.test.ts` (27 testes).
+- **Changeset:** `.changeset/ds-047-homepage.md` (patch para `@up201905892/ui`, `tokens` e `icons`: campo `homepage`)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** o João tem de copiar o workflow para `.github/workflows/pages.yml` e ativar o Pages (origem "GitHub Actions"); a ligação do README só funciona depois disso. Sugestão para o planeador: com a DS-047 `Concluído`, trocar nos READMEs dos pacotes as referências a `pnpm storybook` pela ligação publicada. `PAGES_SERVE_ROOT` fica no script de produção só para a prova negativa.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
