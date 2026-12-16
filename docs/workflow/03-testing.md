@@ -2425,3 +2425,45 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. Os READMEs dos pacotes remetem para `pnpm storybook` até a DS-047 trazer o URL publicado (já anotado pelo programador).
 
 **Testes adicionados pelo testador:** `packages/ui/src/readme-content.test.ts` (commit 85115a9, `test(ui): DS-046 cover README content against the repository`): nome e título de cada README coincidem com o `package.json`; comandos de desenvolvimento são scripts reais; tabela de componentes igual às pastas de `ui`; ligações de "Accessibility" e do fluxo existem; `LICENSE` MIT; sem ligações para npm ou github.io.
+
+### DS-047 · Storybook no GitHub Pages: build estático e proposta de workflow — Relatório 1 — 2026-12-16
+
+- **Commit testado:** 22e0720 (presente no histórico de `develop`; 87acb38 só toca nos registos; `git status` limpo antes de começar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 169, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` e `pnpm test:pages` (código 0) | ✔ |
+| Testes novos | `apps/docs/src/pages.test.ts` com o site construído (27 testes) | ✔ |
+
+**Critérios de aceitação:**
+- [x] `pnpm build:pages`: constrói pacotes e Storybook; `apps/docs/storybook-static/.nojekyll` existe (confirmado com `ls -a`). Nota: `pnpm test:a11y` volta a gerar a pasta e apaga o `.nojekyll`; voltei a correr `build:pages` depois.
+- [x] Caminhos relativos: `grep -c 'src="/\|href="/'` dá 0 em `index.html` e `iframe.html`; nenhum `url(/…)` nos CSS; o site abre debaixo de `/DesignSystem/` (servido pelo script) sem 4xx.
+- [x] `pnpm preview:pages`: `preview-pages.mjs` corrido diretamente imprime `Serving … at http://localhost:6008/DesignSystem/`; o nome vem de `readRepository()` (campo `repository` da raiz).
+- [x] `pnpm test:pages`: código 0 (Getting started, `Button/Primary` no gestor e no iframe, sem pedidos ≥ 400 nem falhados). Prova negativa feita (ver abaixo).
+- [x] `docs/github-pages.md` lido: workflow completo (push em `main`, `workflow_dispatch`, pnpm 10, Node 22, `--frozen-lockfile`, `build:pages`, configure-pages, upload-pages-artifact com `apps/docs/storybook-static`, deploy-pages, permissões, `concurrency`), passos do João, teste local e URL `https://up201905892.github.io/DesignSystem/`.
+- [x] Nada em `.github/`, `.claude/`, `CLAUDE.md` nem `aprovacoes.md` mudou (`git diff --stat 53510ab HEAD` vazio para esses caminhos).
+- [x] README: secção "Documentation" com o URL esperado; `homepage` dos três pacotes igual; testes comparam ambos com o valor calculado de `repository`.
+- [x] G1 a G3: sem dependências novas; commit com ID e em inglês.
+
+**Verificações manuais pedidas (feitas, em `apps/docs/coverage/qa/`, ignorado pelo git):**
+- Prova negativa: script que define `PAGES_SERVE_ROOT=1` e importa `test-pages.mjs` (a forma `VAR=1 node …` é recusada pelas permissões). Resultado: código 1, `404 http://127.0.0.1:6008/DesignSystem/?path=/docs/getting-started--docs` e timeout à espera do título. A verificação falha quando o caminho base está errado.
+- Browser em `/DesignSystem/` (Playwright/Chromium): seletor de tema (botão "Theme" da barra) muda `data-theme` de `light` para `dark` (fundo `rgb(15, 23, 42)`) e volta a `light`; navegação por URL entre `Button/Primary`, `Checkbox`, `Colors/Semantic`, "Getting started" e `Dialog`, e clique na barra lateral em `Button/Secondary`; zero erros ou avisos de consola, zero `pageerror`, zero respostas ≥ 400. (Uma primeira corrida deu `NoStoryMatchError`, causada por um ID inventado no meu script, não pelo site.)
+
+**Testes exigidos:**
+- Unitários: `pages.test.ts` não é trivial: calcula o URL a partir de `repository` e compara com README, três `homepage` e `docs/github-pages.md`; verifica o conteúdo exigido do workflow; verifica `index.html`, `iframe.html`, `.nojekyll` e ausência de caminhos absolutos. O ajuste a `readme-content.test.ts` (permitir `github.io` só no README da raiz) é restrito e razoável.
+- Acessibilidade: não aplicável; `pnpm test:a11y` verde.
+- Visual/Storybook e terminal: cobertos acima.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. O pedido ao João (copiar o workflow, ativar o Pages) está em "Decisões para o João" da entrada de `02-desenvolvimento.md`; falta passá-lo para o registo diário, passo do `/diario`.
+2. `PAGES_SERVE_ROOT` fica no script de produção só para a prova negativa; está documentado no cabeçalho do ficheiro.
+
+**Testes adicionados pelo testador:** nenhum.
