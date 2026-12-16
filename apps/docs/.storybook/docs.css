@@ -34,3 +34,12 @@
   outline: 2px solid var(--ds-color-primary-700);
   outline-offset: 2px;
 }
+
+/*
+ * Examples with their own theme (`data-theme` on a section) are rendered inside the docs page, where
+ * Storybook colours headings and paragraphs for its own white page. Inside such a section they keep the
+ * colour of the component, so a dark section stays readable.
+ */
+.sbdocs [data-theme] :is(h1, h2, h3, h4, h5, h6, p, li) {
+  color: inherit !important;
+}

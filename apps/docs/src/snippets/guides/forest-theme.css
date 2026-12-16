@@ -1,0 +1,47 @@
+/*
+ * A custom theme redefines the semantic tokens (--ds-color-*) and points them at the palette.
+ * Load this file after "@up201905892/ui/styles.css". Use it with <html data-theme="forest"> or
+ * on any element, for example <section data-theme="forest">.
+ *
+ * ":root[data-theme='forest']" is needed for the first case: when the operating system is dark,
+ * the library's fallback ":root:not([data-theme='light'])" is more specific than a plain
+ * "[data-theme='forest']" and would win on <html>.
+ */
+:root[data-theme='forest'],
+[data-theme='forest'] {
+  color-scheme: light;
+
+  /* Accent: green instead of blue. White text on success-700 is 5.0:1. */
+  --ds-color-accent-default: var(--ds-color-success-700);
+  --ds-color-accent-hover: var(--ds-color-success-800);
+  --ds-color-accent-active: var(--ds-color-success-900);
+  --ds-color-accent-subtle: var(--ds-color-success-50);
+  --ds-color-text-on-accent: var(--ds-color-white);
+  --ds-color-focus-ring: var(--ds-color-success-700);
+
+  /* Surfaces, text and borders (same roles as the light theme). */
+  --ds-color-bg-canvas: var(--ds-color-neutral-50);
+  --ds-color-bg-surface: var(--ds-color-white);
+  --ds-color-bg-subtle: var(--ds-color-neutral-100);
+  --ds-color-bg-inverse: var(--ds-color-neutral-900);
+  --ds-color-text-default: var(--ds-color-neutral-900);
+  --ds-color-text-muted: var(--ds-color-neutral-600);
+  --ds-color-text-disabled: var(--ds-color-neutral-400);
+  --ds-color-border-default: var(--ds-color-neutral-300);
+  --ds-color-border-strong: var(--ds-color-neutral-500);
+  --ds-color-border-raised: var(--ds-color-white);
+
+  /* Status colours, so components such as Alert and Badge keep their contrast inside this theme. */
+  --ds-color-success-default: var(--ds-color-success-600);
+  --ds-color-success-subtle: var(--ds-color-success-50);
+  --ds-color-success-text: var(--ds-color-success-800);
+  --ds-color-warning-default: var(--ds-color-warning-600);
+  --ds-color-warning-subtle: var(--ds-color-warning-50);
+  --ds-color-warning-text: var(--ds-color-warning-800);
+  --ds-color-danger-default: var(--ds-color-danger-600);
+  --ds-color-danger-subtle: var(--ds-color-danger-50);
+  --ds-color-danger-text: var(--ds-color-danger-700);
+  --ds-color-info-default: var(--ds-color-info-600);
+  --ds-color-info-subtle: var(--ds-color-info-50);
+  --ds-color-info-text: var(--ds-color-info-800);
+}

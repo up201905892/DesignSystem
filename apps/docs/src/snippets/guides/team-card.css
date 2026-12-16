@@ -1,0 +1,30 @@
+/*
+ * Load this file after "@up201905892/ui/styles.css". A single-class rule of yours then wins over
+ * the library's single-class rules because it comes later.
+ */
+
+/*
+ * Change a component by redefining the semantic tokens it reads, only inside your class.
+ * Card reads --ds-color-bg-surface and --ds-color-border-default, so both change here and nowhere else.
+ */
+.team-card {
+  --ds-color-bg-surface: var(--ds-color-accent-subtle);
+  --ds-color-border-default: var(--ds-color-accent-default);
+}
+
+/*
+ * Target a state or a size with the public data-* attributes. The extra class on the left makes
+ * this rule more specific than the library's own ".ds-button[data-size='sm']".
+ */
+.team-toolbar .ds-button[data-size='sm'] {
+  padding-inline: var(--ds-space-2);
+}
+
+/* Your own elements use the tokens too: no hex colours, no pixel values. */
+.team-note {
+  margin: 0;
+  padding-inline-start: var(--ds-space-3);
+  border-inline-start: var(--ds-border-width-2) solid var(--ds-color-accent-default);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}

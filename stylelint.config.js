@@ -6,6 +6,14 @@ const LENGTH_PROPERTIES =
   /^(margin|padding|gap|row-gap|column-gap|border|outline|font-size|box-shadow)/;
 
 export default {
+  overrides: [
+    {
+      // CSS examples of the docs: they show how a consumer styles the library, so their own
+      // class names do not use the library's "ds-" prefix. Every other rule still applies.
+      files: ['apps/docs/src/snippets/**/*.css'],
+      rules: { 'selector-class-pattern': null },
+    },
+  ],
   rules: {
     'color-no-hex': true,
     'color-named': 'never',

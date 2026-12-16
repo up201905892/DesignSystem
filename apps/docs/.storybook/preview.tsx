@@ -55,7 +55,9 @@ const preview: Preview = {
     layout: 'padded',
     docs: { components: { table: ScrollableTable } },
     options: {
-      storySort: { order: ['Getting started', 'Foundations', 'Components', 'Utilities', 'Icons'] },
+      storySort: {
+        order: ['Getting started', 'Guides', 'Foundations', 'Components', 'Utilities', 'Icons'],
+      },
     },
     a11y: {
       options: {
