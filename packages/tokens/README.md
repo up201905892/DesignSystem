@@ -18,3 +18,15 @@ pnpm add @up201905892/tokens
 ```ts
 import { tokens } from '@up201905892/tokens';
 ```
+
+## Themes
+
+The light theme is the default. Set `data-theme="dark"` on the `<html>` element to switch to the dark theme. Components from `@up201905892/ui` read the same variables.
+
+## Documentation
+
+The token pages (colours, scales, themes) are in the Storybook of the repository, under "Foundations". Run `pnpm storybook` from the repository root.
+
+## License
+
+MIT, see the `LICENSE` file in this package.
