@@ -516,6 +516,15 @@ Modelo de entrada:
   3. Melhoria menor: `aria-label="Table"` genérico na região de scroll da página de conformidade (só há uma tabela real).
   Relacionado: a DS-061 (já `Planeado`) passa a poder ser desenvolvida, com a DS-042 e a DS-040 `Concluído`.
 
+### DS-041 · Preparação da versão 1.0.0 e guia de publicação manual — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit ec53184; depois dele só há documentação do fluxo (188fe43, 3e396b8), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** versão 1.0.0 nos três pacotes (`@up201905892/tokens`, `icons`, `ui`) via changeset `major` e `pnpm version-packages`, com `CHANGELOG.md` gerado em cada um; `docs/publishing.md` (em inglês) com os nove passos manuais do João, recomendação de publicar só depois da fase Documentação e secção "Releasing later versions"; teste `packages/ui/src/release-version.test.ts` (versão única e primeira entrada do changelog).
+- **Changeset:** não aplicável como novo ficheiro: a própria tarefa consumiu o changeset `major` (versão 1.0.0) com `version-packages`; não restam changesets pendentes
+- **Documentação:** o guia de publicação é o entregável; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** `pnpm changeset status` sai com código 1 enquanto o `develop` não for fundido no `main` (compara com `main`); deve passar a 0 depois do merge. Nada foi publicado nem enviado (push); os passos 4 a 6 do guia são do João. Sugestões para o planeador (notas do testador): (1) os `CHANGELOG.md` de `tokens` e `icons` repetem o texto "First release" que descreve também os componentes (cosmético, vem do changeset único); (2) o passo 2 do guia usa `git checkout main`, que é para o João e não para os agentes.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
@@ -524,5 +533,7 @@ Modelo de entrada:
 - Layout e dados concluídos — 2026-10-28 (DS-028 a DS-035; as tarefas de seguimento DS-053, DS-055 e DS-057 continuam como Proposta, tal como nas fases anteriores)
 
 - Fundações: com a DS-062 todas as tarefas da fase estão `Concluído`; o marco já tinha sido registado a 2026-10-13 (DS-001 a DS-009), por isso não há marco novo.
+
+- Publicação concluída — 2026-12-16 (DS-036 a DS-041 e DS-060; a publicação efetiva no npm continua a ser um passo manual do João, descrito em `docs/publishing.md`)
 
 <!-- O finalizador regista aqui quando uma fase do MVP fica toda Concluído (ex.: "Fundações concluídas — 2026-10-30"). -->

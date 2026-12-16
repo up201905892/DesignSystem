@@ -48,7 +48,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-038 | Limite de tamanho de bundle (< 5 kB gzip por componente) | Publicação | Alta | DS-036, DS-010 a DS-035, DS-051 a DS-057, DS-060 | Concluído |
 | DS-039 | Verificação do pacote: `pnpm pack`, publint e projeto consumidor | Publicação | Alta | DS-037, DS-038 | Concluído |
 | DS-040 | Auditoria final de acessibilidade (WCAG 2.1 AA) | Publicação | Alta | DS-010 a DS-035, DS-051 a DS-057 | Concluído |
-| DS-041 | Preparação da versão 1.0.0 e guia de publicação manual | Publicação | Alta | DS-039, DS-040 | Aprovado |
+| DS-041 | Preparação da versão 1.0.0 e guia de publicação manual | Publicação | Alta | DS-039, DS-040 | Concluído |
 | DS-042 | Página "Getting started" no Storybook | Documentação | Alta | DS-036 | Concluído |
 | DS-043 | Guias de temas e de personalização de estilos | Documentação | Média | DS-042 | Planeado |
 | DS-044 | App de exemplo: estrutura, layout e tema | Documentação | Alta | DS-036, DS-010 a DS-035 | Concluído |
@@ -1677,6 +1677,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-16 · programador · Em desenvolvimento → Pronto para teste · commit ec53184
 - 2026-12-16 · testador · Pronto para teste → Em teste · início do relatório 1
 - 2026-12-16 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md: lint, typecheck, test, test:a11y, build, size e verify:package verdes; versões 1.0.0 e changelogs corretos; guia com os nove passos; `changeset status` com código 1 só por comparar com `main`; zero falhas
+- 2026-12-16 · finalizador · Aprovado → Concluído · relatório 1 aprovado (ec53184), sem código de produção posterior; changeset major já consumido por `version-packages` (não aplicável de novo); entrada em 04-concluded.md; marco "Publicação concluída" registado; sugestões do testador (notas 2 e 3) registadas em 04-concluded.md
 
 ### DS-042 · Página "Getting started" no Storybook
 
