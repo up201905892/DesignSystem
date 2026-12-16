@@ -1151,3 +1151,18 @@ Modelo de entrada:
 - **Notas para o testador:** repetir a prova negativa. No caso do Dialog, o Radix põe `aria-hidden` no `container` (irmão do portal), e a mensagem pode dizer "the target" ou "an ancestor" conforme o elemento; o teste aceita ambos.
 - **Decisões para o João:** nenhuma.
 - **Sugestões para o planeador:** nenhuma.
+
+### DS-041 · Preparação da versão 1.0.0 e guia de publicação manual
+
+**Iteração 1 — 2026-12-16**
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** criado um changeset `major` para os três pacotes e corrido `pnpm version-packages`: `tokens`, `icons` e `ui` passam a `1.0.0`, cada um com `CHANGELOG.md` gerado, e os quatro changesets anteriores foram consumidos (a pasta `.changeset/` fica só com `README.md` e `config.json`). Escrito `docs/publishing.md` (inglês) com os nove passos pela ordem pedida, a recomendação de publicar só depois da DS-042 a DS-048, como lançar versões seguintes e a afirmação de que nenhum agente publica nem faz push e de que os passos 4 a 6 estão bloqueados nas permissões.
+- **Ficheiros alterados:** `.changeset/ds-039-cjs-types-tokens-icons.md`, `.changeset/ds-040-sort-button-target.md`, `.changeset/ds-060-tree-shakeable-build.md`, `.changeset/first-release-components.md` (consumidos pelo `version-packages`), `packages/{tokens,icons,ui}/package.json`, `packages/{tokens,icons,ui}/CHANGELOG.md` (novos), `packages/ui/src/release-version.test.ts` (novo), `docs/publishing.md` (novo), `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`.
+- **Commit(s):** ec53184 `feat(ui): DS-041 prepare version 1.0.0 and add the manual publishing guide`
+- **Critérios de aceitação cobertos:** versões 1.0.0 e changelogs (`packages/*/package.json`, `packages/*/CHANGELOG.md`); `pnpm build`, `pnpm size` e `pnpm verify:package` passam; guia com os nove passos e nomes dos pacotes reais; recomendação de publicar depois da fase Documentação e secção de versões seguintes; afirmação sobre agentes e permissões; nenhum comando de publicação executado.
+- **Testes escritos pelo programador:** `packages/ui/src/release-version.test.ts` (4 casos: versão igual nos três `package.json` e igual a 1.0.0; primeira entrada de cada `CHANGELOG.md` igual à versão do pacote).
+- **Verificações locais:** lint ✔ · typecheck ✔ · test ✔ (tokens 92, icons 10, ui 1179, docs 99, example 28) · build ✔ · size ✔ · verify:package ✔ (código 0). `pnpm test:a11y` não corrido (nenhum componente, story ou CSS alterado).
+- **Notas para o testador:** `pnpm typecheck` e o teste `size-limit.test.ts` precisam de `pnpm build` feito antes (as versões novas mudam o `dist`). `pnpm changeset status` sai com código 1 enquanto o `develop` não for fundido no `main`: compara com o `baseBranch` (`main`), vê `package.json` alterados e nenhum changeset novo, porque o `version-packages` já os consumiu; não há changesets pendentes (a pasta só tem `README.md` e `config.json`). Não corri `npm view` (nada foi publicado). O critério "não restam changesets pendentes" não foi automatizado de propósito: o teste falharia assim que uma tarefa seguinte acrescente um changeset.
+- **Decisões para o João:** nenhuma. Pedidos para `.github/` ou `.claude/`: nenhum.
+- **Sugestões para o planeador:** nenhuma.
