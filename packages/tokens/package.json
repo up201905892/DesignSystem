@@ -1,6 +1,6 @@
 {
   "name": "@up201905892/tokens",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Design tokens (CSS variables and typed object) for the design system, with light and dark themes.",
   "license": "MIT",
   "author": "up201905892",
