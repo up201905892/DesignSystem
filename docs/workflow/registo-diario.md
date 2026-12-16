@@ -2,6 +2,21 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-16 (2.ª execução)
+
+- **Decisões para o João:**
+  1. **Aprovar propostas novas:** DS-063 (READMEs com ligação para o Storybook publicado), DS-064 (páginas MDX a 320px e `pnpm test:a11y:docs`), DS-065 (autodocs dos componentes a 320px e 1280px, depende da DS-064) e DS-066 (CHANGELOG de `tokens` e `icons`). Cobrem as sugestões (a) a (d) do testador e as notas cosméticas de hoje.
+  2. **DS-047, pedido para `.github/`:** copiar o workflow de `docs/github-pages.md` para `.github/workflows/pages.yml` e ativar Settings → Pages com origem "GitHub Actions". Só então a ligação do README e o `homepage` funcionam; convém fazê-lo antes da primeira publicação no npm.
+  3. **Para quando a DS-064 estiver concluída:** acrescentar `pnpm test:a11y:docs` ao `ci.yml`.
+  4. As decisões 1 a 3 da execução anterior de hoje (política de API pública da DS-043, Stylelint e notas cosméticas) continuam por responder.
+- **Concluídas:** DS-046 (READMEs do repositório e dos pacotes) e DS-047 (Storybook no GitHub Pages: scripts `build:pages`, `preview:pages`, `test:pages` e proposta de workflow).
+- **Testadas:** ambas aprovadas à 1.ª tentativa. O testador acrescentou testes à DS-046 (`readme-content.test.ts`) e fez a prova negativa e a verificação em browser da DS-047.
+- **Desenvolvidas:** DS-046 e DS-047 (limite de 2 por execução). O `programador` não pôde correr `PAGES_SERVE_ROOT=1 …` por permissões; o testador contornou-o com um script em `apps/docs/coverage/qa/` (autorizado, ignorado pelo git).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** DS-063 a DS-066 (ver decisão 1).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento. Os commits de testing da DS-047 e das propostas foram feitos pelo orquestrador (testador e planeador não têm `git commit`).
+- **Próximo passo:** DS-048 e DS-061 (`Planeado`, dependências satisfeitas); depois DS-049.
+
 ## 2026-12-16
 
 - **Decisões para o João:**
