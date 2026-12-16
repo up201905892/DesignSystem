@@ -70,6 +70,10 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-060 | Build tree-shakeable de `@up201905892/ui` | Publicação | Alta | DS-036, DS-010 a DS-035, DS-051 a DS-057 | Concluído |
 | DS-061 | "Getting started": ligação para "Accessibility/Conformance" | Documentação | Média | DS-040, DS-042 | Planeado |
 | DS-062 | Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`) | Fundações | Média | DS-059 | Concluído |
+| DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Proposta |
+| DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Proposta |
+| DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Proposta |
+| DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Proposta |
 
 ## Decisões aplicadas
 
@@ -2496,3 +2500,136 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-11-26 · testador · Pronto para teste → Em teste · início do teste
 - 2026-11-26 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md, zero falhas; 4 testes acrescentados (fd97595)
 - 2026-11-26 · finalizador · Aprovado → Concluído · relatório 1 aprovado; só testes e docs depois do commit testado; changeset não aplicável
+
+### DS-063 · READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook`
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Média
+- **Depende de:** DS-046, DS-047 (ambas `Concluído`)
+- **Estimativa:** S (≤ 2h)
+
+**Objetivo:** os READMEs de `@up201905892/ui`, `@up201905892/tokens` e `@up201905892/icons` são o que aparece na página do npm; quem os lê não tem o repositório clonado, por isso "run `pnpm storybook` from the repository root" e caminhos como `apps/docs/src/accessibility.mdx` não lhe servem. Passam a apontar para as páginas do Storybook publicado no GitHub Pages (DS-047).
+
+**Contexto (verificado no código em 2026-12-16):** `packages/ui/README.md` (secção "API", linha 24) remete para `pnpm storybook` e para `apps/docs/src/accessibility.mdx`; `packages/tokens/README.md` (secção "Documentation", linha 28) remete para `pnpm storybook` e para a secção "Foundations"; `packages/icons/README.md` não tem secção de documentação. O URL publicado, `https://up201905892.github.io/DesignSystem/`, é calculado a partir do campo `repository` por `apps/docs/scripts/pages-config.mjs` e já está no `README.md` da raiz e no `homepage` dos três `package.json`. `packages/ui/src/readme-content.test.ts` tem o caso "no README links to an npm URL, and only the root README to the Pages URL (DS-047)", que hoje proíbe o URL do Pages nos READMEs dos pacotes. Títulos e ids das páginas: `Getting started` (`getting-started--docs`), `Accessibility/Conformance` (`accessibility-conformance--docs`), `Foundations/Colors`, `Foundations/Scales`, `Foundations/Theme`, `Icons/Icons`. Sugestão do programador e do finalizador das DS-046 e DS-047.
+
+**Critérios de aceitação:**
+- [ ] `packages/ui/README.md`: a frase da secção "API" deixa de mandar correr `pnpm storybook` e passa a ligar para o Storybook publicado (página inicial ou "Getting started"); a referência a `apps/docs/src/accessibility.mdx` passa a ser uma ligação para a página "Accessibility/Conformance" publicada (`<URL base>?path=/docs/accessibility-conformance--docs`).
+- [ ] `packages/tokens/README.md`: a secção "Documentation" liga para as páginas de fundações publicadas (pelo menos `Foundations/Colors` e `Foundations/Theme`), sem mencionar `pnpm storybook`.
+- [ ] `packages/icons/README.md` ganha uma secção "Documentation" com a ligação para a galeria `Icons/Icons` publicada; "Credits" e "License" mantêm-se.
+- [ ] Nenhum dos três READMEs dos pacotes contém `pnpm storybook`, `localhost` nem caminhos do repositório (`apps/`, `.mdx`). O `README.md` da raiz e o `apps/docs/README.md` não mudam (o `pnpm storybook` da raiz é a lista de comandos de desenvolvimento, verificada pelo teste da DS-046).
+- [ ] Todas as ligações novas usam o URL base calculado a partir de `repository` (o mesmo do `homepage`); nenhuma fica escrita com outro dono ou outro nome de repositório.
+- [ ] Os ids usados nas ligações (`?path=/docs/<id>` ou `?path=/story/<id>`) existem no `index.json` do Storybook construído (`pnpm build:docs`).
+- [ ] Texto das ligações descritivo, em inglês (ex.: "Accessibility conformance", "Colour and theme pages"), sem "here" nem "click".
+- [ ] Changeset `patch` para os três pacotes (o README publicado muda).
+- [ ] `pnpm verify:package` continua a passar e os tarballs incluem os READMEs atualizados.
+- [ ] G1 a G3 (sem dependências novas; Prettier passa nos Markdown alterados).
+
+**Testes exigidos:**
+- Unitários: `readme-content.test.ts` passa a permitir o URL do Pages nos READMEs dos pacotes e a exigi-lo: cada um dos três contém pelo menos uma ligação que começa pelo URL base calculado a partir de `repository`; nenhum contém `pnpm storybook`, `localhost`, `apps/` nem `.mdx`; continua a não haver URLs do npm. Teste novo (em `apps/docs/src/pages.test.ts` ou ficheiro próprio) que extrai os ids `?path=/docs/…` e `?path=/story/…` dos três READMEs e confirma que existem no `index.json` do `storybook-static` (ignorado, como os outros testes do site construído, se o build não existir; o testador corre-o depois de `pnpm build:pages`).
+- Prova negativa (não commitada): mudar um id para `accessibility-conformance--story` faz o teste dos ids falhar; repor `pnpm storybook` num README faz o teste de conteúdo falhar.
+- Acessibilidade: títulos sem saltos de nível e texto das ligações descritivo (os testes da DS-046 continuam verdes).
+- Visual/Storybook: não aplicável; `pnpm build:pages && pnpm test:pages` continua com código 0.
+
+**Fora de âmbito:** ativar o GitHub Pages e copiar o workflow (passos do João, DS-047); ligações para o npm (só quando o João confirmar a publicação); ligação "Live example" (DS-048); alterações ao `README.md` da raiz e ao `apps/docs/README.md`.
+
+**Nota para o João:** as ligações só abrem depois de o Pages estar ativo (pedido da DS-047 em "Decisões para o João"). Se aprovares esta tarefa antes disso, o npm mostra ligações que dão 404 até à ativação; a primeira publicação manual (DS-041) deve acontecer depois de o Pages estar ativo.
+
+**Histórico:**
+- 2026-12-16 · planeador · — → Proposta · sugestão do programador e do finalizador das DS-046 e DS-047 (02-desenvolvimento.md, 04-concluded.md)
+
+### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs`
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Média
+- **Depende de:** DS-040, DS-042, DS-043 (todas `Concluído`)
+- **Estimativa:** M (≤ 1 dia)
+
+**Objetivo:** as quatro páginas MDX do Storybook ("Getting started", "Guides/Theming", "Guides/Styling", "Accessibility/Conformance") passam no axe (WCAG 2.1 AA) a 320px e a 1280px, todos os controlos dessas páginas mostram focus visível, e há um comando que o verifica, porque o `pnpm test:a11y` só corre stories isoladas e não cobre páginas de docs.
+
+**Contexto (verificado nos registos e no código em 2026-12-16):** relatório 5 da DS-040 em `03-testing.md` (notas 1 e 4) e relatório 2 da DS-042: (a) a 320px, "Getting started" tem 6 nós `scrollable-region-focusable` nas áreas de scroll dos blocos `<Source>` do Storybook (`.docblock-source … [data-radix-scroll-area-viewport]`), nos dois temas; (d) os botões "Copy" dos blocos de código têm `outline: none` com focus (o axe não o assinala); (c) `apps/docs/.storybook/ScrollableTable.tsx` dá a todas as regiões de tabela o nome genérico `aria-label="Table"`. `apps/docs/.storybook/docs.css` tem ainda `outline: 2px solid …` e `outline-offset: 2px` escritos à mão na regra `.docs-table-scroll:focus-visible`, quando existem os tokens de anel de focus da DS-052. A verificação em browser da DS-040 foi feita com um script não versionado em `apps/docs/coverage/qa/`; `apps/docs/scripts/test-pages.mjs` (DS-047) já serve o site e abre-o com Playwright. Sugestões (a), (c) e (d) do testador em `registo-diario.md` (2026-12-15).
+
+**Critérios de aceitação:**
+- [ ] Script `pnpm test:a11y:docs` (na raiz e em `apps/docs`): sobre o `storybook-static` já construído, serve o site no próprio processo (reutilizar o servidor de `preview-pages.mjs`/`test-pages.mjs`, sem dependências novas), abre cada página MDX em `iframe.html?id=<id>&viewMode=docs` com Playwright e, para cada página × largura (320px e 1280px): corre o axe com as tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` sobre a página inteira; confirma que `document.documentElement.scrollWidth` ≤ largura da janela; e verifica que cada elemento focável por Tab mostra um indicador de focus (`outline-style` ≠ `none` com largura > 0, ou `box-shadow` ≠ `none`) em `:focus-visible`. Sai com código ≠ 0 e lista página, largura, regra e seletor se algo falhar. A lista das páginas vem do `index.json` (entradas `type: "docs"` sem `stories` associadas, i.e. as páginas MDX independentes), não fica escrita à mão.
+- [ ] (a) A 320px, nenhuma página MDX tem violações `scrollable-region-focusable`: cada bloco de código que faz scroll é focável por teclado e tem nome acessível, ou deixa de fazer scroll horizontal (ex.: quebra de linha), à escolha do programador, justificada em `02-desenvolvimento.md`. Se for focável, as setas fazem scroll horizontal com o focus no bloco e Tab sai dele (sem armadilha).
+- [ ] (d) Os botões "Copy" dos blocos de código mostram, com `:focus-visible`, um anel com os tokens de focus (`--ds-focus-ring-width`, `--ds-focus-ring-offset` e a cor de focus usada no resto da documentação), com contraste ≥ 3:1 contra o fundo do bloco e contra a página.
+- [ ] (c) Cada região criada por `ScrollableTable` tem um nome acessível próprio e descritivo: o nome deriva do título (`h2`/`h3`) que precede a tabela na página ou de uma `caption`/prop explícita; o nome "Table" deixa de existir; numa mesma página não há duas regiões com o mesmo nome. A região da página de conformidade tem um nome que diz o que lista (ex.: "Component conformance").
+- [ ] `docs.css` deixa de ter comprimentos de `outline` escritos à mão: a regra `.docs-table-scroll:focus-visible` usa os tokens de anel de focus.
+- [ ] O conteúdo das quatro páginas MDX não muda (só configuração e CSS em `apps/docs/.storybook/`, scripts e testes); se for preciso passar um nome explícito a uma tabela, a alteração ao MDX limita-se a isso.
+- [ ] `pnpm test:a11y:docs` sai com código 0 depois de `pnpm build:docs`. O pedido para o João acrescentar o passo ao `ci.yml` fica em "Decisões para o João" no registo diário (esta tarefa não altera `.github/`).
+- [ ] `apps/docs/README.md` documenta o comando novo numa linha.
+- [ ] G1 a G3 (sem dependências novas); sem changeset (`apps/docs` é privado).
+
+**Testes exigidos:**
+- Unitários (Vitest, `apps/docs`): `ScrollableTable` com um título anterior dá à região o nome desse título; com nome explícito usa-o; duas tabelas na mesma página têm nomes diferentes; nenhuma tem o nome "Table"; axe (helper da DS-009) sem violações. Teste de configuração que confirma que `docs.css` tem regras `:focus-visible` para os botões dos blocos de código com `var(--ds-focus-ring-*)` e sem `px` em `outline`/`outline-offset`.
+- Acessibilidade: `pnpm test:a11y:docs` com código 0 (4 páginas × 2 larguras); `pnpm test:a11y` e `pnpm test:a11y:reflow` continuam verdes. Teclado, verificado pelo testador em "Getting started" a 320px: Tab percorre os botões "Copy" e os blocos de código focáveis com anel visível; setas fazem scroll no bloco com focus; Shift+Tab volta atrás sem armadilha. Na página de conformidade, o leitor de ecrã (ou a árvore de acessibilidade do Chromium) anuncia a região com o nome novo.
+- Prova negativa (não commitada), registada em `02-desenvolvimento.md`: repor `aria-label="Table"` faz o teste unitário falhar; retirar a correção de (a) faz `pnpm test:a11y:docs` falhar com `scrollable-region-focusable`; retirar a regra de focus dos botões "Copy" faz a verificação de focus do script falhar.
+- Visual/Storybook: capturas (em `apps/docs/coverage/qa/`, nunca commitadas) de "Getting started" a 320px com focus num botão "Copy" e num bloco de código.
+
+**Fora de âmbito:** páginas `docs` geradas dos componentes (autodocs) e os controlos `ArgTypes` (DS-065); tema escuro nas páginas de docs (a página de docs é branca nos dois temas, nota 3 do relatório 5 da DS-040); alterações de conteúdo das páginas MDX; ligação "Getting started" → "Accessibility/Conformance" (DS-061); alterar `.github/`.
+
+**Histórico:**
+- 2026-12-16 · planeador · — → Proposta · sugestões (a), (c) e (d) do testador (03-testing.md, relatório 5 da DS-040 e relatório 2 da DS-042; registo-diario.md, 2026-12-15), agrupadas por tocarem todas em `apps/docs/.storybook/` e nas mesmas quatro páginas
+
+### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Média
+- **Depende de:** DS-064 (reutiliza `pnpm test:a11y:docs`)
+- **Estimativa:** L (≤ 3 dias)
+
+**Objetivo:** as páginas `docs` geradas para cada componente (autodocs, `tags: ['autodocs']`) são a documentação de referência que o Storybook publicado mostra; hoje têm scroll horizontal a 320px e violações axe que o `pnpm test:a11y` não vê (corre stories isoladas). A tarefa audita todas estas páginas, corrige o que é do repositório e configura o Storybook para evitar o que vem dele, deixando a verificação automática a cobri-las.
+
+**Contexto (verificado nos registos em 2026-12-16):** relatório 5 da DS-040 em `03-testing.md`, nota 2: amostra `Button`, `Table`, `DataTable`, `Icons`; scroll horizontal a 320px; violações `aria-allowed-attr`, `button-name` e `nested-interactive` nos controlos da tabela de props (bloco `Controls`/`ArgTypes` do Storybook), presentes também a 1280px; contraste no tema escuro simulado em stories embebidas. Sugestão (b) do testador em `registo-diario.md` (2026-12-15).
+
+**Critérios de aceitação:**
+- [ ] `pnpm test:a11y:docs` (DS-064) passa a cobrir também todas as páginas `docs` de componentes e de fundações (entradas `type: "docs"` do `index.json` ligadas a stories), lidas do `index.json`, com as mesmas verificações (axe `wcag2a/2aa/21a/21aa`, `scrollWidth` da página a 320px e 1280px, focus visível).
+- [ ] Antes de corrigir, o programador regista em `02-desenvolvimento.md` a tabela da auditoria: página × largura × regra × número de nós × origem (story do repositório, CSS do repositório, ou código do Storybook).
+- [ ] Violações com origem no repositório (stories, componentes, CSS de `apps/docs`) são corrigidas. Se uma correção mudar um componente de `packages/ui`, a tarefa para em `Em desenvolvimento` e o caso vai para "Decisões para o João" e "Sugestões para o planeador" (tarefa própria); não se esconde no teste.
+- [ ] Violações com origem nos controlos da tabela de props são resolvidas por configuração do Storybook (ex.: página de docs com o bloco `ArgTypes`, só de leitura, em vez de `Controls`, através de `parameters.docs.page` ou equivalente), sem perder a descrição das props por JSDoc (C5).
+- [ ] Reflow: a 320px nenhuma página de docs tem scroll horizontal da página; tabelas largas (props, exemplos de `Table`/`DataTable`) fazem scroll dentro de uma região focável e com nome, como na DS-064.
+- [ ] Exceções: só para violações que vêm de código do Storybook e não se resolvem por configuração. Ficam numa lista no próprio script (página, regra, seletor, justificação), mostrada na página "Accessibility/Conformance" numa secção "Known limitations of the documentation site", e registadas em "Decisões para o João". Uma exceção não cobre outros nós nem outras regras (o script falha se aparecer um nó novo).
+- [ ] `pnpm test:a11y:docs` sai com código 0; `pnpm test:a11y`, `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` continuam verdes.
+- [ ] Nenhuma alteração a componentes, `.css` ou API pública de `packages/ui` (salvo decisão do João, ver acima); nenhuma alteração em `.github/`.
+- [ ] G1 a G3 (sem dependências novas); sem changeset (salvo se, por decisão do João, um pacote publicado mudar).
+
+**Testes exigidos:**
+- Unitários: teste de configuração em `apps/docs` que confirma a escolha feita para a tabela de props (ex.: `parameters.docs.page` definido em `preview.tsx`); teste que confirma que cada exceção da lista tem página, regra, seletor e justificação não vazios e que a secção de limitações da página de conformidade lista as mesmas exceções.
+- Acessibilidade: `pnpm test:a11y:docs` com código 0 sobre todas as páginas `docs` (número de páginas registado no relatório); o testador repete a amostra `Button`, `Table`, `DataTable` e `Icons` a 320px e 1280px e confirma zero violações fora das exceções e zero scroll horizontal da página. Teclado em `Table` a 320px: Tab chega à região da tabela de props e das stories largas, setas fazem scroll, Shift+Tab volta sem armadilha.
+- Prova negativa (não commitada): repor o bloco `Controls` faz `pnpm test:a11y:docs` falhar com as regras da auditoria; acrescentar à lista de exceções uma regra que não ocorre faz o teste da lista falhar (ou o script avisa de exceção não usada e sai com ≠ 0).
+- Visual/Storybook: capturas (em `apps/docs/coverage/qa/`, nunca commitadas) das páginas `Button` e `DataTable` a 320px.
+
+**Fora de âmbito:** páginas MDX independentes (DS-064); tema escuro nas páginas de docs; reescrever descrições de props; corrigir violações em componentes de `packages/ui` (tarefa própria, se aparecerem); atualizar o Storybook para outra versão principal.
+
+**Histórico:**
+- 2026-12-16 · planeador · — → Proposta · sugestão (b) do testador (03-testing.md, relatório 5 da DS-040, nota 2; registo-diario.md, 2026-12-15)
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote
+
+- **Fase do MVP:** Publicação
+- **Prioridade:** Baixa
+- **Depende de:** DS-041 (`Concluído`)
+- **Estimativa:** S (≤ 2h)
+
+**Objetivo:** a entrada 1.0.0 do `CHANGELOG.md` de `@up201905892/tokens` e de `@up201905892/icons` repete o changeset "First release" escrito para o `ui` (lista de componentes, `sideOffset` do `Tooltip`, `focusableWhenDisabled`, `GridItem`…), o que confunde quem lê o changelog na página do npm. Antes da primeira publicação, cada pacote passa a ter um texto que descreve só o que ele contém.
+
+**Contexto (verificado no código em 2026-12-16):** `packages/tokens/CHANGELOG.md`, secção "1.0.0 → Minor Changes", entrada `51a7049`, descreve componentes e mudanças de API de componentes; a nota aparece em "Decisões para o João" do registo diário de 2026-12-16 (ponto 3, notas cosméticas). Os pacotes ainda não foram publicados (DS-041 prepara a publicação manual).
+
+**Critérios de aceitação:**
+- [ ] Em `packages/tokens/CHANGELOG.md`, a entrada "First release" da 1.0.0 descreve só os tokens: temas claro e escuro, paleta, escalas, larguras de borda e anel de focus, sombras semânticas, exportação TypeScript. Não menciona nenhum componente nem props de componentes.
+- [ ] Em `packages/icons/CHANGELOG.md`, a entrada equivalente descreve só os ícones (subconjunto do Lucide, componentes React, `size`, `title`, `aria-hidden` por omissão); a correção de tipos CommonJS e da condição `source` mantém-se em "Patch Changes".
+- [ ] `packages/ui/CHANGELOG.md` não muda.
+- [ ] Os títulos de versão, as secções "Major Changes"/"Minor Changes"/"Patch Changes" e os hashes de commit mantêm-se; não se acrescentam nem apagam versões.
+- [ ] Nenhuma versão em `package.json` muda; `.changeset/` não ganha changeset novo para esta correção (é uma correção do texto já gerado); `pnpm changeset status` dá o mesmo resultado que antes da tarefa.
+- [ ] `pnpm verify:package` continua a passar e os tarballs de `tokens` e `icons` incluem os CHANGELOG corrigidos.
+- [ ] G1 a G3 (sem dependências novas; Prettier passa nos Markdown alterados).
+
+**Testes exigidos:**
+- Unitários: teste Vitest que lê a secção 1.0.0 dos CHANGELOG de `tokens` e `icons` e falha se encontrar o nome de algum componente exportado por `packages/ui/src/index.ts` (lista lida desse ficheiro, não escrita à mão) ou props de componentes (`sideOffset`, `focusableWhenDisabled`, `colSpan`); confirma que a versão 1.0.0 existe e que o `version` do `package.json` coincide.
+- Prova negativa (não commitada): repor uma linha com "Accordion" no CHANGELOG de `tokens` faz o teste falhar.
+- Acessibilidade: não aplicável (títulos dos CHANGELOG sem saltos de nível).
+- Visual/Storybook: não aplicável.
+
+**Fora de âmbito:** o `CHANGELOG.md` do `ui`; mudar a forma de escrever changesets daqui para a frente (regra para o João decidir); o passo `git checkout main` de `docs/publishing.md` (nota para o João, não para os agentes); publicar no npm.
+
+**Histórico:**
+- 2026-12-16 · planeador · — → Proposta · nota cosmética do registo diário de 2026-12-16 (Decisões para o João, ponto 3)
