@@ -2389,3 +2389,39 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 3. Ficheiros temporários em `apps/docs/coverage/qa/` (ignorada pelo git, não commitada).
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-046 · README do repositório e dos pacotes — Relatório 1 — 2026-12-16
+
+- **Commit testado:** 0c7cead (presente no histórico de `develop`; 8dc80cd só toca nos registos; `git status` limpo antes de começar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint, Prettier) | ✔ |
+| Build | `pnpm build` (antes do typecheck) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1201, docs 142, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Pacotes | `pnpm verify:package` (tarballs com README, publint, attw, consumidor) | ✔ |
+| Testes novos | `readme.test.ts` + `readme-content.test.ts` (30 testes) | ✔ |
+
+**Critérios de aceitação:**
+- [x] README da raiz em inglês: leitura integral. Tem descrição numa frase, "What is included" (componentes, tokens, temas, ícones), "Installation" e "Quick start" iguais aos de Getting started (comando e `Button` de `snippets/first-button.tsx`), tabela de pacotes (3 nomes reais com descrição), tabela de componentes por fase (as quatro fases do plano; os 27 componentes coincidem com as pastas de `packages/ui/src`, verificado por teste novo), comandos de desenvolvimento (todos são scripts reais da raiz, verificado por teste novo), "Accessibility" com ligação para `accessibility.mdx`, "How this project is built" com as quatro fases e ligações para `docs/workflow/`, "License" (MIT) e "Credits" (Lucide, Radix UI).
+- [x] Conteúdo antigo preservado: `docs/workflow-kit.md` lido; é o kit anterior (instalação, segurança, ajustes) e a secção "How this project is built" liga-lhe. A única ligação do ficheiro é externa, por isso a mudança de pasta não parte nada.
+- [x] READMEs de `ui`, `tokens` e `icons`, em inglês: Installation, Usage, API ou Documentation, License (MIT). `icons` mantém "Credits" (com `LICENSE-LUCIDE`, que existe e vai no tarball) e `ui` mantém "How to create a component".
+- [x] Nomes e comandos reais; sem placeholders nem "TODO"; sem ligações para npm nem `github.io` (teste novo); decisão registada pelo programador em "Decisões para o João".
+- [x] Ligações relativas existem: teste `readme.test.ts` e verificação manual das ligações do README da raiz.
+- [x] G1 a G3: todos os comandos com código 0; sem dependências novas; nenhum ficheiro do João alterado; commit com ID e em inglês.
+
+**Testes exigidos:**
+- Unitários: `readme.test.ts` extrai as ligações relativas dos quatro README e verifica a existência dos ficheiros, o nome do pacote, secções, títulos sem saltos e um só `h1`, ligações descritivas. Não é trivial. Era fraco em dois pontos (o README da raiz só procurava `@up201905892/ui`; nada ligava tabela de componentes e comandos à realidade), cobertos pelos testes novos.
+- Acessibilidade: não há imagens; títulos sem saltos e texto de ligações descritivo (testados); `pnpm test:a11y` verde.
+- Visual/Storybook: não aplicável; `pnpm verify:package` passa e os três tarballs incluem `README.md` e `LICENSE`.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. O comando de lint no README da raiz diz "ESLint, Stylelint and Prettier", mais completo do que o `CLAUDE.md`; corresponde ao script real.
+2. Os READMEs dos pacotes remetem para `pnpm storybook` até a DS-047 trazer o URL publicado (já anotado pelo programador).
+
+**Testes adicionados pelo testador:** `packages/ui/src/readme-content.test.ts` (commit 85115a9, `test(ui): DS-046 cover README content against the repository`): nome e título de cada README coincidem com o `package.json`; comandos de desenvolvimento são scripts reais; tabela de componentes igual às pastas de `ui`; ligações de "Accessibility" e do fluxo existem; `LICENSE` MIT; sem ligações para npm ou github.io.
