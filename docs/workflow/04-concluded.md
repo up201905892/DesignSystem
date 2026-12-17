@@ -561,6 +561,15 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** o `pages.yml` da DS-047, se já copiado pelo João, não precisa de mudanças (o artefacto passa a incluir `example/`). `pnpm test:a11y` apaga `example/` de `storybook-static`; voltar a correr `pnpm build:pages`. Sugestão para o planeador (já registada pelo programador): `test-pages.mjs` clicar em "Live example" a partir de "Getting started"; hoje só o teste estático protege a ligação.
 
+### DS-049 · Referência técnica e apresentação do projeto (versão inicial) — concluída a 2026-12-17
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-17), commit 34e39e4; depois dele só há registos de fluxo (5c63af4, 6c0c4fe), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `docs/technical-reference.md` (379 ficheiros, 801 referências `path:line`, todas verificadas) e `docs/project-overview.md` (apresentação para não técnicos, 25 componentes do MVP mais DataTable e VisuallyHidden, todos `Ready`), ambos em inglês.
+- **Changeset:** não aplicável (só documentação em `docs/`; nenhum pacote publicado alterado)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** a regra de manutenção dos dois documentos ainda não está em `.claude/agents/finalizador.md` (fora de âmbito da tarefa; pedido ao João no registo diário). Até ser acrescentada, os documentos não são atualizados ao fechar tarefas e desatualizam-se (os números de linha mudam a cada alteração de código).
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
