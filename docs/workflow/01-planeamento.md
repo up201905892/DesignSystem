@@ -56,7 +56,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-046 | README do repositório e dos pacotes | Documentação | Média | DS-039, DS-042, DS-045 | Concluído |
 | DS-047 | Storybook no GitHub Pages: build estático e proposta de workflow | Documentação | Média | DS-042 | Concluído |
 | DS-048 | App de exemplo no GitHub Pages (subpasta `example/`) | Documentação | Média | DS-045, DS-047 | Concluído |
-| DS-049 | Referência técnica e apresentação do projeto (versão inicial) | Documentação | Média | DS-041, DS-048 | Em desenvolvimento |
+| DS-049 | Referência técnica e apresentação do projeto (versão inicial) | Documentação | Média | DS-041, DS-048 | Pronto para teste |
 | DS-050 | Pacotes do workspace resolvidos a partir do código-fonte (typecheck e testes sem build prévio) | Fundações | Alta | — | Concluído |
 | DS-051 | Afastamentos dos overlays pelos tokens de espaçamento (Tooltip, DropdownMenu, Select) | Overlays e feedback | Média | DS-018, DS-023, DS-024, DS-026 | Concluído |
 | DS-052 | Tokens de largura de borda e de anel de focus, e Stylelint sem exceção de `1px`/`2px` | Fundações | Média | DS-007, DS-029, DS-030 | Concluído |
@@ -2015,6 +2015,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-11-05 · planeador · Proposta → Planeado · aprovada pelo João (aprovacoes.md, 2026-11-04)
 - 2026-12-15 · planeador · Planeado (sem mudança de estado) · resposta do João (aprovacoes.md, 2026-12-14, Responder): scripts e capturas de verificação em browser desta tarefa escrevem-se em `apps/docs/coverage/qa/` (dentro do repositório, ignorada pelo git; nunca fazer commit dela); não voltar a perguntar
 - 2026-12-17 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-17 · programador · Em desenvolvimento → Pronto para teste · commit 34e39e4
 
 ### DS-050 · Pacotes do workspace resolvidos a partir do código-fonte (typecheck e testes sem build prévio)
 
