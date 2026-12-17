@@ -2467,3 +2467,42 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. `PAGES_SERVE_ROOT` fica no script de produção só para a prova negativa; está documentado no cabeçalho do ficheiro.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`) — Relatório 1 — 2026-12-17
+
+- **Commit testado:** 29fa904 (fbe056d só toca nos registos; ambos presentes no histórico de `develop`; `git status` limpo antes de começar)
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 176, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` e `pnpm test:pages` (código 0); `pnpm --filter docs test` repetido com o site construído (176 testes) | ✔ |
+| Ligação "Live example" em "Getting started" | Playwright em `preview:pages`, clique na ligação | ✘ |
+
+**Critérios de aceitação:**
+- [x] `base: './'` em `apps/example/vite.config.ts`; `apps/docs/storybook-static/example/index.html` usa `./assets/...`; `grep -c 'src="/\|href="/'` dá 0 em `example/index.html`, `index.html` e `iframe.html`; nenhum `url(/` nos CSS da app.
+- [x] `pnpm build:pages` constrói a app e copia para `storybook-static/example/` com `copy-example.mjs` (Node puro: `rmSync`, `mkdirSync`, `cpSync`); a cópia vem depois de `build:docs`, que limpa a pasta; o Storybook continua na raiz (`index.html`, `iframe.html`).
+- [x] `preview-pages.mjs` serve `/DesignSystem/example/` (Overview) e `/DesignSystem/` (Storybook, título "Getting started - Docs ⋅ Storybook"), sem respostas >= 400.
+- [x] `pnpm test:pages` abre `<base>example/`, confirma o h1 "Overview", muda para "Tasks" (tabela), alterna o tema e falha com respostas >= 400. Código 0 com a app construída com `base: './'`. Prova negativa feita (ver abaixo).
+- [ ] Ligações: README com "Live example" para `https://up201905892.github.io/DesignSystem/example/` (confere com `repository`) e `docs/github-pages.md` com URL e nota "does not change": ✔. A ligação em "Getting started" existe (`[Live example](./example/)`) mas **não funciona** no Storybook publicado: ver falha 1. ✘
+- [x] Nada em `.github/`, `.claude/`, `CLAUDE.md` nem `aprovacoes.md` mudou (`git diff 29fa904~1 HEAD --stat` nesses caminhos vazio).
+- [x] Testes da app (28) e `pnpm test:a11y` continuam verdes. `pnpm example` (servidor de desenvolvimento) não foi arrancado (não posso pôr processos em segundo plano); o `base: './'` não afeta os testes nem o `tsc`.
+- [x] G1 a G3: sem dependências novas; commits com ID e em inglês.
+
+**Verificações manuais pedidas (em `apps/docs/coverage/qa/`, ignorada pelo git, nada commitado):**
+- Prova negativa: `pnpm --filter example exec vite build --base /` (sem editar o código; gera `/assets/...`), cópia com `copyExample()` e `pnpm test:pages`: código 1, `404 /assets/index-*.css`, `404 /assets/index-*.js` e timeout à espera de "Overview". Depois repus tudo com `pnpm build:pages` e `pnpm test:pages` voltou a dar código 0.
+- Browser (Chromium) em `/DesignSystem/example/`: `data-theme` `light` (fundo `rgb(248, 250, 252)`) -> `dark` (fundo `rgb(15, 23, 42)`) -> `light`; vistas Overview e Tasks capturadas nos dois temas, legíveis; Tab chega ao primeiro controlo com foco; zero erros ou avisos de consola, zero `pageerror`, zero respostas >= 400.
+- Clique em "Live example" na página "Getting started" (dentro do Storybook): ver falha 1.
+
+**Falhas encontradas:**
+1. **A ligação "Live example" de "Getting started" não abre a app.** Passos: `pnpm build:pages`; servir com `preview-pages.mjs`; abrir `http://127.0.0.1:6008/DesignSystem/?path=/docs/getting-started--docs`; clicar em "Live example" (secção "Next steps"). Esperado: abrir `/DesignSystem/example/` com a vista "Overview" (critério visual da tarefa: "a ligação a partir de Getting started funciona"). Obtido: o `href` resolve bem dentro do iframe (`/DesignSystem/example/`), mas o gestor do Storybook intercepta o clique e faz `pushState` do janela de topo para `http://127.0.0.1:6008/example/` (sem o prefixo `/DesignSystem/`); a página continua a ser o Storybook, sem navegação real, e recarregar daria 404 (e no GitHub Pages `https://<dono>.github.io/example/`). Ficheiro provável: `apps/docs/src/getting-started.mdx` (linha da ligação `[Live example](./example/)`). Sugestão: usar uma âncora `<a href="./example/" target="_top">` (resolve no iframe para `/DesignSystem/example/` e sai do gestor) e confirmar de novo no browser. O teste `pages.test.ts` só confirma o texto da ligação, por isso não apanhou o problema; `test-pages.mjs` (script, fora do que posso editar) poderia clicar na ligação.
+
+**Notas (não são falhas):**
+1. `preview-pages.mjs` serve `/DesignSystem/example` (sem barra final) com 200 e o `index.html` da app, pelo que os `./assets/` resolveriam para `/DesignSystem/assets/` (404); o GitHub Pages redireciona para a barra final, por isso só afeta a pré-visualização local.
+2. `pnpm test:a11y` volta a gerar `storybook-static` e apaga `example/` e `.nojekyll`; voltei a correr `build:pages` depois.
+
+**Testes adicionados pelo testador:** nenhum.
