@@ -1,6 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { copyExample } from '../scripts/copy-example.mjs';
 import {
   pagesUrl,
   parseRepository,
@@ -80,5 +82,67 @@ describe.skipIf(!existsSync(join(siteDir, '.nojekyll')))('built site', () => {
     const html = readFileSync(join(siteDir, file), 'utf8');
     expect(html).not.toContain('src="/');
     expect(html).not.toContain('href="/');
+  });
+});
+
+describe('example app URL', () => {
+  const exampleUrl = `${expectedUrl}example/`;
+
+  it('is the "Live example" link in the Documentation section of the root README', () => {
+    const documentation = read('README.md')
+      .split(/^## /m)
+      .find((s) => s.startsWith('Documentation'));
+    expect(documentation).toContain(`[Live example](${exampleUrl})`);
+  });
+
+  it('is written in docs/github-pages.md, which says the workflow does not change', () => {
+    const doc = read('docs/github-pages.md');
+    expect(doc).toContain(exampleUrl);
+    expect(doc).toContain('does not change');
+  });
+
+  it('is linked from "Getting started" with a relative link', () => {
+    expect(read('apps/docs/src/getting-started.mdx')).toContain('](./example/)');
+  });
+
+  it('is built with a relative base', () => {
+    expect(read('apps/example/vite.config.ts')).toMatch(/base:\s*'\.\/'/);
+  });
+});
+
+describe('copyExample', () => {
+  it('copies the app to <site>/example/ and leaves the rest of the site alone', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pages-'));
+    try {
+      const from = join(dir, 'dist');
+      const to = join(dir, 'site');
+      mkdirSync(join(from, 'assets'), { recursive: true });
+      mkdirSync(join(to, 'example'), { recursive: true });
+      writeFileSync(join(from, 'index.html'), 'app');
+      writeFileSync(join(from, 'assets', 'a.js'), 'js');
+      writeFileSync(join(to, 'index.html'), 'storybook');
+      writeFileSync(join(to, 'example', 'stale.txt'), 'old');
+      copyExample({ from, to });
+      expect(readFileSync(join(to, 'example', 'index.html'), 'utf8')).toBe('app');
+      expect(existsSync(join(to, 'example', 'assets', 'a.js'))).toBe(true);
+      expect(existsSync(join(to, 'example', 'stale.txt'))).toBe(false);
+      expect(readFileSync(join(to, 'index.html'), 'utf8')).toBe('storybook');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails when the app is not built', () => {
+    expect(() => copyExample({ from: join(repoRoot, 'does-not-exist') })).toThrow(/not built/);
+  });
+});
+
+describe.skipIf(!existsSync(join(siteDir, 'example', 'index.html')))('built example', () => {
+  it('has no absolute paths and the Storybook is still at the root', () => {
+    const html = readFileSync(join(siteDir, 'example', 'index.html'), 'utf8');
+    expect(html).not.toContain('src="/');
+    expect(html).not.toContain('href="/');
+    expect(existsSync(join(siteDir, 'index.html'))).toBe(true);
+    expect(existsSync(join(siteDir, 'iframe.html'))).toBe(true);
   });
 });

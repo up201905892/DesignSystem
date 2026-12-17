@@ -47,6 +47,18 @@ try {
     timeout,
   });
   await page.locator('#storybook-root button').first().waitFor({ timeout });
+
+  // 4. The example app opens under <base>example/: "Overview" renders, "Tasks" shows the table
+  //    and the theme toggle changes data-theme.
+  await page.goto(`${origin}${base}example/`, { timeout });
+  await page.getByRole('heading', { level: 1, name: 'Overview' }).waitFor({ timeout });
+  await page.getByRole('tab', { name: 'Tasks' }).click();
+  await page.getByRole('table').first().waitFor({ timeout });
+  const html = page.locator('html');
+  const before = await html.getAttribute('data-theme');
+  await page.getByRole('button', { name: /Switch to (dark|light) theme/ }).click();
+  const after = await html.getAttribute('data-theme');
+  if (!after || after === before) failures.push(`theme did not change (${before} -> ${after})`);
 } catch (error) {
   failures.push(String(error instanceof Error ? error.message.split('\n')[0] : error));
 } finally {

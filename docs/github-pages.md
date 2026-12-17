@@ -12,6 +12,15 @@ It is computed from the `repository` field of the root `package.json`
 (`https://<owner>.github.io/<repository-name>/`). The link only works after the maintainer has
 completed the steps below.
 
+## Example app
+
+The example app (`apps/example`) is published in the same site, in the `example/` sub-folder:
+`https://up201905892.github.io/DesignSystem/example/`. `pnpm build:pages` builds it (with a
+relative base, so it opens from any sub-folder) and copies it to
+`apps/docs/storybook-static/example/` with a Node script (`apps/docs/scripts/copy-example.mjs`);
+nothing from the Storybook is replaced. The proposed workflow below does not change: the same
+artifact now includes the sub-folder, so if it is already installed nothing more is needed.
+
 ## Proposed workflow
 
 Save this content as `.github/workflows/pages.yml`:
@@ -74,11 +83,12 @@ jobs:
 
 ```
 pnpm build:pages     # builds the packages and the static Storybook in apps/docs/storybook-static/
-pnpm preview:pages   # serves it at http://localhost:6008/DesignSystem/
+pnpm preview:pages   # serves it at http://localhost:6008/DesignSystem/ (app: .../DesignSystem/example/)
 pnpm test:pages      # opens the site under the base path in Chromium and checks it
 ```
 
 `pnpm build:pages` leaves a `.nojekyll` file in the output folder. All assets use relative paths,
 so the site also works at `/`. `pnpm test:pages` needs Chromium (`pnpm test:a11y:setup`) and exits
 with a non-zero code if "Getting started" does not appear, if the `Button/Primary` story does not
-render, or if any request ends in an error status. The port can be changed with `PAGES_PORT`.
+render, if the example app does not show "Overview", the "Tasks" table and a working theme toggle,
+or if any request ends in an error status. The port can be changed with `PAGES_PORT`.
