@@ -55,7 +55,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-045 | App de exemplo: formulário e tabela de dados | Documentação | Alta | DS-044 | Concluído |
 | DS-046 | README do repositório e dos pacotes | Documentação | Média | DS-039, DS-042, DS-045 | Concluído |
 | DS-047 | Storybook no GitHub Pages: build estático e proposta de workflow | Documentação | Média | DS-042 | Concluído |
-| DS-048 | App de exemplo no GitHub Pages (subpasta `example/`) | Documentação | Média | DS-045, DS-047 | Aprovado |
+| DS-048 | App de exemplo no GitHub Pages (subpasta `example/`) | Documentação | Média | DS-045, DS-047 | Concluído |
 | DS-049 | Referência técnica e apresentação do projeto (versão inicial) | Documentação | Média | DS-041, DS-048 | Planeado |
 | DS-050 | Pacotes do workspace resolvidos a partir do código-fonte (typecheck e testes sem build prévio) | Fundações | Alta | — | Concluído |
 | DS-051 | Afastamentos dos overlays pelos tokens de espaçamento (Tooltip, DropdownMenu, Select) | Overlays e feedback | Média | DS-018, DS-023, DS-024, DS-026 | Concluído |
@@ -1957,6 +1957,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-17 · programador · Em desenvolvimento → Pronto para teste · commit febf881
 - 2026-12-17 · testador · Pronto para teste → Em teste · início dos testes (iteração 2)
 - 2026-12-17 · testador · Em teste → Aprovado · relatório 2 aprovado, zero falhas (ligação "Live example" corrigida)
+- 2026-12-17 · finalizador · Aprovado → Concluído · relatório 2 aprovado; changeset não aplicável (apps privadas e documentação)
 
 ### DS-049 · Referência técnica e apresentação do projeto (versão inicial)
 

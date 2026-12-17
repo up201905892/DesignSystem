@@ -552,6 +552,15 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** o João tem de copiar o workflow para `.github/workflows/pages.yml` e ativar o Pages (origem "GitHub Actions"); a ligação do README só funciona depois disso. Sugestão para o planeador: com a DS-047 `Concluído`, trocar nos READMEs dos pacotes as referências a `pnpm storybook` pela ligação publicada. `PAGES_SERVE_ROOT` fica no script de produção só para a prova negativa.
 
+### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`) — concluída a 2026-12-17
+
+- **Relatório de testes que aprovou:** Relatório 2 (2026-12-17), commit febf881; depois dele só há registos de fluxo (9f12488, 9a3793d), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 2 (o relatório 1 reprovou a ligação "Live example" de "Getting started", corrigida com uma âncora `target="_top"`)
+- **Entregue:** `base: './'` em `apps/example/vite.config.ts`; `copy-example.mjs` (Node puro) chamado por `pnpm build:pages`, que passa a incluir a app em `storybook-static/example/`; `pnpm test:pages` cobre a app (Overview, Tasks, tema, sem 404); ligação "Live example" no `README.md`, em "Getting started" e secção "Example app" em `docs/github-pages.md`; testes em `pages.test.ts` (177 casos em docs).
+- **Changeset:** não aplicável (só `apps/docs`, `apps/example`, README e documentação; nenhum pacote publicado alterado)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** o `pages.yml` da DS-047, se já copiado pelo João, não precisa de mudanças (o artefacto passa a incluir `example/`). `pnpm test:a11y` apaga `example/` de `storybook-static`; voltar a correr `pnpm build:pages`. Sugestão para o planeador (já registada pelo programador): `test-pages.mjs` clicar em "Live example" a partir de "Getting started"; hoje só o teste estático protege a ligação.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
