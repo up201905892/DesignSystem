@@ -74,6 +74,9 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Proposta |
 | DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Proposta |
 | DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Proposta |
+| DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Proposta |
+| DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Proposta |
+| DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Proposta |
 
 ## Decisões aplicadas
 
@@ -2647,3 +2650,110 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · nota cosmética do registo diário de 2026-12-16 (Decisões para o João, ponto 3)
+
+### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started"
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Média
+- **Depende de:** DS-048 (`Concluído`)
+- **Estimativa:** S (≤ 2h)
+
+**Objetivo:** a falha 1 do relatório 1 da DS-048 (a ligação "Live example" parecia certa no código mas o gestor do Storybook intercetava o clique) só foi apanhada por um clique manual. A verificação automática do site publicado passa a fazer esse clique, para que uma regressão (ex.: voltar a um link Markdown) faça `pnpm test:pages` falhar.
+
+**Contexto (verificado no código em 2026-12-17):** `apps/docs/scripts/test-pages.mjs` abre "Getting started" (passo 1), uma story (passos 2 e 3) e a app em `<base>example/` diretamente (passo 4); não clica em nenhuma ligação. `apps/docs/src/getting-started.mdx` (linha 75) tem `<a href="./example/" target="_top">Live example</a>`; `apps/docs/src/pages.test.ts` só verifica o texto (`href` e `target="_top"`). O clique foi verificado à mão pelo programador (iteração 2) e pelo testador (relatório 2, script não versionado `apps/docs/coverage/qa/link2.mjs`). Nota 1 dos relatórios 1 e 2: `preview-pages.mjs` serve `/<repo>/example` (sem barra final) com 200 e o `index.html` da app, onde os `./assets/` resolvem para `/<repo>/assets/` (404); o GitHub Pages responde com redirecionamento para a barra final. Sugestão do programador (02-desenvolvimento.md, DS-048 iteração 2), do testador (relatório 2, nota 2) e do finalizador (04-concluded.md).
+
+**Critérios de aceitação:**
+- [ ] `test-pages.mjs` ganha um passo novo: abre `<base>?path=/docs/getting-started--docs`, localiza dentro do iframe de pré-visualização a ligação com nome acessível "Live example" (`getByRole('link', { name: 'Live example' })`), clica nela e espera que a **janela de topo** chegue a `${origin}${base}example/` (comparação exata do URL, sem query) com o h1 "Overview" visível.
+- [ ] O mesmo passo repete-se com teclado: focus na ligação e Enter levam ao mesmo URL e ao mesmo h1.
+- [ ] Depois da navegação, `page.reload()` continua a mostrar "Overview" (prova de que houve navegação real e não um `pushState` do gestor do Storybook).
+- [ ] Se a ligação não existir, se a janela de topo ficar noutro URL (ex.: `${origin}/example/`) ou se o h1 não aparecer, o script acrescenta a `failures` uma linha que diz qual das três condições falhou e o URL obtido, e sai com código ≠ 0. Os pedidos com estado ≥ 400 continuam a contar como falha.
+- [ ] `preview-pages.mjs`: um pedido a um caminho dentro de `base` que corresponda a uma **pasta** e não termine em `/` (ex.: `/<repo>/example`) recebe `301` com `Location` igual ao mesmo caminho com `/` no fim (e a query preservada), como o GitHub Pages; a raiz sem barra (`/<repo>`) mantém o comportamento atual. Ficheiros continuam a ser servidos sem redirecionamento.
+- [ ] O comentário de cabeçalho de `test-pages.mjs` passa a listar o passo novo.
+- [ ] `pnpm build:pages && pnpm test:pages` sai com código 0.
+- [ ] Nenhum ficheiro em `.github/`, `packages/` ou `apps/example/` muda; `getting-started.mdx` não muda.
+- [ ] G1 a G3 (sem dependências novas); sem changeset (`apps/docs` é privado).
+
+**Testes exigidos:**
+- Unitários (`apps/docs/src/pages.test.ts`): `startServer` sobre uma pasta temporária com `sub/index.html`, numa porta livre: `GET <base>sub` responde `301` com `Location: <base>sub/`; `GET <base>sub?x=1` responde `301` com `Location: <base>sub/?x=1`; `GET <base>sub/` responde `200`; `GET <base>sub/index.html` responde `200` sem redirecionamento; `GET <base>` sem barra continua a responder `301` para `<base>`.
+- Prova negativa (não commitada), registada em `02-desenvolvimento.md`: trocar a âncora de `getting-started.mdx` por `[Live example](./example/)`, correr `pnpm build:pages && pnpm test:pages` e confirmar código ≠ 0 com a mensagem do passo novo; repor a âncora e confirmar código 0.
+- Acessibilidade: a ligação é encontrada pelo papel e nome acessível (não por seletor CSS); a navegação por teclado (focus + Enter) faz parte do passo.
+- Visual/Storybook: não aplicável; `pnpm test:a11y` continua verde (lembrar que apaga `example/` de `storybook-static`; correr `pnpm build:pages` antes de `pnpm test:pages`).
+
+**Fora de âmbito:** clicar nas restantes ligações de "Getting started" (incluindo a da DS-061); verificar ligações externas (GitHub, npm); alterar a ligação ou o texto de `getting-started.mdx`; alterar o workflow proposto em `docs/github-pages.md` ou `.github/`.
+
+**Histórico:**
+- 2026-12-17 · planeador · — → Proposta · sugestão do programador (02-desenvolvimento.md, DS-048 iteração 2), do testador (03-testing.md, DS-048 relatório 2, nota 2) e do finalizador (04-concluded.md, DS-048); inclui a nota 1 dos relatórios 1 e 2 da DS-048 (pasta sem barra final no `preview-pages.mjs`)
+
+### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura)
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Média
+- **Depende de:** DS-049 (`Concluído`)
+- **Estimativa:** M (≤ 1 dia)
+
+**Objetivo:** `docs/technical-reference.md` desatualiza-se a cada ficheiro novo e a cada linha que muda. Hoje a única forma de o confirmar é um comando `comm` com substituição de processos (recusado pelas permissões do testador) ou scripts não versionados em `apps/docs/coverage/qa/`. Passa a haver um comando versionado, sem dependências novas, que diz exatamente o que está desatualizado, para o programador, o testador e o finalizador o correrem.
+
+**Contexto (verificado no código em 2026-12-17):** formato do documento definido na DS-049 (secção "Formato de `docs/technical-reference.md`") e repetido no próprio documento (linhas 5–11). Exclusões: `dist/`, `storybook-static/`, saída do Style Dictionary, `packages/icons/src/generated/`, `packages/icons/src/index.ts`, `pnpm-lock.yaml` e `docs/workflow/`. Referências: em `.ts`/`.tsx`/`.mjs` a linha da declaração (ou do `export {`/`export type {` nas reexportações); nos `.css` a linha onde a classe aparece pela primeira vez; nos JSON de tokens a linha da chave de topo. Na DS-049 havia 379 secções e 801 referências. Existe precedente de script de verificação na raiz (`scripts/verify-package.mjs`, `pnpm verify:package`). Sugestão (1) do programador da DS-049 (02-desenvolvimento.md) e nota 1 do relatório 1 do testador (03-testing.md).
+
+**Critérios de aceitação:**
+- [ ] Script `scripts/check-reference.mjs` (Node puro, sem dependências novas; `git ls-files` via `node:child_process` sem shell) e script `pnpm check:reference` no `package.json` da raiz. As exclusões estão definidas numa só constante no script, iguais às da DS-049.
+- [ ] Verifica e reporta, sem parar no primeiro erro:
+  - (a) **Cobertura:** ficheiros de `git ls-files` (menos exclusões) sem secção `###`; secções `###` sem ficheiro correspondente ou para ficheiros excluídos; títulos `###` duplicados.
+  - (b) **Referências:** cada linha no formato `` `name` — `path:line` — … ``: o ficheiro existe; a linha existe; a linha contém `name` (sem o `.` inicial nos seletores CSS) ou, para reexportações, começa por `export {` / `export type {`; nos JSON, é uma chave de topo. Cada referência que falha é listada com o valor no documento e, quando o nome aparecer uma única vez como declaração no ficheiro, a linha correta sugerida.
+  - (c) **Estrutura:** cada secção que não é teste (`*.test.*`) nem story (`*.stories.tsx`) tem as cinco entradas **Purpose**, **Exports and functions**, **Patterns**, **Tools**, **Tasks**; cada secção de teste ou story tem uma só linha; grupos `##` pela ordem da DS-049.
+- [ ] Saída: código 0 e uma linha de resumo (`n files, m references, 0 problems`) quando tudo está certo; código ≠ 0 e a lista de problemas agrupada por (a), (b), (c) caso contrário.
+- [ ] As funções de verificação são exportadas como funções puras (recebem o texto do documento, a lista de ficheiros e uma função para ler ficheiros) e têm declaração de tipos (`scripts/check-reference.d.mts`), para serem testadas sem depender do estado real do repositório; `pnpm typecheck` passa.
+- [ ] O comando **não** entra em `pnpm test` (senão qualquer tarefa que acrescente um ficheiro falharia G1 até o documento ser atualizado); os testes unitários usam só dados de exemplo.
+- [ ] No commit da tarefa, `pnpm check:reference` sai com código 0 sobre o repositório real: o programador acrescenta as secções dos ficheiros novos desta tarefa e corrige as referências e secções que tenham ficado desatualizadas desde a DS-049 (lista registada em `02-desenvolvimento.md`), sem reescrever descrições que estejam certas.
+- [ ] `docs/technical-reference.md` ganha, na introdução, uma linha a dizer que `pnpm check:reference` verifica o documento; `docs/workflow/` não é referido como fonte do formato (a referência é ao próprio documento).
+- [ ] Nenhum ficheiro em `.claude/`, `.github/` ou `CLAUDE.md` muda. Os pedidos ao João (acrescentar `pnpm check:reference` à regra do `finalizador` e, se quiser, ao `ci.yml`) ficam em "Decisões para o João" no registo diário.
+- [ ] G1 a G3 (sem dependências novas); sem changeset (nenhum pacote publicado muda).
+
+**Testes exigidos:**
+- Unitários (Vitest, em `apps/docs/src/check-reference.test.ts`, que importa as funções do script da raiz), com documentos e listas de ficheiros de exemplo:
+  - Cobertura: ficheiro em falta é reportado; secção a mais é reportada; secção para `pnpm-lock.yaml`, `docs/workflow/x.md`, `packages/icons/src/generated/A.tsx` e `packages/icons/src/index.ts` é reportada como excluída; título duplicado é reportado; documento completo dá zero problemas.
+  - Referências: linha certa passa; linha desviada uma posição falha e sugere a linha certa; ficheiro inexistente falha; linha além do fim do ficheiro falha; reexportação `export {` em várias linhas passa; seletor CSS `.ds-x` na linha certa passa; chave de topo JSON passa e chave aninhada falha.
+  - Estrutura: secção sem **Tasks** falha; secção de teste com duas linhas falha; grupos `##` fora de ordem falham.
+- Prova negativa (não commitada), registada em `02-desenvolvimento.md`: alterar uma referência real (ex.: `useTableSort` para a linha seguinte) e apagar uma secção `###` faz `pnpm check:reference` sair com ≠ 0 e listar as duas; repor e voltar a 0.
+- Verificação do testador: correr `pnpm check:reference` (código 0) e compará-lo com uma verificação independente (os scripts do relatório 1 da DS-049, se ainda existirem em `apps/docs/coverage/qa/`, ou novos): mesmo número de ficheiros e de referências.
+- Acessibilidade: não aplicável. Visual/Storybook: não aplicável.
+
+**Fora de âmbito:** gerar ou reescrever o documento automaticamente; verificar a coluna **Tasks** contra `git log --follow` e o conteúdo de **Purpose**/**Patterns**/**Tools**; verificar `docs/project-overview.md`; enriquecer as descrições dos seletores CSS (DS-069); alterar a regra do `finalizador` ou o `ci.yml` (são do João).
+
+**Nota para o João:** depois de concluída, faz sentido acrescentares `pnpm check:reference` à regra do `finalizador` que mantém a referência (ainda não está em `.claude/agents/finalizador.md`, segundo a lição da DS-049 em `04-concluded.md`). Sem essa regra, o documento continua a desatualizar-se; o comando só torna isso visível.
+
+**Histórico:**
+- 2026-12-17 · planeador · — → Proposta · sugestão (1) do programador da DS-049 (02-desenvolvimento.md) e nota 1 do relatório 1 do testador da DS-049 (03-testing.md)
+
+### DS-069 · Referência técnica: descrições próprias dos seletores CSS
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Baixa
+- **Depende de:** DS-068 (usa `pnpm check:reference` para garantir que a cobertura e as linhas continuam certas)
+- **Estimativa:** M (≤ 1 dia)
+
+**Objetivo:** as 126 entradas de classes CSS em `docs/technical-reference.md` dizem só "CSS class selector.", o que não ajuda quem mantém o código a saber que parte do componente cada classe estiliza nem que estados trata. Cada entrada passa a ter uma descrição própria, e a verificação da DS-068 passa a impedir que volte a aparecer o texto genérico.
+
+**Contexto (verificado no código em 2026-12-17):** 126 linhas `` `.ds-…` — `path:line` — CSS class selector. `` em `docs/technical-reference.md`: os 27 `.css` de componentes em `packages/ui/src/<Componente>/`, `packages/ui/src/styles/focus.css` (`.ds-focus-ring`), `apps/docs/src/snippets/guides/team-card.css` (`.ds-button`) e `apps/example/src/layout.css` (12 classes `.ds-example-*`). As entradas **Patterns** dos `.css` foram deduzidas por regras e nem sempre coincidem com o ficheiro (ex.: a secção de `apps/docs/.storybook/docs.css` diz "variants, sizes and states selected by `data-*` attribute selectors"). Sugestão (2) do programador da DS-049 (02-desenvolvimento.md) e nota 2 do relatório 1 do testador (03-testing.md).
+
+**Critérios de aceitação:**
+- [ ] Nenhuma linha de `docs/technical-reference.md` termina em `— CSS class selector.`; cada entrada de classe tem uma descrição em inglês, numa frase, que nomeia a parte do componente que a classe estiliza (ex.: "trigger button of each item", "content panel that expands and collapses") e, quando existam, os estados que essa classe trata.
+- [ ] Para cada classe, todos os atributos `data-*` e pseudo-classes de estado (`:hover`, `:focus-visible`, `:disabled`, `[aria-*]`) que aparecem em seletores que começam por essa classe no respetivo `.css` estão nomeados na descrição (ex.: "states: `data-state=open`, `:focus-visible`").
+- [ ] A entrada **Patterns** de cada secção `.css` só lista o que o ficheiro usa: "`data-*` attribute selectors" só se houver seletores `[data-…]`; "media queries …" só se houver `@media`; "design tokens" só se houver `var(--ds-`.
+- [ ] Os caminhos, as linhas e os nomes das classes não mudam (salvo se `pnpm check:reference` mostrar que estão desatualizados, caso em que se corrigem e a lista fica em `02-desenvolvimento.md`); nenhuma secção é acrescentada nem removida além das que a verificação exigir.
+- [ ] `scripts/check-reference.mjs` (DS-068) ganha uma verificação (d): falha se alguma entrada tiver a descrição exatamente igual a `CSS class selector.` ou vazia.
+- [ ] `pnpm check:reference` sai com código 0; `pnpm lint` passa (Prettier nos Markdown).
+- [ ] Nenhum `.css`, componente ou ficheiro de `packages/` muda; nenhum ficheiro em `.claude/`, `.github/` ou `CLAUDE.md` muda.
+- [ ] G1 a G3 (sem dependências novas); sem changeset.
+
+**Testes exigidos:**
+- Unitários (`apps/docs/src/check-reference.test.ts`): a verificação (d) falha para uma entrada com `CSS class selector.` e para uma entrada com descrição vazia, e passa para uma descrição própria.
+- Verificação do testador (cobertura dos estados): por script (em `apps/docs/coverage/qa/`, nunca commitado), extrair de cada `.css` os `data-*` e pseudo-classes de estado dos seletores de cada classe e confirmar que todos aparecem na descrição dessa classe; zero em falta. Amostra manual de 15 classes de pelo menos 6 componentes, mais 3 de `apps/example/src/layout.css`: a parte descrita corresponde ao elemento onde a classe é aplicada no `.tsx` correspondente.
+- Verificação do testador (Patterns): para cada secção `.css`, os padrões listados coincidem com o conteúdo do ficheiro (critério acima); zero incoerências.
+- Prova negativa (não commitada): repor `CSS class selector.` numa entrada faz `pnpm check:reference` sair com ≠ 0.
+- Acessibilidade: não aplicável (títulos do documento sem saltos de nível, como na DS-049). Visual/Storybook: não aplicável.
+
+**Fora de âmbito:** reescrever **Purpose**, **Tools** ou **Tasks**; descrever classes que não começam por `ds-` (ex.: `.docs-table-scroll`, que não é listada pelo formato da DS-049); alterar o formato do documento; `docs/project-overview.md`; mudar qualquer `.css`.
+
+**Histórico:**
+- 2026-12-17 · planeador · — → Proposta · sugestão (2) do programador da DS-049 (02-desenvolvimento.md) e nota 2 do relatório 1 do testador (03-testing.md)

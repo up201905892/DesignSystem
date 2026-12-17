@@ -2,6 +2,21 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-17
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-063 a DS-066 (de ontem) e as novas DS-067 (`test:pages` clica em "Live example"), DS-068 (`pnpm check:reference`, verificação da referência técnica) e DS-069 (descrições dos seletores CSS, depende da DS-068). Sem aprovações, depois da DS-061 o ciclo fica sem trabalho.
+  2. **`.claude/agents/finalizador.md`:** acrescentar a regra de manter `docs/technical-reference.md` e `docs/project-overview.md` atualizados ao fechar cada tarefa (a DS-049 definiu o formato mas a regra não existe, por isso os documentos envelhecem). Depois da DS-068, a regra deve incluir `pnpm check:reference`.
+  3. **Opcional, depois da DS-068:** `pnpm check:reference` no `ci.yml`. Continuam pendentes os pedidos de ontem: `pages.yml` (DS-047), `pnpm test:a11y:docs` no `ci.yml` (depois da DS-064) e as decisões 1 a 3 de 2026-12-16 (política de API pública da DS-043, Stylelint, notas cosméticas).
+  4. **DS-048:** a app de exemplo vai em `example/` no mesmo site do Storybook; o workflow `pages.yml` não precisa de mudar.
+- **Concluídas:** DS-048 (app de exemplo no GitHub Pages) e DS-049 (referência técnica `docs/technical-reference.md` com 379 ficheiros, e `docs/project-overview.md`).
+- **Testadas:** DS-048 reprovou 1 vez (a ligação "Live example" levava a `/example/` sem o prefixo `/DesignSystem/`; corrigida com `target="_top"`) e foi aprovada à 2.ª. DS-049 aprovada à 1.ª.
+- **Desenvolvidas:** DS-048 (2 iterações) e DS-049 (limite de 2 por execução). Sem novas dependências.
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** DS-067, DS-068 e DS-069 (ver decisão 1).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento. Os commits de testing e do `finalizador` foram feitos pelo orquestrador (os agentes não têm `git commit`).
+- **Próximo passo:** DS-061 (`Planeado`); o resto depende das aprovações.
+
 ## 2026-12-16 (2.ª execução)
 
 - **Decisões para o João:**
