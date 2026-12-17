@@ -102,7 +102,15 @@ describe('example app URL', () => {
   });
 
   it('is linked from "Getting started" with a relative link', () => {
-    expect(read('apps/docs/src/getting-started.mdx')).toContain('](./example/)');
+    expect(read('apps/docs/src/getting-started.mdx')).toContain('href="./example/"');
+  });
+
+  it('opens from "Getting started" in the top window, outside the Storybook manager', () => {
+    // A Markdown link is intercepted by the manager, which pushes /example/ (without the base path) to the top window.
+    const link = read('apps/docs/src/getting-started.mdx').match(
+      /<a [^>]*href="\.\/example\/"[^>]*>/,
+    );
+    expect(link?.[0]).toContain('target="_top"');
   });
 
   it('is built with a relative base', () => {
