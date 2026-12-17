@@ -1230,3 +1230,16 @@ Modelo de entrada:
 - **Notas para o testador:** a prova negativa (repor `base: '/'`, reconstruir, copiar e correr `test:pages`, que deve falhar com 404) não foi feita: o comando composto foi recusado pelas permissões do ambiente e não o contornei. Convém fazê-la à mão e repor `base: './'` (não commitar). A verificação manual com `preview:pages` nos dois temas e do clique na ligação de "Getting started" também não foi feita. Nota: a ligação `./example/` só existe no site construído (no `pnpm storybook` de desenvolvimento dá 404, como esperado).
 - **Decisões para o João:** se o `pages.yml` da DS-047 já estiver copiado, não é preciso fazer mais nada (o artefacto `apps/docs/storybook-static` passa a incluir `example/`). Pedidos para `.github/` ou `.claude/`: nenhum.
 - **Sugestões para o planeador:** nenhuma.
+
+**Iteração 2 — 2026-12-17**
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** corrige a falha 1 do relatório 1 de `03-testing.md`. A ligação "Live example" de "Getting started" era um link Markdown (`[Live example](./example/)`), que o gestor do Storybook intercetava, fazendo `pushState` da janela de topo para `/example/` sem o prefixo `/DesignSystem/`. Passou a uma âncora `<a href="./example/" target="_top">Live example</a>`: o `href` resolve dentro do iframe para `/DesignSystem/example/` e a navegação sai do gestor. A frase foi reordenada ("A small app built with these components: Live example.") porque o Prettier parte a âncora em linha no MDX quando está no início do item e deixaria ": ..." numa linha isolada.
+- **Ficheiros alterados:** `apps/docs/src/getting-started.mdx`, `apps/docs/src/pages.test.ts`, `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`.
+- **Commit(s):** febf881 `fix(ui): DS-048 open the Live example link in the top window`
+- **Critérios de aceitação cobertos:** ligação a partir de "Getting started" funciona (critério visual e de ligações); os restantes critérios não foram tocados.
+- **Testes escritos pelo programador:** em `apps/docs/src/pages.test.ts`, o teste da ligação relativa passa a procurar `href="./example/"`, e novo teste que exige `target="_top"` na âncora (apanharia a regressão para link Markdown). Docs: 177 casos.
+- **Verificações locais:** lint ✔ · typecheck ✔ · test ✔ (tokens 92, icons 10, ui 1209, docs 177, example 28) · build ✔ · `pnpm build:pages` e `pnpm test:pages` ✔. Browser (Playwright/Chromium, script em `apps/docs/coverage/qa/`, não commitado): com `preview-pages.mjs`, clicar em "Live example" em `/DesignSystem/?path=/docs/getting-started--docs` leva a janela de topo a `http://127.0.0.1:6008/DesignSystem/example/`, com o h1 "Overview". `pnpm test:a11y` não corrido (uma ligação em MDX; nenhum componente ou CSS alterado).
+- **Notas para o testador:** o `test-pages.mjs` não clica na ligação; a cobertura do clique é a verificação manual acima (se quiserem, é sugestão para o planeador). A prova negativa da iteração 1 continua por fazer à mão. Lembrar que `pnpm test:a11y` apaga `example/` de `storybook-static`; voltar a correr `pnpm build:pages`.
+- **Decisões para o João:** nenhuma. Pedidos para `.github/` ou `.claude/`: nenhum.
+- **Sugestões para o planeador:** acrescentar ao `test-pages.mjs` o clique em "Live example" a partir de "Getting started" (hoje só o teste estático em `pages.test.ts` protege a ligação).
