@@ -2506,3 +2506,40 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. `pnpm test:a11y` volta a gerar `storybook-static` e apaga `example/` e `.nojekyll`; voltei a correr `build:pages` depois.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`) — Relatório 2 — 2026-12-17
+
+- **Commit testado:** febf881 (9f12488 só toca nos registos; ambos presentes no histórico de `develop`; antes de começar só havia a minha alteração ao índice por guardar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 177, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` depois do `test:a11y`, `pnpm test:pages` (código 0) e `pnpm --filter docs test` com o site construído (177 testes) | ✔ |
+| Ligação "Live example" em "Getting started" | Playwright em `preview:pages` (rato e teclado) | ✔ |
+
+**Critérios de aceitação:**
+- [x] `base: './'`, `example/index.html` sem caminhos absolutos (verificado no relatório 1; `febf881` só toca em `getting-started.mdx` e `pages.test.ts`; o teste de `example/index.html` passa com o site construído).
+- [x] `pnpm build:pages` constrói a app e copia para `storybook-static/example/` (`assets/` e `index.html` presentes); Storybook intacto na raiz.
+- [x] `preview:pages` serve a app em `/DesignSystem/example/` e o Storybook em `/DesignSystem/` (provado por `test:pages` e pelo script de browser).
+- [x] `pnpm test:pages` com código 0 (Overview, Tasks, tema, sem respostas >= 400). A prova negativa foi feita no relatório 1 e não foi repetida, por indicação.
+- [x] Ligações: README e `docs/github-pages.md` como no relatório 1. A ligação em "Getting started" é agora `<a href="./example/" target="_top">Live example</a>` (corrige a falha 1): em `/DesignSystem/?path=/docs/getting-started--docs`, tanto o clique como o foco + Enter levam a janela de topo a `http://127.0.0.1:6008/DesignSystem/example/` com h1 "Overview"; recarregar essa página continua a mostrar "Overview" (URL real, sem `pushState` falso); zero respostas >= 400 e zero `pageerror`; o foco na ligação mostra contorno visível (`auto 1px`).
+- [x] Nada em `.github/`, `.claude/`, `CLAUDE.md` nem `aprovacoes.md` mudou (`git diff 29fa904~1 HEAD --stat` nesses caminhos vazio).
+- [x] Testes da app (28) e `pnpm test:a11y` verdes; `pnpm example` não foi arrancado (sem processos em segundo plano), `base: './'` não afeta testes nem `tsc`.
+- [x] G1 a G3: sem dependências novas; commit com ID e em inglês.
+
+**Testes exigidos:** `pages.test.ts` tem agora o teste que exige `target="_top"` na âncora `href="./example/"` (apanharia a regressão para link Markdown) e os restantes da iteração 1; não são triviais. O clique real está coberto só pela verificação manual abaixo (o `test-pages.mjs` não clica; ver nota 2).
+
+**Verificações manuais (script em `apps/docs/coverage/qa/link2.mjs`, ignorada pelo git, nada commitado):** clique e Enter na ligação, URL final, h1, recarregamento, respostas de rede e erros de página, como descrito acima.
+
+**Falhas encontradas:** nenhuma. A falha 1 do relatório 1 está corrigida.
+
+**Notas (não são falhas):**
+1. `preview-pages.mjs` serve `/DesignSystem/example` sem barra final com o `index.html` da app (nota 1 do relatório 1, inalterada); o GitHub Pages redireciona para a barra final.
+2. Sugestão ao planeador (já feita pelo programador): o `test-pages.mjs` poderia clicar em "Live example" a partir de "Getting started".
+
+**Testes adicionados pelo testador:** nenhum.
