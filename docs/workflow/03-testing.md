@@ -2543,3 +2543,44 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. Sugestão ao planeador (já feita pelo programador): o `test-pages.mjs` poderia clicar em "Live example" a partir de "Getting started".
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-049 · Referência técnica e apresentação do projeto (versão inicial) — Relatório 1 — 2026-12-17
+
+- **Commit testado:** 34e39e4 (5c63af4 só toca nos registos; ambos presentes no histórico de `develop`; antes de começar não havia alterações por guardar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (inclui Prettier nos dois documentos) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 177, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Cobertura e referências | script próprio e independente do do programador (`apps/docs/coverage/qa/qa49.mjs`, ignorada pelo git) | ✔ |
+| Amostra de referências | `apps/docs/coverage/qa/sample49.mjs` | ✔ |
+
+**Critérios de aceitação:**
+- [x] Os dois documentos existem e estão em inglês (leitura integral do `project-overview.md` e do cabeçalho e de amostras do `technical-reference.md`).
+- [x] Cobertura: `git ls-files` menos as exclusões dá 379 ficheiros; `technical-reference.md` tem 379 títulos `###`, todos únicos; zero em falta e zero a mais (o comando `comm` do programador usa substituição de processos, que as permissões recusaram, por isso a comparação foi repetida em Node com o mesmo filtro). Grupos `##` pela ordem pedida: tokens, ui, icons, docs, example e raiz (`Repository root`).
+- [x] Cinco entradas (Purpose, Exports and functions, Patterns, Tools, Tasks) em todas as secções que não são teste nem story; os únicos dois casos assinalados pelo meu script (`tests/consumer/test/cjs.test.cjs` e `esm.test.mjs`) são testes com uma só linha, o que é correto. Todas as secções de testes e stories têm uma só linha.
+- [x] Símbolos dos `index.ts` não gerados: 29 ficheiros (27 de componentes, `packages/ui/src/index.ts` e `packages/tokens/src/index.ts`); extraídos os nomes exportados com a API do TypeScript e procurada a referência `` `nome` — `ficheiro:linha` `` na secção do próprio ficheiro: zero em falta.
+- [x] Referências `path:line`: das 801, verifiquei por script que cada uma aponta para uma linha que contém o nome (ou, nas reexportações em várias linhas, para a linha `export {` / `export type {` que as inicia; nos JSON, para a chave de topo) e que as referências em `.ts`/`.tsx` começam numa linha de declaração: zero erradas. Amostra manual de 27 referências em 6 grupos (tokens, ui/Button, ui/Table, ui/Dialog, ui/utils, icons, apps/docs, apps/example, scripts, tests), por exemplo `packages/ui/src/Table/useTableSort.ts:70` (`export function useTableSort`), `packages/ui/src/Dialog/Dialog.tsx:192` (`export const DialogBody`), `packages/ui/src/utils/cx.ts:4`, `packages/tokens/scripts/build.mjs:7`, `apps/example/src/data.ts:98`, `apps/docs/.storybook/ScrollableTable.tsx:8`, `packages/icons/src/IconBase.tsx:3`, `packages/ui/src/Dialog/index.ts:12`: todas na linha certa.
+- [x] Tasks: para 255 secções com `git log --follow` (as dos dois documentos novos excluídas por ainda não terem histórico), o conjunto de IDs do documento é igual ao dos assuntos dos commits: zero incoerências.
+- [x] `project-overview.md`: zero backticks, zero barras, zero extensões de ficheiro (`.ts`, `.tsx`, `.css`, `.json`, `.md`, `.mjs`, `.js`, `.mdx`, `.yml`), nenhuma linha com três backticks. Termos técnicos explicados na primeira ocorrência (componentes, design tokens, React, npm, WCAG 2.1 AA, leitor de ecrã); sem nomes de ficheiros nem caminhos.
+- [x] `project-overview.md` lista os 25 componentes do âmbito (verificado por script) mais DataTable e VisuallyHidden, todos `Ready`; comparado com a tabela-índice: DS-010 a DS-035 e DS-051 a DS-057 estão `Concluído`, logo `Ready`. A tabela de fases coincide com a tabela-índice (Fundações, Formulários, Overlays e feedback, Layout e dados todas `Concluído`; Publicação e Documentação com tarefas em aberto, `In progress`). Secções de qualidade, próximos passos e data `2026-12-17`. Contagens verificadas: 30 ícones (30 ficheiros em `generated/`), cerca de 1500 testes (1516 unitários).
+- [x] `pnpm lint` com código 0.
+- [x] Nenhum outro ficheiro alterado: `git show --stat 34e39e4 5c63af4` mostra só os dois documentos e os registos do fluxo; `.claude/`, `.github/`, `CLAUDE.md` e `aprovacoes.md` não tocados.
+- [x] G1 a G3: sem dependências novas; changeset não aplicável (documentação); commit com ID e em inglês.
+
+**Testes exigidos:** não aplicável (tarefa só de documentação). Verificações do testador (cobertura, amostra de referências, apresentação) feitas como acima.
+
+**Acessibilidade dos documentos:** `technical-reference.md` tem um `#`, os grupos `##` e os ficheiros `###`, sem saltos; `project-overview.md` tem `#` e `##`, sem saltos; as duas tabelas têm linha de cabeçalho.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. O comando `comm` registado pelo programador usa substituição de processos, recusada pelas permissões do testador; a comparação foi repetida em Node.
+2. As descrições dos seletores CSS são genéricas e os Patterns/Tools são deduzidos por regras (como o programador avisou); fora do critério de cobertura.
+3. A referência a "git log --follow" dos dois documentos novos só existirá depois do commit; as secções deles têm `DS-049`.
+
+**Testes adicionados pelo testador:** nenhum (scripts só em `apps/docs/coverage/qa/`, ignorada pelo git).
