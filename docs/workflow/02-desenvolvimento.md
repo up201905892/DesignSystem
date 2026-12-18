@@ -1271,3 +1271,18 @@ Modelo de entrada:
   - Os scripts de geração e verificação estão em `apps/docs/coverage/qa/gen/` (`gen.mjs`, `meta.mjs`, `verify.mjs`); correr `node apps/docs/coverage/qa/gen/verify.mjs` repete as verificações de cobertura, referências e símbolos.
 - **Decisões para o João:** nenhuma. Pedidos para `.github/`, `.claude/`, `CLAUDE.md` ou `aprovacoes.md`: nenhum (a regra de manutenção no `finalizador` é do João e não foi tocada).
 - **Sugestões para o planeador:** (1) quando o João acrescentar ao `finalizador` a regra de manter os dois documentos, convém uma tarefa para validar a coerência (por exemplo um teste que compare `git ls-files` com os títulos `###`), porque a referência envelhece a cada alteração de linhas. (2) As descrições dos seletores CSS são genéricas; uma tarefa futura poderia enriquecê-las se o João quiser mais detalhe.
+
+### DS-061 · "Getting started": ligação para "Accessibility/Conformance"
+
+**Iteração 1 — 2026-12-18**
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** acrescentada à secção "Next steps" de `getting-started.mdx` a entrada `[Accessibility conformance](?path=/docs/accessibility-conformance--docs): how each component meets WCAG 2.1 AA.`, logo depois de "Theme" e no mesmo formato das restantes. A frase de apresentação e as restantes secções não mudaram. O caso condicional de `getting-started.test.ts` foi substituído por "links to the accessibility conformance page": confirma que `accessibility.mdx` existe, que o `Meta title` é `Accessibility/Conformance`, deriva o id `accessibility-conformance--docs` e verifica que a página contém a ligação com esse destino.
+- **Ficheiros alterados:** `apps/docs/src/getting-started.mdx`, `apps/docs/src/getting-started.test.ts`, `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`. Nada em `packages/`, `accessibility.mdx`, `.github/`, `.claude/`.
+- **Commit(s):** nenhum (modo autónomo; o orquestrador faz o commit).
+- **Critérios de aceitação cobertos:** ligação com texto descritivo em inglês; só a secção de ligações mudou; teste novo no lugar do ramo condicional; `pnpm build:docs` corrido e o id `accessibility-conformance--docs` existe em `apps/docs/storybook-static/index.json`; testes de conteúdo provisório e de hierarquia de títulos continuam verdes; sem dependências novas nem changeset.
+- **Testes escritos pelo programador:** o caso novo acima. Prova negativa temporária (revertida): com o destino `accessibility-conformance--story` o teste falhou.
+- **Verificações locais:** lint ✔ · typecheck ✔ · test ✔ (tokens 92, icons 10, ui 1209, docs 171 + 6 skipped, example 28) · build ✔ · build:docs ✔. `pnpm test:a11y` não corrido (nenhuma story nem componente mudou; só uma linha de ligação numa página MDX). Nota: numa primeira corrida sem `dist` construído, `typecheck` e `test` falharam por ordem de execução; depois do `build` passaram.
+- **Notas para o testador:** a verificação em browser dos dois temas e o clique na ligação ficam para o testador (scripts em `apps/docs/coverage/qa/`, ignorada pelo git).
+- **Decisões para o João:** nenhuma. Pedidos para `.github/`, `.claude/`, `CLAUDE.md` ou `aprovacoes.md`: nenhum.
+- **Sugestões para o planeador:** nenhuma.
