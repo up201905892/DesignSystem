@@ -2,6 +2,198 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-18
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-063 a DS-069 (7 propostas). A DS-061 era a última tarefa `Planeado`; sem aprovações o ciclo fica sem trabalho amanhã. Não propus mais tarefas para não aumentar a pilha de propostas por aprovar.
+  2. Continuam pendentes os pedidos de ontem: regra no `.claude/agents/finalizador.md` para manter `docs/technical-reference.md` e `docs/project-overview.md` (e `pnpm check:reference` depois da DS-068); `pages.yml` (DS-047); `pnpm test:a11y:docs` e `pnpm check:reference` no `ci.yml` quando existirem; decisões de 2026-12-16 (política de API pública da DS-043, Stylelint, notas cosméticas).
+- **Concluídas:** DS-061 (ligação "Getting started" → "Accessibility/Conformance"). Fase Documentação fechada, exceto as propostas.
+- **Testadas:** DS-061 aprovada à 1.ª (lint, typecheck, test, test:a11y e build verdes; ligação verificada em browser nos dois temas).
+- **Desenvolvidas:** DS-061 (1 iteração). Sem novas dependências; sem changeset (só `apps/docs`, privado).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento. Os commits foram feitos pelo orquestrador (os agentes não têm `git commit`); o registo de desenvolvimento da DS-061 não tem o hash, que é `c9fd742`.
+- **Próximo passo:** nenhuma tarefa `Planeado`; depende das aprovações.
+
+## 2026-12-17
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-063 a DS-066 (de ontem) e as novas DS-067 (`test:pages` clica em "Live example"), DS-068 (`pnpm check:reference`, verificação da referência técnica) e DS-069 (descrições dos seletores CSS, depende da DS-068). Sem aprovações, depois da DS-061 o ciclo fica sem trabalho.
+  2. **`.claude/agents/finalizador.md`:** acrescentar a regra de manter `docs/technical-reference.md` e `docs/project-overview.md` atualizados ao fechar cada tarefa (a DS-049 definiu o formato mas a regra não existe, por isso os documentos envelhecem). Depois da DS-068, a regra deve incluir `pnpm check:reference`.
+  3. **Opcional, depois da DS-068:** `pnpm check:reference` no `ci.yml`. Continuam pendentes os pedidos de ontem: `pages.yml` (DS-047), `pnpm test:a11y:docs` no `ci.yml` (depois da DS-064) e as decisões 1 a 3 de 2026-12-16 (política de API pública da DS-043, Stylelint, notas cosméticas).
+  4. **DS-048:** a app de exemplo vai em `example/` no mesmo site do Storybook; o workflow `pages.yml` não precisa de mudar.
+- **Concluídas:** DS-048 (app de exemplo no GitHub Pages) e DS-049 (referência técnica `docs/technical-reference.md` com 379 ficheiros, e `docs/project-overview.md`).
+- **Testadas:** DS-048 reprovou 1 vez (a ligação "Live example" levava a `/example/` sem o prefixo `/DesignSystem/`; corrigida com `target="_top"`) e foi aprovada à 2.ª. DS-049 aprovada à 1.ª.
+- **Desenvolvidas:** DS-048 (2 iterações) e DS-049 (limite de 2 por execução). Sem novas dependências.
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** DS-067, DS-068 e DS-069 (ver decisão 1).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento. Os commits de testing e do `finalizador` foram feitos pelo orquestrador (os agentes não têm `git commit`).
+- **Próximo passo:** DS-061 (`Planeado`); o resto depende das aprovações.
+
+## 2026-12-16 (2.ª execução)
+
+- **Decisões para o João:**
+  1. **Aprovar propostas novas:** DS-063 (READMEs com ligação para o Storybook publicado), DS-064 (páginas MDX a 320px e `pnpm test:a11y:docs`), DS-065 (autodocs dos componentes a 320px e 1280px, depende da DS-064) e DS-066 (CHANGELOG de `tokens` e `icons`). Cobrem as sugestões (a) a (d) do testador e as notas cosméticas de hoje.
+  2. **DS-047, pedido para `.github/`:** copiar o workflow de `docs/github-pages.md` para `.github/workflows/pages.yml` e ativar Settings → Pages com origem "GitHub Actions". Só então a ligação do README e o `homepage` funcionam; convém fazê-lo antes da primeira publicação no npm.
+  3. **Para quando a DS-064 estiver concluída:** acrescentar `pnpm test:a11y:docs` ao `ci.yml`.
+  4. As decisões 1 a 3 da execução anterior de hoje (política de API pública da DS-043, Stylelint e notas cosméticas) continuam por responder.
+- **Concluídas:** DS-046 (READMEs do repositório e dos pacotes) e DS-047 (Storybook no GitHub Pages: scripts `build:pages`, `preview:pages`, `test:pages` e proposta de workflow).
+- **Testadas:** ambas aprovadas à 1.ª tentativa. O testador acrescentou testes à DS-046 (`readme-content.test.ts`) e fez a prova negativa e a verificação em browser da DS-047.
+- **Desenvolvidas:** DS-046 e DS-047 (limite de 2 por execução). O `programador` não pôde correr `PAGES_SERVE_ROOT=1 …` por permissões; o testador contornou-o com um script em `apps/docs/coverage/qa/` (autorizado, ignorado pelo git).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** DS-063 a DS-066 (ver decisão 1).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento. Os commits de testing da DS-047 e das propostas foram feitos pelo orquestrador (testador e planeador não têm `git commit`).
+- **Próximo passo:** DS-048 e DS-061 (`Planeado`, dependências satisfeitas); depois DS-049.
+
+## 2026-12-16
+
+- **Decisões para o João:**
+  1. **DS-043, política de API pública (proposta do programador):** o guia "Styling" considera público as props, a classe raiz `ds-*`, os atributos `data-*` e os nomes dos tokens; não garante o DOM interno nem variáveis como `--ds-alert-bg`. Confirma se é a política a assumir na 1.0.
+  2. **DS-043 mexeu em `stylelint.config.js` e no script `lint` da raiz** (não são ficheiros reservados): o Stylelint passa a verificar `apps/docs/src/snippets/**/*.css`, sem a regra do prefixo `ds-` nesses ficheiros. Só para o saberes.
+  3. Notas cosméticas: os `CHANGELOG.md` de `tokens` e `icons` repetem o texto "First release" dos componentes; o passo 2 de `docs/publishing.md` usa `git checkout main` (para o João, não para os agentes). `pnpm changeset status` sai com 1 até o `develop` ir para o `main`; deve passar a 0 depois do merge.
+  4. As sugestões (a) a (d) do testador de 2026-12-15 continuam sem tarefa.
+- **Concluídas:** DS-041 (versão 1.0.0 e guia de publicação `docs/publishing.md`; fase Publicação fechada) e DS-043 (guias Theming e Styling).
+- **Testadas:** ambas aprovadas à 1.ª tentativa.
+- **Desenvolvidas:** DS-041 e DS-043. Sem novas dependências.
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma (3 `Planeado` com dependências satisfeitas: DS-046, DS-047, DS-061).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento.
+- **Próximo passo:** DS-046 e DS-047 (ou DS-061).
+
+## 2026-12-15
+
+- **Decisões para o João:** nenhuma pendente. O desbloqueio de 2026-12-14 funcionou.
+  - Sugestões do testador, ainda sem tarefa (podes pedir ao planeador que as proponha): (a) "Getting started" a 320px: o axe assinala `scrollable-region-focusable` nos blocos `<Source>` do Storybook; (b) páginas `docs` de componentes (Button, Table, DataTable, Icons) têm scroll horizontal e violações axe do Storybook a 320px, fora do alcance de `pnpm test:a11y`; (c) `aria-label="Table"` genérico na região de scroll da página de conformidade; (d) botões "Copy" dos blocos de código sem focus visível.
+  - Nota: o `finalizador` não conseguiu fazer `git add`; o commit foi feito pelo orquestrador.
+- **Concluídas:** DS-042 (Getting started) e DS-040 (auditoria WCAG 2.1 AA).
+- **Testadas:** DS-042 reprovou 2 vezes (contraste dos comentários nos blocos de código; contraste das ligações) e foi aprovada à 3.ª tentativa. DS-040 reprovou uma vez (tabelas da página Conformance não renderizavam, faltava `remark-gfm`) e foi aprovada à 2.ª.
+- **Desenvolvidas:** DS-042 (3 iterações) e DS-040 (1 correção). Adicionada a dependência `remark-gfm` em `apps/docs`.
+- **Decisões aplicadas:** as duas linhas de 2026-12-14 (desbloquear DS-040/042; autorização de `apps/docs/coverage/qa/` para DS-041, 043, 046 a 049 e 061).
+- **Propostas novas:** nenhuma (5 tarefas `Planeado` com dependências satisfeitas).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento.
+- **Próximo passo:** amanhã arrancam DS-041 e a próxima por prioridade (DS-061 ou DS-043).
+
+## 2026-12-11
+
+- **Decisões para o João** (iguais às de 2026-12-10; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 28 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-12-10
+
+- **Decisões para o João** (iguais às de 2026-12-09; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 27 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-12-09
+
+- **Decisões para o João** (iguais às de 2026-12-08; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 26 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-12-08
+
+- **Decisões para o João** (iguais às de 2026-12-07; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 25 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-12-07
+
+- **Decisões para o João** (iguais às de 2026-12-04; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 24 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-12-04
+
+- **Decisões para o João** (iguais às de 2026-12-03; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 21 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-12-03
+
+- **Decisões para o João** (iguais às de 2026-12-02; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 20 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-12-02
+
+- **Decisões para o João** (iguais às de 2026-11-30; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 19 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-11-30
+
+- **Decisões para o João** (iguais às de 2026-11-27; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` ou `.github/` desde 2026-11-26, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 17 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-11-27
+
+- **Decisões para o João** (iguais às de ontem; sem linhas novas em `aprovacoes.md` nem alterações a `.claude/` depois da última tentativa, por isso não retestei):
+  1. **DS-040 e DS-042 em `Em teste` há 14 dias, bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static` (Write e `mkdir` fora do repo recusados; dentro do repo as regras proíbem ficheiros temporários). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser e registares o resultado. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo.
+- **Concluídas, testadas, desenvolvidas:** nenhuma. Não há tarefa `Aprovado`, `Pronto para teste` ou `Planeado` com dependências satisfeitas.
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já estavam aplicadas).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; todo o trabalho restante está atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1.
+
+## 2026-11-26
+
+- **Decisões para o João:**
+  1. **DS-040 e DS-042 continuam em `Em teste` (13 dias), bloqueadas.** O `testador` não consegue escrever o script node que serve o `storybook-static`: o Write e o `mkdir` em `/tmp` e em `$RUNNER_TEMP` são recusados, e só a raiz do repositório é gravável (as regras do testador proíbem ficheiros temporários lá). Opções: permitir escrita numa pasta temporária fora do repo (ex.: `/tmp/ds040-qa`) em `.claude/settings.json`; autorizar uma pasta do repo ignorada pelo git que o testador apaga no fim; ou fazeres tu a verificação em browser. Retestei só a DS-040 (relatório 3, sem veredicto); a DS-042 tem o mesmo bloqueio e não a repeti. Bloqueia DS-041, DS-043, DS-046 a DS-049 e DS-061.
+  2. Resíduo inofensivo: `/tmp/qa-ds039/` fora do repo (o `rm` foi recusado).
+- **Concluídas:** DS-038 (limite de bundle, maior export 3,38 kB), DS-039 (`pnpm verify:package`: publint, attw e projeto consumidor; também corrigiu os tipos CJS de tokens e icons, com changeset patch), DS-062 (helper de axe falha com alvo escondido). Todas desenvolvidas, testadas (Aprovado) e fechadas hoje.
+- **Decisões aplicadas:** as seis linhas de 2026-11-26 de `aprovacoes.md` (DS-062 `Planeado`; desbloqueios, e respostas sobre `ci.yml` e `source` do icons).
+- **Propostas novas:** nenhuma (âmbito do MVP coberto; só há trabalho a restar atrás das DS-040/042).
+- **Violações de regras:** DS-040 e DS-042 em `Em teste` há mais de 3 dias (ver decisão 1). Mais nenhuma; 0 tarefas em desenvolvimento.
+- **Próximo passo:** decisão 1. Resolvida, a DS-040 e a DS-042 fecham e seguem DS-041, DS-043, DS-046 a DS-049 e DS-061.
+
 ## 2026-11-25
 
 - **Decisões para o João** (iguais às de ontem; sem commits nem linhas novas em `aprovacoes.md`, o ciclo continua parado à espera de ti):

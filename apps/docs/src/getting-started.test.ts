@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import page from './getting-started.mdx?raw';
+import accessibility from './accessibility.mdx?raw';
 
 const snippets = Object.keys(import.meta.glob('./snippets/*.tsx')).map((path) =>
   path.replace('./snippets/', ''),
@@ -21,10 +22,13 @@ describe('Getting started page', () => {
     expect(page).not.toMatch(/TODO|lorem ipsum|@your-scope|<scope>/i);
   });
 
-  it('does not link to the accessibility page while it does not exist', () => {
-    if (accessibilityPage.length === 0) {
-      expect(page.toLowerCase()).not.toMatch(/conformance|accessibility\//);
-    }
+  it('links to the accessibility conformance page', () => {
+    expect(accessibilityPage).toHaveLength(1);
+    const title = /<Meta title="([^"]+)"/.exec(accessibility)?.[1];
+    expect(title).toBe('Accessibility/Conformance');
+    const id = `${title?.toLowerCase().replace(/[^a-z0-9]+/g, '-')}--docs`;
+    expect(id).toBe('accessibility-conformance--docs');
+    expect(page).toContain(`](?path=/docs/${id})`);
   });
 
   it('keeps the heading levels without gaps', () => {

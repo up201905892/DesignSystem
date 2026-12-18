@@ -1926,3 +1926,698 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 **Notas para o João / planeador:**
 1. A causa do incidente de 2026-11-06 continua desconhecida; a aprovação assenta na cláusula de mitigação da especificação, não numa causa provada. Convém manter o caso em observação: se o falso verde voltar, o primeiro passo é registar o resultado completo do axe (`violations`, `incomplete`, `inapplicable`) no momento da falha.
 2. A sugestão do programador (helper a avisar quando o `container` ou um ascendente é `aria-hidden`/`inert`/`display: none`, falso verde medido) é válida e merece tarefa própria, a propor pelo planeador.
+
+### DS-040 · Auditoria final de acessibilidade (WCAG 2.1 AA) — Relatório 3 — 2026-11-26
+
+- **Commit testado:** 674e068 (presente no histórico de `develop`, confirmado com `git log --grep=DS-040`; `git status --short` só com ` M docs/workflow/01-planeamento.md`, edição de workflow do planeador, nenhum ficheiro de código por guardar)
+- **Resultado:** Incompleto (sem veredicto). Retoma desbloqueada pelo João (aprovacoes.md, 2026-11-26, Desbloquear): só se repetia a verificação em browser, com um script node que serve o `storybook-static` no próprio processo. O script não pôde ser criado fora do repositório (ver bloqueio); a tarefa fica em `Em teste`.
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Build dos pacotes | `pnpm -C <raiz> build` | ✔ |
+| Build do Storybook | `pnpm -C <raiz> --filter docs build-storybook` | ✔ (`--filter ./apps/docs` não corresponde a nenhum projeto quando o cwd é `docs/workflow`; usado `--filter docs`) |
+| Script Node (servidor in-process + Playwright) | escrito para `/tmp/ds040-qa/run.mjs` | NÃO EXECUTADO (ver bloqueio) |
+| Revisão visual do DataTable (320px e 1280px, dois temas, pontos a a d) | Chromium com Playwright | NÃO EXECUTADO |
+| Verificação manual só com teclado (Select, Dialog, DropdownMenu, Popover, Tooltip, DataTable, dois temas) | idem | NÃO EXECUTADO |
+| Página "Accessibility/Conformance" aberta sem erros no browser | idem | NÃO EXECUTADO |
+| Verificações automáticas (lint, typecheck, test, test:a11y, reflow, sizes) | Não repetidas, por indicação do João (verdes no relatório 1) | n/a |
+
+**Comandos bloqueados (não contornados):**
+- Ferramenta Write em `/tmp/ds040-qa/run.mjs`. Mensagem: `Claude requested permissions to write to /tmp/ds040-qa/run.mjs, but you haven't granted it yet.`
+- Ferramenta Bash `mkdir -p /tmp/ds040-qa/shots`. Mensagem: `mkdir in '/tmp/ds040-qa/shots' needs approval. The path is outside the working directories for this session ('/home/runner/work/DesignSystem/DesignSystem'). Allowing runs the command as written.`
+- Ferramenta Bash `ls -d /home/runner/work/_temp`. Mensagem: `ls in '/home/runner/work/_temp' was blocked. For security, Claude Code may only list files in the allowed working directories for this session: '/home/runner/work/DesignSystem/DesignSystem'.`
+- Nota: `$RUNNER_TEMP` não pôde ser lido (`A variable in this command can't be checked before it runs`); alguns comandos git simples (`git -C <raiz> status`, `merge-base`) também pediram aprovação, mas as formas sem `-C` passaram.
+- Causa: nesta sessão o único diretório de trabalho permitido é a raiz do repositório; não há pasta temporária fora dela onde escrever o script ou as capturas. As regras do testador proíbem deixar ficheiros temporários no repositório, por isso não escrevi o script lá dentro (seria contornar a restrição). Não tentei outros caminhos fora do repositório.
+- Para desbloquear (decisão do João): ou a sessão passa a permitir escrita numa pasta temporária fora do repositório (por exemplo `/tmp/ds040-qa`, ou o `$RUNNER_TEMP` do CI) em `.claude/settings.json`, ou o João autoriza expressamente que o script e as capturas fiquem numa pasta do repositório ignorada pelo git (por exemplo `apps/docs/.qa-tmp/`, que o testador apaga no fim), ou corre ele a verificação.
+- O script estava desenhado e pronto: servidor `node:http` com guarda contra path traversal, Chromium com Playwright (carregado por `createRequire` de `apps/docs/package.json`), 6 stories do DataTable (`default`, `empty`, `no-pagination`, `keyboard-interaction`, `live-summary`, `dark-theme`) × dois temas (`globals=theme:dark`) × 320px e 1280px, com sobreposição/limites do rodapé (a), `aria-live` antes e depois de Next page por Tab+Enter e Space (b), `:focus-visible` e outline nos cabeçalhos e botões da paginação (c), contraste calculado com fundo efetivo (d), teclado manual de Select, Dialog, DropdownMenu, Popover, Tooltip e DataTable, axe com `axe-playwright` e leitura da página de conformidade nos dois temas; servidor fechado num `finally`.
+
+**Critérios de aceitação:** sem alterações face aos relatórios 1 e 2. Continuam por verificar, só por falta de local para o script: revisão visual do DataTable (a) a (d), verificação manual só com teclado e abertura da página de conformidade.
+
+**Notas:** `apps/docs/storybook-static` foi regenerado (está no `.gitignore`); nenhum ficheiro temporário foi criado no repositório e nenhum processo ficou a correr.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas:** nenhuma encontrada.
+
+### DS-038 · Limite de tamanho de bundle (< 5 kB gzip por componente) — Relatório 1 — 2026-11-26
+
+- **Commit testado:** 70719b2 (HEAD de `develop`, confirmado com `git log`; código de produção medido e testado = 7fb6f17, o commit de 70719b2 só toca em documentação). `git status --short` no início só mostrava um relatório por guardar em `docs/workflow/03-testing.md` (DS-040, relatório 3, do testador); nenhum ficheiro de código por guardar. Não mudei de branch.
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (eslint + stylelint + prettier) | ✔ |
+| Tipos | `pnpm typecheck` (5 projetos) | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1161 em 71 ficheiros, docs 91, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (233 testes, 33 suites, sem violações) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tamanhos | `pnpm size` depois do build | ✔ (código 0) |
+| Prova negativa | `COMPONENT_LIMIT` temporariamente `'100 B'` em `packages/ui/scripts/size-entries.mjs` | ✔ (`pnpm size` saiu com código 1, "Package size limit has exceeded by …" em todos os 70 exports; `styles.css` continuou a passar). Reposto a `'5 kB'`; `git status` sem diferenças em ficheiros de código |
+
+**Critérios de aceitação:**
+- [x] `size-limit` com `@size-limit/preset-small-lib` em `packages/ui` e `pnpm size` na raiz, com código ≠ 0 se um limite for ultrapassado: `packages/ui/package.json` (`size-limit` e preset ^14.3.0, script `size`), `package.json` raiz (`pnpm --filter @up201905892/ui size`); código 0 com os limites reais e código 1 com `100 B` (prova negativa acima).
+- [x] Uma entrada por export com 5 kB gzip e externos (`react`, `react-dom`, `react/jsx-runtime`, `@radix-ui/*`, `@up201905892/icons`): `pnpm size` lista 70 entradas, todas "Size limit: 5 kB"; o maior é `DataTable` 3,38 kB, seguem-se `ToastProvider` 1,89, `Pagination` 1,86, `PopoverContent` 1,49, `Alert` 1,31, `DialogContent` 1,29; método explicado na secção "Bundle size" de `packages/ui/README.md`.
+- [x] Lista gerada de `src/index.ts` e validada por teste: `scripts/size-entries.mjs` + `.size-limit.mjs`; `size-limit.test.ts` compara as entradas com `Object.keys` do módulo real e testa o parser com `export type` e listas multilinha (não trivial: falha se faltar um export).
+- [x] `dist/styles.css` com 15 kB gzip (mede 8,66 kB, passa) e entrada informativa sem limite para a biblioteca inteira (9,3 kB): saída do `pnpm size` e teste "measures styles.css (15 kB) and the whole library (no limit)".
+- [x] Tree-shaking: `import { Button }` sem `@radix-ui/react-dialog` nem `ds-dialog`: teste `size-limit.test.ts` com esbuild em memória (verde); `Stack` e `Badge` também verdes. Sobre o desvio assinalado na DS-060 (Slot de `@radix-ui/react-slot` permanece em `Stack`/`Badge`, porque usam `asChild`): aceite, pois o critério desta tarefa só exige `Button`, sem `react-dialog` nem `ds-dialog`, e o teste exige que nenhum outro pacote Radix apareça.
+- [x] Medição depois de DS-051 a DS-057: `git log --oneline -E --grep=DS-05[1-7]` devolve commits de código das sete tarefas (1983c2a, d00a7dc, 9de2315, 05286f5, b0e40b7, dd8c6ce, 07b77fd); a tabela com o commit medido (7fb6f17) está em `02-desenvolvimento.md`, iteração 2, e coincide com a minha execução (mesmos valores, p. ex. Button 979 B, DataTable 3,38 kB).
+- [x] Medição final depois da DS-060: `git log --grep=DS-060` devolve 616f722 `feat(ui): DS-060 make the ui build tree-shakeable` (DS-060 `Concluído`, aca606e); `grep -c "it.fails" size-limit.test.ts` = 0 e os três casos de tree-shaking correm com `it` e passam.
+- [x] Limite não aumentado / "Decisões para o João": nenhum export passa 5 kB, o limite é `'5 kB'` (constante verificada por teste e reposta após a prova negativa); sem necessidade de decisão por tamanho.
+- [x] G1 a G3: dependências novas só `size-limit`, `@size-limit/preset-small-lib` e `esbuild` (devDependencies, registadas na iteração 1); lockfile consistente (`pnpm lint`, build e testes executam); commit `feat(ui): DS-038 …` em inglês com o ID. Não verifiquei por diff os ficheiros do João, mas o registo (`02-desenvolvimento.md`) lista só ficheiros de `packages/ui`, raiz e `docs/workflow`.
+
+**Testes exigidos:**
+- [x] Unitário que compara os exports com as entradas do `size-limit`: existe, compara com `Object.keys(library)` e não é trivial.
+- [x] Teste de tree-shaking (esbuild em memória, verificação por texto): existe para Button, Stack e Badge, mais o teste de ausência de `displayName` de topo em `dist/index.js` e o de nomes/`displayName` exportados.
+- [x] Verificação manual `pnpm build && pnpm size` com código 0 e prova de `100 B` falhar sem commitar: feitas acima.
+- Acessibilidade e Visual/Storybook: não aplicável (sem componente nem story nova); `pnpm test:a11y` corrido mesmo assim, verde.
+
+**Casos limite e notas:**
+- Os testes de tree-shaking marcam como `sideEffects: false` os externos `@radix-ui/*` e `@up201905892/icons` para simular um bundler de consumidor; é coerente com o que esses pacotes declaram, mas depende de o consumidor usar um bundler com tree-shaking (a DS-039 valida com um projeto consumidor).
+- O passo `pnpm size` já está em `.github/workflows/ci.yml` (linha 61, `pnpm run --if-present size`).
+- Não foi necessária verificação em browser (sem componente nem página nova). Nenhum ficheiro temporário foi deixado e nenhum processo ficou a correr.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:** nenhuma.
+
+### DS-039 · Verificação do pacote: `pnpm pack`, publint e projeto consumidor — Relatório 1 — 2026-11-26
+
+- **Commit testado:** 2dbde8c (HEAD de `develop`, confirmado com `git log`; código de produção = f223b83, o commit 2dbde8c só toca em documentação). `git status --short` no início sem alterações; não mudei de branch.
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Tipos | `pnpm typecheck` (5 projetos) | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1161, docs 91, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (233 testes, 33 suites, sem violações) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Verificação do pacote | `pnpm verify:package` (build, pack, publint, attw, consumidor): terminou com "verify:package passed", código 0 | ✔ |
+| Prova negativa | remover `"./styles.css"` de `exports` em `packages/ui/package.json` e correr `node scripts/verify-package.mjs --skip-build` | ✔ (código 1: testes 4 (CJS) e 8 (ESM) falham com `ERR_PACKAGE_PATH_NOT_EXPORTED`; "verify:package failed (1): tests/consumer checks"). Ficheiro reposto à mão; `git status` sem diferenças em código |
+
+**Critérios de aceitação:**
+- [x] Script `pnpm verify:package` na raiz: `scripts/verify-package.mjs` faz o build, `pnpm pack` dos três pacotes para `os.tmpdir()` (fora do repositório, apagada no `finally`; o `git status` depois da execução só mostrava o meu ficheiro de workflow), publint e attw sobre cada `.tgz`, instala os tarballs no consumidor e corre-o; só sai com 0 se `failures` estiver vazio. Verificado com a execução completa (0) e a prova negativa (1).
+- [x] `publint` sem erros e `attw` sem problemas: "All good!" e "No problems found" nos três pacotes; tabelas com verde em node16 (CJS), node16 (ESM) e bundler (node10 ignorado pelo perfil, como a especificação não o exige). O publint corre com `--level warning --strict` (mais exigente do que o pedido). As entradas `*.css` são excluídas do `attw` (sem JS nem tipos); a sua resolução é verificada pelos testes (d).
+- [x] Conteúdo dos tarballs: a listagem do `pnpm pack` mostra só `dist/`, `package.json`, `README.md`, `LICENSE` (+ `LICENSE-LUCIDE` no icons) em tokens (9 ficheiros), icons (10) e ui (10); o script verifica com `tar -tzf` que nada fora disso nem `.test.`/`.stories.`/`src/` está no tarball e que nenhuma `package.json` tem `workspace:` ("ok ... no workspace:" nos três). Limitação: não consegui eu próprio correr `tar -tzf` sobre um tarball porque a sessão recusou comandos sobre `/tmp`; baseei-me na listagem do `pnpm pack` e na verificação do script (código lido, lógica correta). Condição `source` do icons (pedida pelo João): o script falha se um alvo de `main`/`module`/`types`/`exports` não estiver no tarball; passou, logo o `source` foi retirado do `package.json` publicado (`publishConfig.exports`).
+- [x] Consumidor em `tests/consumer/` fora do workspace (`pnpm-workspace.yaml` só inclui `packages/*` e `apps/*`; tem `package.json` próprio): (a) `import` e `require` de ui, icons e tokens (testes 1, 2, 5, 6); (b) `tsc --noEmit` strict (`strict: true`, `skipLibCheck: false`) sobre `usage.tsx` com `Button`, `DataTable<User>`, `CheckIcon` e `tokens`, com dois `@ts-expect-error` que provam que a tipagem rejeita linhas erradas e `getRowId` em falta (passou); (c) `renderToString(<Button>OK</Button>)` com `window` e `document` indefinidos e `class` com `ds-button` (testes 3 e 7, não triviais); (d) `styles.css` resolve e contém `--ds-color-bg-canvas` (testes 4 e 8, e a prova negativa mostra que falham quando a entrada falta). 9 de 9 testes verdes em Node 22.
+- [x] Nenhum `pnpm publish`: `grep publish` em `scripts/verify-package.mjs` e `package.json` só encontra um comentário a dizer que nunca publica; eu também não corri nenhum.
+- [x] G1 a G3: dependências novas só `publint` e `@arethetypeswrong/cli` (devDependencies da raiz, `package.json` e lockfile no commit); lint, build e testes executam com o lockfile; commit `feat(ui): DS-039 …` em inglês, com o ID. Changeset `patch` para tokens e icons (alteram `exports`).
+
+**Testes exigidos:**
+- [x] Verificações (a) a (d) como testes automatizados em `tests/consumer/`, corridos pelo `verify:package`: existem (`esm.test.mjs` 5, `cjs.test.cjs` 4, `usage.tsx`) e não são triviais.
+- [x] Verificação manual: `pnpm verify:package` com código 0; prova negativa do `styles.css` com falha e código 1 (não commitada, reposta). Listagem de conteúdo: ver nota acima sobre `tar -tf`.
+- Acessibilidade e Visual/Storybook: não aplicável (`pnpm test:a11y` corrido mesmo assim, verde).
+
+**Casos limite e notas:**
+- A prova negativa foi feita com `--skip-build`, como indicado pelo programador; sem essa opção o build do `apps/example` falharia primeiro (importa `styles.css`), o que também é falha.
+- O `npm install` do consumidor precisa de rede; correu bem. A dependência de `@up201905892/icons` do ui é resolvida por `overrides` para o tarball local, porque o pacote ainda não está no registo.
+- Resíduo fora do repositório: criei `/tmp/qa-ds039/` (um `pnpm pack` do ui) e a sessão recusou apagá-lo (`rm` fora dos diretórios de trabalho precisa de aprovação). É lixo inofensivo em `/tmp`; nenhum ficheiro temporário ficou no repositório e nenhum processo ficou a correr.
+- Não foi necessária verificação em browser.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:** nenhuma.
+
+### DS-062 · Helper de axe: falhar quando o alvo ou um ascendente está escondido — Relatório 1 — 2026-11-26
+
+- **Commit testado:** 2a70142 (código = d015bf2), confirmado no histórico de `develop` com `git log`; `git status --short` limpo no início; não mudei de branch. Acrescentei o commit de testes fd97595.
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (eslint, stylelint, prettier) | ✔ |
+| Tipos | `pnpm typecheck` (5 projetos) | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1171, docs 91, example 28; antes dos meus testes novos) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (233 testes, 33 suites, sem violações) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Prova negativa | comentar `assertExposed(container)` em `packages/ui/test/a11y.ts` e correr `a11y.test.tsx`: 12 falhas em 19 (ascendentes, alvo, regressão, Dialog, serialização e os meus 4 novos). Reposto à mão; `git status` sem diferenças em código | ✔ |
+
+**Critérios de aceitação:**
+- [x] Verificação antes do axe, do alvo até `document.documentElement`, com os quatro motivos e mensagem com o prefixo exigido, motivo, tag/id/class e "the target"/"an ancestor": lido `assertExposed`/`describeElement`/`hiddenReason` em `a11y.ts`; testes por `it.each` (ascendente, os quatro motivos), alvo com `aria-hidden` e, adicionados por mim, `inert`/`hidden`/`display: none` no próprio alvo e `display: none` vindo de folha de estilo a vários níveis.
+- [x] `aria-hidden="false"` e conteúdo escondido dentro do alvo não falham: testes existentes passam (ascendente `aria-hidden="false"`; botão com `<span aria-hidden>` com SVG).
+- [x] `document.body` com `Dialog` aberto resolve; o `container` rejeita com `aria-hidden="true"`: teste existente, verde e falha na prova negativa.
+- [x] Verificação dentro da fila e assinatura inalterada: `assertExposed` está dentro de `queue.then(...)`; assinatura `(container: Element): Promise<void>`; teste de serialização (alvo escondido rejeita, válido resolve, sem "Axe is already running"). JSDoc reescrito com verificação, quatro motivos e o que fazer (`document.body`, `getByRole('dialog')`).
+- [x] Revisão dos testes existentes: `pnpm test` verde em todos os pacotes; `02-desenvolvimento.md` regista lista vazia, o que é coerente com o resultado (nenhum teste falhou). Sem `skip`/`todo`, sem `try/catch` à volta do helper, sem opção para desligar (lido o código).
+- [x] Violação real nova: nenhuma encontrada, nada a registar.
+- [x] Só `packages/ui/test/a11y.ts` e `a11y.test.tsx` mudam em código (`git diff --stat 0908693 2a70142`): nenhum componente, story, `.css` ou API pública.
+- [x] Nada em `.github/` alterado (mesmo diff).
+- [x] G1 a G3: sem dependências novas, sem changeset; lint, typecheck, test e build verdes.
+
+**Testes exigidos:**
+- [x] Unitários em `a11y.test.tsx`: os 5 casos da DS-059 mantidos e os pedidos (falha por motivo com alvo/ascendente, não-falhas, regressão do falso verde, overlay real, serialização) existem e não são triviais (verificam a mensagem; a prova negativa mostra que falham sem a verificação).
+- [x] `pnpm test` verde nos três pacotes com o helper novo; `pnpm test:a11y` verde.
+- [x] Prova negativa repetida por mim (ver tabela).
+- Visual/Storybook: não aplicável.
+
+**Casos limite e notas:**
+- O teste do Dialog aceita "the target" ou "an ancestor", o que é deliberado (depende do elemento que o Radix esconde).
+- Não foi necessária verificação em browser nem teclado/contraste (código de teste, sem UI).
+
+**Testes adicionados pelo testador:** `packages/ui/test/a11y.test.tsx` (4 casos: `inert`, `hidden` e `display: none` no próprio alvo; `display: none` vindo de folha de estilo num ascendente a vários níveis), commit fd97595 `test(ui): DS-062 …`. Ficheiro a 19 testes verdes, eslint e prettier limpos.
+
+**Falhas encontradas:** nenhuma.
+
+### DS-042 · Página "Getting started" no Storybook — Relatório 2 — 2026-12-15
+
+- **Commit testado:** b920cc7 (confirmado com `git merge-base --is-ancestor b920cc7 HEAD`; `git status` limpo antes de começar). Retoma do relatório 1 (desbloqueio do João em `aprovacoes.md`, 2026-12-14); só a verificação em browser que faltava foi feita de novo, mais as verificações automáticas para este relatório.
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 91, example 28) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes; constrói o Storybook) | ✔ |
+| Página MDX no browser: axe (wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice), tema claro e escuro | script node em `apps/docs/coverage/qa/` (servia `storybook-static` com `http-server` no próprio processo, Chromium com Playwright e axe-core), `iframe.html?id=getting-started--docs&viewMode=docs`, `data-theme` claro e escuro | ✘ (`color-contrast`, serious, nos dois temas) |
+| Contraste dos blocos de código (cor de cada token contra o fundo do bloco), dois temas | mesmo script | ✘ (comentários a 4,09:1) |
+| Hierarquia de títulos renderizada | mesmo script | ✔ |
+| Exemplo `FirstButton` renderizado, teclado e focus | mesmo script | ✔ |
+| Página inicial, ordem na barra lateral, ligações internas | mesmo script, Storybook completo | ✔ |
+
+**Critérios de aceitação:**
+- [x] Página em inglês, sem "TODO" nem "lorem": leitura de `getting-started.mdx`; teste `getting-started.test.ts` verde (verificado no relatório 1 e repetido no `pnpm test`).
+- [x] Página de entrada: o URL raiz redireciona para `?path=/docs/getting-started--docs` e o primeiro item da barra lateral é `getting-started--docs` (texto "Getting started"), a seguir `foundations`.
+- [x] Secções pela ordem pedida: títulos renderizados `h1` "Getting started" e `h2` "What is this library", "Requirements", "Installation", "Import the styles", "Your first component", "Dark theme", "Icons", "TypeScript", "Next steps"; sem saltos de nível, um só `h1`, iguais nos dois temas.
+- [x] Ligação para "Accessibility/Conformance": só entra se a página existisse ao desenvolver; não existia, e a página não tem ligação nem texto provisório (a ligação é da DS-061). Condicional não aplicável.
+- [x] Nomes reais de pacotes (`@up201905892/ui`, `@up201905892/icons`): leitura do MDX e do teste.
+- [x] Exemplos não se desatualizam: cinco ficheiros em `snippets/*.tsx` importados com `?raw`, `pnpm typecheck` verde; 7 blocos de código renderizados e o primeiro exemplo renderizado (botão "Save changes", `ds-button`, fundo azul com texto branco).
+- [x] Texto sem erros ortográficos: leitura do MDX.
+- [x] G1 a G3: sem dependências novas além das registadas; lint, typecheck, test e build verdes.
+
+**Testes exigidos:**
+- [x] Unitários: snippets compilam e `getting-started.test.ts` verifica que todos são referenciados.
+- [ ] Acessibilidade: `pnpm test:a11y` passa, mas não cobre esta página (o test runner ignora páginas só de docs). A verificação no browser **falha** no contraste dos blocos de código nos dois temas (ver falha 1).
+- [ ] Visual/Storybook: a página abre como página inicial e o exemplo renderizado funciona (botão alcançável por Tab com contorno de 2px e sem erros na consola), mas os blocos de código não são legíveis com contraste suficiente (falha 1).
+
+**Casos limite e notas:**
+- Teclado: Tab percorre os 7 botões "Copy" dos blocos, o botão "Save changes" e as quatro ligações finais (Colors, Scales, Theme, Source code on GitHub). Os botões "Copy" não mostram contorno de focus (`outline: none 0px`, componente do Storybook, não do repositório; o axe não o assinala). Anotado, não é falha desta tarefa.
+- As ligações Colors, Scales e Theme navegam para `foundations-colors`, `foundations-scales` e `foundations-theme` e o regresso funciona.
+- O axe com a etiqueta `best-practice` também assinalou `landmark-one-main` e `region` (moderate) no `iframe` de docs: vêm do enquadramento de docs do Storybook e não dependem do conteúdo da página; não as conto como falha.
+- O tema escuro só muda o `data-theme` no `<html>`: os blocos usam `<Source dark>`, que força o mesmo fundo escuro (`rgb(27, 28, 29)`) nos dois temas, daí o resultado idêntico.
+- Pasta `apps/docs/coverage/qa/` (script e capturas) apagada no fim; está coberta por `coverage/` no `.gitignore` (confirmado por leitura do ficheiro; `git check-ignore` não foi permitido); nada dela entrou em commit.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:**
+1. Contraste insuficiente dos comentários nos blocos de código (WCAG 1.4.3, mínimo 4,5:1), nos dois temas.
+   - Passos: `pnpm --filter ./apps/docs build-storybook`; servir `apps/docs/storybook-static`; abrir `iframe.html?id=getting-started--docs&viewMode=docs`; correr axe (regra `color-contrast`) com `data-theme="light"` e com `"dark"`.
+   - Esperado: contraste >= 4,5:1 em todo o texto dos blocos (critério da tarefa: "contraste dos blocos de código nos dois temas").
+   - Obtido: 6 dos 7 blocos têm tokens `.comment.token` com cor `rgb(124, 124, 124)` sobre `rgb(27, 28, 29)` = 4,09:1 (por exemplo `# or`, `// Import the styles`, `// <Button variant="…`). Violação `color-contrast` (serious) em ambos os temas.
+   - Ficheiro provável: `apps/docs/src/getting-started.mdx` (blocos `<Source dark>`) e `apps/docs/.storybook/preview.tsx` (ou um CSS de docs carregado por ele) para definir uma cor de `.token.comment` com contraste suficiente; alternativa, retirar os comentários dos snippets em `apps/docs/src/snippets/`, mas isso piora os exemplos.
+
+### DS-040 · Auditoria final de acessibilidade (WCAG 2.1 AA) — Relatório 4 — 2026-12-15
+
+- **Commit testado:** 674e068 (código da tarefa, no histórico de `develop`, confirmado com `git log --grep=DS-040`); HEAD de `develop` = e7e842c. `git status --short` vazio antes de começar (nenhum ficheiro por guardar). Não mudei de branch. Depois de 674e068 só mudaram `packages/ui` (DS-060, DS-062, build e helper de testes) e workflow; não mexem na página de conformidade nem no DataTable.
+- **Resultado:** Reprovado
+- **Retoma:** tarefa já em `Em teste`, desbloqueada pelo João (aprovacoes.md, 2026-12-14, Desbloquear: script e capturas em `apps/docs/coverage/qa/`). Repeti só a verificação em browser que ficou por fazer nos relatórios 1 a 3; as verificações automáticas (lint, typecheck, test, test:a11y, reflow, sizes) não foram repetidas, por indicação do João (verdes no relatório 1). Corri `pnpm build` e `pnpm --filter ./apps/docs build-storybook` (ambos ✔).
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Build dos pacotes e do Storybook | `pnpm build`; `pnpm --filter ./apps/docs build-storybook` | ✔ |
+| Script de browser | um só `node apps/docs/coverage/qa/run.mjs`: servidor `node:http` no próprio processo sobre `storybook-static`, Chromium (Playwright carregado por `createRequire` de `apps/docs/package.json`), `axe-playwright`, fechado num `finally`; 366 verificações no total, 362 ✔ e 4 ✘ (todas a mesma falha, página de conformidade) | ✘ (falha 1) |
+| DataTable, pontos (a) a (d), `Default`, `Empty`, `NoPagination`, `KeyboardInteraction`, `DarkTheme` × tema claro e escuro × 320px e 1280px | ver abaixo | ✔ |
+| Teclado manual: Select, Dialog, DropdownMenu, Popover, Tooltip, DataTable × dois temas | só `page.keyboard` (Tab, Shift+Tab, Enter, Space, setas, Home, End, Escape, escrita) | ✔ |
+| Página "Accessibility/Conformance" aberta no browser | `iframe.html?id=accessibility-conformance--docs&viewMode=docs`, 1280px e 320px | ✘ (falha 1); sem erros na consola, axe `wcag2a/2aa/21a/21aa` sem violações, sem scroll horizontal da página a 320px |
+| Pasta temporária | `rm -r apps/docs/coverage/qa` | apagada; `git status --short` vazio |
+
+**Revisão visual do DataTable (resultado de cada ponto).** Cada story foi aberta com `globals=theme:light|dark` (e verificado o `data-theme`), a 320px e a 1280px; o `play` de cada story passou. A `DarkTheme` força o tema escuro por `parameters.theme`; para o tema claro mudei o `data-theme` no `<html>` depois de carregada (mesmo método do `checkDataTable`). Nenhuma story tem `striped` exceto a `DarkTheme`; nas outras liguei `data-striped="true"` no DOM só para medir.
+- (a) Rodapé: ✔ nas stories com rodapé (`Default`, `KeyboardInteraction`, `DarkTheme`), nos dois temas e nas duas larguras. Rodapé dentro do componente e do viewport; resumo e `Pagination` dentro do rodapé e sem sobreposição (resumo, botões entre si, tabela/rodapé). A 320px a `Pagination` quebra em duas linhas (o botão "Next page" fica sozinho na segunda, alinhado à esquerda, ou "… 10 ›" na `DarkTheme`), tudo dentro do contentor e sem scroll horizontal da página. `Empty` e `NoPagination` não têm rodapé (aceite: `pageSize={0}` sem resumo não é defeito; `Empty` não tem dados). Capturas lidas (`Default` claro 320px, `DarkTheme` escuro 320px).
+- (b) `aria-live`: ✔ lido por script com teclado (Tab até "Next page", Enter, Space) sobre a `Default` recém-aberta, nos dois temas e nas duas larguras: "1–10 of 50" → "11–20 of 50" (Enter) → "21–30 of 50" (Space), `aria-live="polite"`, focus mantém-se em "Next page" com anel. O `play` de `LiveSummary`/`KeyboardInteraction` também passou no browser.
+- (c) Focus visível: ✔ em todos os cabeçalhos ordenáveis e em todos os botões da paginação (incluindo o "Previous page" com `aria-disabled`, que continua focável) em cada story, tema e largura: `:focus-visible` verdadeiro, `outline: solid 2px` (offset 2px nos botões da paginação, -4px nos cabeçalhos); contraste do anel contra o fundo 4,72 a 4,94 (claro) e 5,74 a 9,9 (escuro), todos >= 3:1. O contentor da tabela (`.ds-table-container`, região com scroll) é a primeira paragem de Tab e também tem anel (2px, 4,94 claro, 9,9 escuro).
+- (d) Contraste: ✔ >= 4,5:1 em legenda (7,58 claro, 9,85 escuro), texto do cabeçalho (16,3; 9,9), botão de ordenação, células das linhas 1 e 2 (17,85 / 13,98), resumo (7,24; 12,02) e botões da paginação (17,06; atual 5,17 claro, 7,02 escuro). `striped`: fundos das linhas distintos (claro 255,255,255 / 241,245,249; escuro 30,41,59 / 51,65,85) e texto >= 4,5:1 em ambas. O botão "Previous page" desativado mede 2,34:1 no tema claro: isento (componente inativo, WCAG 1.4.3), não conta.
+
+**Teclado manual (só teclado, dois temas; todos ✔).**
+- Select: Tab foca o `combobox` com anel; ArrowDown abre com "Apple" focado; ArrowDown salta "Banana" (desativado) para "Cherry"; End → Date; Home → Apple; ArrowUp no primeiro fica; "c" (typeahead) → Cherry; Enter seleciona, fecha e devolve o focus; Space reabre com o valor atual focado; Escape fecha, mantém o valor e o focus; Tab sai.
+- Dialog: Tab foca o gatilho; Enter abre e o focus entra (primeiro "Close"); 7 Tab e um Shift+Tab ficam sempre dentro (ciclo Close → First field → Done); `aria-modal="true"` e nome "Keyboard"; Escape fecha e devolve o focus ao gatilho; Space também abre; Enter em "Done" fecha e devolve o focus.
+- DropdownMenu: ArrowDown abre com "Edit"; salta "Duplicate" (desativado); End → Archive; Home → Edit; "a" → Archive; Escape devolve o focus ao gatilho; Enter abre; Enter num item ativa e fecha; Space abre; Tab fecha.
+- Popover: Enter abre e o focus entra (INPUT), `aria-expanded="true"`; Escape fecha e devolve o focus; Space abre.
+- Tooltip: Tab foca o gatilho e o tooltip aparece; `aria-describedby` aponta para o conteúdo; contraste do texto 17,06; Escape fecha e o focus fica; Shift+Tab e Tab reabrem; Tab para fora fecha.
+- DataTable (após o `play`: "11–20 of 50", Age ascendente): Tab/Enter em "Previous page" → "1–10 of 50"; Tab/Enter na página 3 → "21–30 of 50", `aria-current` na página 3; Enter e Space nos cabeçalhos ordenam (`aria-sort` ascending, depois descending).
+
+**Critérios de aceitação:**
+- [ ] Página "Accessibility/Conformance": NÃO CUMPRIDO no browser (falha 1). O MDX tem uma tabela por componente, mas no Storybook as tabelas aparecem como texto com barras verticais, não como `<table>`.
+- [x] Teclado: testes de teclado por componente (relatório 1) e verificação manual agora feita (acima).
+- [x] `pnpm test:a11y` e `DarkTheme` em todos; reflow; movimento; alturas; alvos 24px; linhas de `Button`/`IconButton`/`Pagination` e referência aos `play` (relatório 1, código inalterado nestes pontos). Nota: a página mostra estes factos em tabelas que não renderizam (falha 1).
+- [x] Revisão visual do DataTable (a) a (d), 320px e 1280px, dois temas: feita e registada acima, sem defeitos. Ressalva ligada à falha 1: a secção "Visual review of the DataTable" da página (texto normal, fora das tabelas) renderiza bem e descreve esta revisão.
+- [x] Changeset `patch` e G1 a G3 (relatório 1).
+- [ ] Prova negativa das alturas: não repetida por mim (exige alterar código de produção); aceito o registo do programador (`Button size md: height 38px < 40px`), como nos relatórios anteriores.
+
+**Testes exigidos:** unitários, `test:a11y*` e `LiveSummary`: ver relatório 1. Visual/Storybook (DataTable): ✔. Visual/Storybook (página de conformidade "abre sem erros e tem uma linha por cada componente exportado"): o teste `accessibility.test.ts` passa, mas só lê o texto do `.mdx`; no browser não há nenhuma linha de tabela (falha 1).
+
+**Falhas encontradas:**
+1. As tabelas da página "Accessibility/Conformance" não são renderizadas como tabelas no Storybook (critério 1 e teste "Visual/Storybook").
+   - Passos: `pnpm --filter ./apps/docs build-storybook`; servir `apps/docs/storybook-static`; abrir `iframe.html?id=accessibility-conformance--docs&viewMode=docs`; contar `.sbdocs-content table` e ler o texto da secção "Components".
+   - Esperado: uma tabela com uma linha por componente exportado e as colunas Component, ARIA roles and attributes, APG pattern, Keys, WCAG 2.1 AA, Verified by (a página diz "component by component").
+   - Obtido: 0 elementos `<table>` na página; a secção "Components" é um parágrafo de texto corrido com as barras `|` e as linhas `| ---- |` visíveis (6 separadores), com o texto dos `code` inline misturado. A declaração de conformidade é ilegível. Reproduzido a 1280px e a 320px, nos dois temas (a página de docs não muda com `globals=theme`; `data-theme` fica indefinido). O axe não assinala nada porque não há tabela para validar.
+   - Causa provável: o MDX do Storybook 8 não tem o plugin GFM, por isso as tabelas em markdown (`| a | b |`) não são interpretadas. `apps/docs/.storybook/main.ts` não configura `remark-gfm` (por exemplo em `addons: [{ name: '@storybook/addon-docs', options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } } }]`, com `remark-gfm` como dependência, o que passa por G1) ou então escrever as tabelas em HTML/JSX dentro do MDX. O teste `apps/docs/src/accessibility.test.ts` devia passar a verificar a página renderizada (ou compilar o MDX com as mesmas opções), para detetar isto.
+
+**Notas (não são falhas):**
+1. Problema da DS-042 (contraste dos comentários nos blocos de código): não afeta a DS-040. A página de conformidade não tem blocos de código (só `code` inline); contraste mínimo medido em todo o texto de `code`/`pre`: 8,94:1; axe sem violações.
+2. A 320px o DataTable faz scroll horizontal dentro do seu contentor (a coluna "Age" fica cortada), como previsto no critério de reflow; o contentor é focável por teclado e tem anel. Os botões da paginação do tema claro/escuro são legíveis.
+3. Destaque do item focado nos menus e no Select: é só uma cor de fundo (`outline: none`). No tema escuro vê-se bem; no tema claro o tom (cinza muito claro sobre branco) é discreto nas capturas. Não medi o contraste numericamente; sugestão ao planeador: confirmar contra a WCAG 1.4.11 (indicador de estado de componente) numa tarefa própria, se o João o entender.
+4. Dois detalhes do meu script foram ajustados durante a execução (primeira paragem de Tab é o contentor da tabela; o anel dos campos de texto está no wrapper `.ds-input`); eram erros do script, não do código.
+5. Ficheiros temporários: `apps/docs/coverage/qa/` (script, capturas, registo) apagada; nada foi commitado; nenhum processo ficou a correr.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-042 · Página "Getting started" no Storybook — Relatório 3 — 2026-12-15
+
+- **Commit testado:** 4aab936 (confirmado com `git merge-base --is-ancestor 4aab936 HEAD`; HEAD = 15a08ba; `git status --short` vazio antes de começar). Não mudei de branch.
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 94, example 28) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes; constrói o Storybook) | ✔ (não cobre páginas só de docs) |
+| Falha 1 do relatório 2 (comentários dos blocos de código) | script node em `apps/docs/coverage/qa/` (`http-server` com `spawn`, `wait-on`, Playwright por `createRequire`, fechado num `finally`), `iframe.html?id=getting-started--docs&viewMode=docs`, `data-theme` claro e escuro | ✔ corrigida: os 11 tokens `.comment` em 6 blocos calculam `rgb(148, 163, 184)` nos dois temas (cerca de 6,9:1 sobre `rgb(27, 28, 29)`); a regra `.docblock-source .token.comment` vem de `docs.css` |
+| Axe `color-contrast` (e wcag2a, wcag2aa, wcag21a, wcag21aa) na página, tema claro e escuro | mesmo script | ✘ (falha 1: 4 ligações, nos dois temas) |
+| Erros de página na consola | mesmo script | ✔ (0) |
+| Teste novo `docs-code-contrast.test.ts` | leitura e `pnpm test` | ✔ (não é trivial: falha se a cor for literal ou o contraste descer de 4,5:1) |
+
+**Critérios de aceitação:** inalterados face ao relatório 2 (página em inglês, página de entrada, secções e ordem, ligação de acessibilidade condicional não aplicável, nomes reais de pacotes, snippets `?raw` verificados, texto sem erros, G1 a G3): código da página não mudou desde o relatório 2 (a iteração 2 só acrescentou `docs.css`, a importação em `preview.tsx`, o teste e o `css.include`); `pnpm test` e `pnpm typecheck` confirmam-nos.
+
+**Testes exigidos:**
+- [x] Unitários: snippets compilam; `getting-started.test.ts` e `docs-code-contrast.test.ts` verdes.
+- [ ] Acessibilidade: o critério "contraste dos blocos de código nos dois temas" está cumprido, mas o axe `color-contrast` continua a falhar na página (ligações; falha 1). A tarefa pede que a página passe na verificação de acessibilidade.
+- [ ] Visual/Storybook: ver falha 1.
+
+**Casos limite e notas:**
+- Esta falha já existia antes da iteração 2 (as ligações são o componente `sbdocs-a` do Storybook, sem alteração nesta iteração); não foi referida no relatório 2, onde só os comentários foram anotados. Agora que os comentários passam, é a única violação que resta.
+- A página de docs mantém fundo branco nos dois temas (o `data-theme` não altera o tema do Storybook docs), por isso o resultado é igual nos dois.
+- Os botões "Copy" sem contorno de focus (relatório 2) continuam anotados, não são falha desta tarefa.
+- Pasta `apps/docs/coverage/qa/` apagada; `git status` só mostra os registos de workflow; nada dela commitado.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:**
+1. Ligações do corpo da página com contraste insuficiente (WCAG 1.4.3), nos dois temas.
+   - Passos: `pnpm --filter ./apps/docs build-storybook`; servir `apps/docs/storybook-static`; abrir `iframe.html?id=getting-started--docs&viewMode=docs`; correr axe (regra `color-contrast`) com `data-theme="light"` e com `"dark"`.
+   - Esperado: 0 violações `color-contrast` (>= 4,5:1).
+   - Obtido: 4 nós, todos `a.sbdocs-a`: "Colors", "Scales", "Theme" e "Source code on GitHub", com cor `#029cfd` sobre `#ffffff` = 2,92:1 (14px, peso normal).
+   - Ficheiro provável: `apps/docs/.storybook/docs.css` (acrescentar uma regra para `.sbdocs-a` com um token de cor com contraste >= 4,5:1 sobre branco, por exemplo um azul escuro da escala de `brand`/`primary`, com `!important` como na regra dos comentários) ou o `theme` de docs em `apps/docs/.storybook/preview.tsx` (`linkColor`/`colorSecondary`).
+
+### DS-042 · Página "Getting started" no Storybook — Relatório 4 — 2026-12-15
+
+- **Commit testado:** 424e254 (presente no histórico de `develop`; HEAD = e216215; `git status --short` vazio antes de começar). Não mudei de branch.
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 96, example 28) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes) | ✔ (não cobre páginas só de docs) |
+| Axe (wcag2a, wcag2aa, wcag21a, wcag21aa) sobre a página inteira, `getting-started--docs`, tema claro e escuro | script node em `apps/docs/coverage/qa/` (`http-server` com `spawn`, `wait-on`, Playwright por `createRequire`, servidor fechado num `finally`), `data-theme` light e dark | ✔ 0 violações, 0 incompletos; `color-contrast` com 156 nós aprovados |
+| Mesmo axe em `accessibility-conformance--docs` (regressão do CSS global) | mesmo script | ✔ 0 violações, 303 nós de contraste aprovados |
+| Ligações `a.sbdocs-a` | `getComputedStyle` | ✔ as 4 ligações (Colors, Scales, Theme, Source code on GitHub) calculam `rgb(29, 78, 216)` (cerca de 6,7:1 sobre branco) e `text-decoration-line: underline`, nos dois temas |
+| Teclado | Tab pela página; Enter numa ligação | ✔ as 4 ligações recebem focus por ordem, com contorno visível (`outline auto`, confirmado em captura); Enter em "Theme" navega para `foundations-theme--default` |
+| Navegação no Storybook | UI completa: abrir `/`, clicar "Colors", voltar atrás | ✔ abre em `?path=/docs/getting-started--docs` (página inicial); "Colors" vai para `foundations-colors--colors`; voltar regressa à página |
+| Captura de página inteira (tema escuro) | revisão visual | ✔ ordem das secções correta, 6 blocos de código legíveis (comentários visíveis), botão renderizado, sem sobreposições |
+| Erros de página na consola | mesmo script | ✔ (0) |
+
+**Critérios de aceitação:** todos verificados.
+- Inglês, página de entrada, secções e ordem, nomes reais dos pacotes, exemplos `?raw` verificados e botão renderizado: confirmados na captura e nos testes `getting-started.test.ts` (verdes).
+- Ligação de acessibilidade: condicional, não aplicável (a página não existia ao desenvolver); a tarefa DS-061 trata dela.
+- Texto sem erros nem conteúdo provisório: leitura da captura e teste automático.
+- Contraste dos blocos de código (comentários, falha do relatório 2) e das ligações (falha do relatório 3): ambos corrigidos, axe limpo.
+- G1 a G3: sem alterações de dependências nesta iteração.
+
+**Testes exigidos:**
+- [x] Unitários: snippets compilam; `getting-started.test.ts` e `docs-code-contrast.test.ts` (inclui os 2 casos novos da cor e do sublinhado das ligações, não triviais: falham com cor literal, contraste < 4,5:1 ou sem sublinhado).
+- [x] Acessibilidade: axe sobre a página inteira nos dois temas sem violações; hierarquia de títulos sem saltos.
+- [x] Visual/Storybook: a página abre como inicial; exemplo renderizado e blocos de código legíveis.
+
+**Casos limite e notas:**
+- Com a tag `best-practice` o axe assinala `landmark-one-main` e `region` (moderate) em todas as páginas de docs, incluindo a de conformidade já aprovada. Vêm da estrutura do iframe do Storybook (sem `main`), não são regras WCAG e não são específicas desta tarefa; não conto como falha.
+- A página de docs mantém fundo branco nos dois temas, por isso o resultado é igual nos dois.
+- Os botões "Copy" sem contorno de focus (relatório 2) continuam anotados, fora do âmbito.
+- Pasta `apps/docs/coverage/qa/` apagada; nada dela commitado.
+
+**Testes adicionados pelo testador:** nenhum.
+
+**Falhas encontradas:** nenhuma.
+
+### DS-040 · Auditoria final de acessibilidade (WCAG 2.1 AA) — Relatório 5 — 2026-12-15
+
+- **Commit testado:** da36756 (confirmado com `git log`, no histórico de `develop`; HEAD = 2ee6275). `git status --short` vazio antes de começar. Não mudei de branch.
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, stylelint, Prettier) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1175, docs 99, example 28; zero falhas) | ✔ |
+| Acessibilidade (stories) | `pnpm test:a11y` (33 suites, 233 testes) | ✔ |
+| Reflow | `pnpm test:a11y:reflow` (33 suites, 233 testes) | ✔ |
+| Alturas e alvos | `pnpm test:a11y:sizes` (33 suites, 233 testes) | ✔ |
+| Tamanho | `pnpm size` (código 0; todos os exports < 5 kB, `DataTable` 3,38 kB; CSS 8,66 kB de 15 kB) | ✔ |
+| Storybook | `pnpm --filter ./apps/docs build-storybook` | ✔ |
+| Browser | um só `node apps/docs/coverage/qa/run.mjs` (`http-server` com `spawn`, `wait-on`, Playwright por `createRequire` de `apps/docs/package.json`, `axe-playwright`, servidor morto num `finally`) e um segundo script para o teclado; 11 páginas x 2 temas x 320px e 1280px | ✔ (ver abaixo) |
+| Pasta temporária | `rm -r apps/docs/coverage/qa` | apagada; `git status --short` só com o workflow |
+
+**Falha 1 do relatório 4 (tabelas da página de conformidade): corrigida.** `iframe.html?id=accessibility-conformance--docs&viewMode=docs`, dois temas (`globals=theme` e `data-theme` no `<html>`), 320px e 1280px (4 casos, todos ✔):
+- Há uma `<table>` real (a outra tabela é a `ArgTypes` oculta do Storybook), com as 6 colunas (Component, ARIA roles and attributes, APG pattern, Keys, WCAG 2.1 AA, Verified by) e 26 linhas no `tbody`; a primeira coluna lista todos os exports de `index.ts` (agrupados por componente: Button, IconButton, Field…, Input, Textarea, Checkbox, RadioGroup/Radio, Switch, Select…, Dialog…, DropdownMenu…, Popover…, Tooltip…, Toast…, Alert, Badge, Spinner, Skeleton, Stack/Grid/GridItem, Card…, Tabs…, Accordion…, Table…/useTableSort, Pagination/usePagination, DataTable, VisuallyHidden). Zero ocorrências de `| ---` no texto. Capturas lidas (320px com focus e 1280px): legíveis, sem sobreposição.
+- Axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`): sem violações nos 4 casos. Consola sem erros.
+- Reflow: `scrollWidth` da página = 320px a 320px (antes 943px). A região da tabela tem 923px de conteúdo para 280px visíveis e `overflow-x: auto`; a 1280px cabe (1000px).
+- Região com scroll (`ScrollableTable`): `role="region"`, `aria-label="Table"`, `tabindex="0"`. Teclado: Tab chega à região (`:focus-visible` verdadeiro, `outline: solid 2px rgb(29, 78, 216)`, offset 2px; contraste 6,70:1 sobre branco); 30 x ArrowRight leva `scrollLeft` ao máximo (643px) e 40 x ArrowLeft volta a 0, com o focus a manter-se na região; Tab seguinte sai da região e Shift+Tab volta (sem armadilha). Home/End dão scroll vertical da página (comportamento do Chromium para contentores, não é defeito).
+- Contraste do texto de todas as células: mínimo 12,04:1.
+- Os testes novos (`accessibility.test.ts`, "Storybook MDX configuration", 3 casos) estão no `pnpm test` verde e verificam `remark-gfm` nas opções do `addon-docs`, `addon-essentials` com `docs: false` e a região com scroll no CSS (não são triviais: falham se o plugin for retirado, segundo o registo do programador; li o código e as asserções verificam as opções reais de `main.ts`).
+
+**Sem regressões nas outras páginas (320px e 1280px, dois temas):**
+- Fundações (`Colors`, `Semantic`, `Spacing`, `Shadows`, `Theme`): sem scroll horizontal, axe sem violações, consola limpa, nos 4 casos de cada página.
+- `Getting started`: a 1280px sem violações e sem scroll horizontal (dois temas). A 320px a página não tem scroll horizontal, mas o axe assinala `scrollable-region-focusable` (6 nós) nas áreas de scroll dos blocos de código do `<Source>` do Storybook (`.docblock-source … [data-radix-scroll-area-viewport]`), nos dois temas. Ver nota 1: não é causada por esta iteração.
+- Páginas `docs` de componentes (`Button`, `Table`, `DataTable`, `Icons`, amostra): as tabelas `ArgTypes` não usam o `ScrollableTable` (0 regiões criadas), por isso a alteração não as afeta. Têm scroll horizontal a 320px e violações axe do Storybook/stories (`aria-allowed-attr` nos controlos do `ArgTypes`, `button-name`, `nested-interactive`, contraste no tema escuro simulado), mas iguais a 1280px e com origem em elementos que a alteração não toca (ver nota 2).
+
+**Critérios de aceitação:**
+- [x] Página "Accessibility/Conformance" com tabelas legíveis, uma linha por componente, com todas as colunas pedidas: verificado no browser (acima); o conteúdo das linhas (`focusableWhenDisabled` em `Button`/`IconButton`, `play` com `userEvent` da DS-054) está visível na captura de 1280px.
+- [x] Teclado, `pnpm test:a11y` e `DarkTheme`, reflow, movimento, alturas, alvos 24px, linhas de `Button`/`IconButton`/`Pagination`, `LongWord`: `pnpm test` (inclui `keyboard-coverage.test.ts`, `motion.test.ts`, `accessibility.test.ts`), `pnpm test:a11y`, `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` repetidos nesta iteração, todos verdes.
+- [x] Revisão visual do DataTable (a) a (d) e teclado manual de Select, Dialog, DropdownMenu, Popover, Tooltip e DataTable: feitos no relatório 4 sem defeitos. O código do DataTable e dos componentes não mudou desde então (a iteração 2 só toca em `apps/docs/.storybook`, `accessibility.test.ts`, `package.json` e lockfile); `pnpm test:a11y` e `pnpm test:a11y:reflow` (que correm `checkDataTable` nos dois temas) continuam verdes. Não repeti os pontos manuais.
+- [x] Changeset `patch` e G1 a G3: o commit só toca em `apps/docs` (sem alteração a componentes, logo sem changeset novo). G1: dependências novas `remark-gfm` (plugin oficial do Storybook para GFM) e `@storybook/addon-docs` (já na árvore, mesma versão 8.6.x), ambas devDependencies de `apps/docs` e justificadas no registo; sem impacto em `pnpm size` (o `ui` não mudou).
+- [ ] Prova negativa das alturas: não repetida por mim (exige alterar código de produção); aceito o registo do programador, como nos relatórios anteriores. Não é falha.
+
+**Testes exigidos:** unitários, `test:a11y*`: ✔ (acima). Visual/Storybook (página de conformidade "abre sem erros e tem uma linha por cada componente exportado"): ✔ no browser (26 linhas cobrindo todos os exports) e `accessibility.test.ts` verde.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `Getting started` a 320px, axe `scrollable-region-focusable` nos blocos `<Source>`: a página só foi aprovada (DS-042) com axe a 1280px; o elemento afetado é o `ScrollArea` do próprio Storybook (código que overflow a 320px) e nada no commit da36756 lhe toca (só mapeia `table` no MDX, configura `addon-docs` com `remark-gfm` e acrescenta CSS de `.docs-table-scroll`). Não consegui provar com um build da versão anterior (não mudo de branch nem faço worktree). Sugestão ao planeador: tarefa para tornar focáveis (ou evitar o scroll dos) blocos de código das páginas de docs a 320px, se o João quiser reflow nas páginas de docs (o critério de reflow da DS-040 é sobre as stories e a página de conformidade).
+2. As páginas `docs` de componentes (scroll horizontal e violações axe a 320px/Storybook) são do chrome do Storybook (`ArgTypes`, canvas) e das stories embebidas no modo docs; a 1280px o `Button` e `Table` mantêm as violações dos controlos `ArgTypes` (`aria-allowed-attr`, `button-name`, `nested-interactive`). `pnpm test:a11y` não as cobre (corre stories isoladas). Fora do âmbito desta correção; sugestão ao planeador, se o João quiser auditar as páginas `docs` de componentes.
+3. A página de conformidade (docs) não muda com o tema (fundo branco nos dois temas), tal como no relatório 4; as medidas "dois temas" dão por isso o mesmo resultado.
+4. `aria-label="Table"` genérico na região (só há uma tabela real na página), como o programador notou. Não é falha; melhoria possível ao planeador.
+5. Falso alarme do meu script (corrigido): Home/End num contentor com scroll não fazem scroll horizontal; as setas sim.
+6. Ficheiros temporários: `apps/docs/coverage/qa/` (scripts e capturas) apagada; nada foi commitado; nenhum processo ficou a correr.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-041 · Preparação da versão 1.0.0 e guia de publicação manual — Relatório 1 — 2026-12-16
+
+- **Commit testado:** ec53184 (presente no histórico de `develop`; `git status` limpo antes de começar; o commit 188fe43 só toca nos registos)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint, Prettier) | ✔ |
+| Build | `pnpm build` (feito antes do typecheck, como o programador avisou) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (ui 1179, docs 99, example 28; tokens e icons verdes) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (33 suites, 233 testes) | ✔ |
+| Tamanho | `pnpm size` (código 0; styles.css 8,66 kB de 15 kB) | ✔ |
+| Pacotes | `pnpm verify:package` (9 testes, 0 falhas, "passed") | ✔ |
+| Changesets | `pnpm changeset status` | código 1, esperado (ver nota 1) |
+
+**Critérios de aceitação:**
+- [x] Changeset `major` e `pnpm version-packages` corrido: `packages/{tokens,icons,ui}/package.json` com `"version": "1.0.0"`; cada pacote tem `CHANGELOG.md` com `## 1.0.0` e uma secção "Major Changes" ("Version 1.0.0 ..."). `.changeset/` só tem `README.md` e `config.json` (4 changesets consumidos no commit). `changeset status` sai com 1 só porque compara com `main` (ver nota 1); não há changesets pendentes.
+- [x] `pnpm build`, `pnpm size` e `pnpm verify:package` passam com as versões 1.0.0 (corridos).
+- [x] `docs/publishing.md` em inglês, com os nove passos por ordem: (1) pré-requisitos (conta, scope, 2FA, `npm login`); (2) `main` com merge do `develop` e CI verde; (3) `pnpm install --frozen-lockfile && pnpm build && pnpm verify:package`; (4) `pnpm -r publish --dry-run --access public` e o que conferir; (5) `pnpm changeset publish`; (6) `git push --follow-tags`; (7) `npm view` dos três pacotes e instalação em projeto vazio; (8) release no GitHub com o `CHANGELOG.md`; (9) o que fazer se correr mal (versão já publicada, `npm deprecate`, `patch`). Os nomes `@up201905892/tokens|icons|ui` coincidem com os `package.json`; o grupo `fixed` descrito coincide com `.changeset/config.json`.
+- [x] O guia recomenda publicar só depois da fase Documentação (DS-042 a DS-048), explicando o motivo (README e `homepage`), e tem a secção "Releasing later versions" (changeset, `version-packages`, passos 3 a 9).
+- [x] O guia afirma, no segundo parágrafo, que nenhum agente publica nem faz push e que os passos 4 a 6 estão bloqueados nas permissões.
+- [x] Nenhum comando de publicação executado: o commit só altera ficheiros de versão, changelogs, guia e teste; `grep -E "(changeset|pnpm|npm) publish"` nos `package.json` da raiz e dos três pacotes não devolve nada. Não consegui correr `npm view @up201905892/ui` (comando pedia aprovação em modo autónomo); sem evidência de publicação, e o critério é sobre não ter publicado nesta tarefa.
+- [x] G1: lint, typecheck, test, test:a11y e build com código 0. G2: sem dependências novas (o commit não toca em `pnpm-lock.yaml` nem em `package.json` além de `version`). G3: commit `feat(ui): DS-041 ...` em inglês com o ID; não altera ficheiros do João.
+
+**Testes exigidos:**
+- Unitário `packages/ui/src/release-version.test.ts` (4 casos, verdes): lê os três `package.json` e `CHANGELOG.md` reais; verifica versão única e igual a 1.0.0, existência do changelog e que a primeira entrada `## x.y.z` é a versão do pacote. Não é trivial: falha se um pacote ficar com outra versão ou o changelog estiver desatualizado.
+- Acessibilidade e Storybook: não aplicável (nenhum componente, story ou CSS alterado); `pnpm test:a11y` continua a passar.
+- Verificação manual: `changeset status`, `verify:package` e leitura do guia, feitos acima.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm changeset status` sai com código 1 ("Some packages have been changed but no changesets were found") porque o `baseBranch` é `main` e o `develop` ainda não foi fundido; o `version-packages` já consumiu os changesets. Avaliado com isto em conta, como indicado; deve passar a 0 depois do merge.
+2. Os `CHANGELOG.md` de `tokens` e `icons` repetem o texto "First release" que descreve também os componentes (vem do changeset único com os três pacotes). Cosmético; sem impacto.
+3. O guia (passo 2) usa `git checkout main`: é para o João, não para os agentes.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-043 · Guias de temas e de personalização de estilos — Relatório 1 — 2026-12-16
+
+- **Commit testado:** 16b3d0f (presente no histórico de `develop`; `git status` limpo antes de começar; 0b46ba3 só toca nos registos)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint incl. `snippets/**/*.css`, Prettier) | ✔ |
+| Build | `pnpm build` (antes do typecheck) | ✔ |
+| Tipos | `pnpm typecheck` (inclui os snippets) | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1179, docs 142, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Browser | Chromium via Playwright, Storybook estático, claro e escuro | ✔ |
+
+**Critérios de aceitação:**
+- [x] Theming: leitura de `theming.mdx` e captura da página. Tem resolução `[data-theme]` e fallback `prefers-color-scheme` (conferido com `packages/tokens/dist/themes.css`), botão de alternância com `localStorage`, script em linha no `<head>` (`theme-init.ts`, mesma chave `ds-theme`), tema "forest" redefinindo tokens semânticos e tema numa secção.
+- [x] Styling: leitura de `styling.mdx`. Classes `ds-*` e `data-*` (conferi `data-variant`, `data-size`, `data-disabled`, `data-loading` em `Button.tsx`; as classes e variáveis internas citadas existem em CSS do `ui`), `className` e CSS variables, tokens em CSS e TS, secção de API pública vs interna.
+- [x] Snippets em `apps/docs/src/snippets/guides/`, importados com `?raw` e verificados pelo `typecheck`; os `.css` passam o Stylelint; cada página mostra exemplos renderizados (ForestThemeDemo e DarkSection no Theming; TeamCard no Styling).
+- [x] Tema próprio com contraste AA: story `CustomTheme` com 0 violações axe nos dois esquemas do sistema, mais 10 pares calculados em `guides.test.ts`.
+- [x] Ligações: Getting started liga a Theming e Styling; Theming liga a Styling e a Getting started; Styling liga a Theming e a Getting started (hrefs lidos no DOM).
+- [x] G1 (todos os comandos com código 0), G2 (sem dependências novas), G3 (nenhum ficheiro do João alterado; commit com ID, em inglês).
+
+**Testes exigidos:**
+- Snippets compilam: `pnpm typecheck` verde. Teste de alternância: lógica em `guides.test.ts` (alterar `data-theme` na raiz e gravar a chave, valores inválidos, storage bloqueado) e clique real na story com `play`. Não são triviais.
+- Acessibilidade: `pnpm test:a11y` verde; axe (wcag2a/aa, 21a/aa) sobre a página inteira de `guides-theming--docs`, `guides-styling--docs` e `getting-started--docs` com sistema claro e escuro: 0 violações nas seis combinações. Botão com nome acessível "Dark theme" e `aria-pressed`. Em teclado (foco no botão): Enter claro para escuro (`data-theme` e `localStorage` = dark, `aria-pressed` true), Espaço de volta a claro, clique novamente dark. Foco visível: outline sólido de 2px.
+- Visual: páginas dos dois guias com capturas sem problemas; stories `CustomTheme`, `ThemeOnlyOnASection`, `CustomisedCard` e `CustomisedCardDarkTheme` com 0 violações axe nos dois esquemas.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. Ao recarregar a story `Theme toggle` o `play` volta a alternar, por isso a persistência entre recarregamentos não se vê nessa story; fica coberta pelos testes unitários e pelo script em linha (lê a mesma chave).
+2. As duas "Decisões para o João" do programador (política de API pública; alteração a `stylelint.config.js` e ao script `lint`) ficam para o João; não bloqueiam.
+3. Ficheiros temporários em `apps/docs/coverage/qa/` (ignorada pelo git, não commitada).
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-046 · README do repositório e dos pacotes — Relatório 1 — 2026-12-16
+
+- **Commit testado:** 0c7cead (presente no histórico de `develop`; 8dc80cd só toca nos registos; `git status` limpo antes de começar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint, Prettier) | ✔ |
+| Build | `pnpm build` (antes do typecheck) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1201, docs 142, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Pacotes | `pnpm verify:package` (tarballs com README, publint, attw, consumidor) | ✔ |
+| Testes novos | `readme.test.ts` + `readme-content.test.ts` (30 testes) | ✔ |
+
+**Critérios de aceitação:**
+- [x] README da raiz em inglês: leitura integral. Tem descrição numa frase, "What is included" (componentes, tokens, temas, ícones), "Installation" e "Quick start" iguais aos de Getting started (comando e `Button` de `snippets/first-button.tsx`), tabela de pacotes (3 nomes reais com descrição), tabela de componentes por fase (as quatro fases do plano; os 27 componentes coincidem com as pastas de `packages/ui/src`, verificado por teste novo), comandos de desenvolvimento (todos são scripts reais da raiz, verificado por teste novo), "Accessibility" com ligação para `accessibility.mdx`, "How this project is built" com as quatro fases e ligações para `docs/workflow/`, "License" (MIT) e "Credits" (Lucide, Radix UI).
+- [x] Conteúdo antigo preservado: `docs/workflow-kit.md` lido; é o kit anterior (instalação, segurança, ajustes) e a secção "How this project is built" liga-lhe. A única ligação do ficheiro é externa, por isso a mudança de pasta não parte nada.
+- [x] READMEs de `ui`, `tokens` e `icons`, em inglês: Installation, Usage, API ou Documentation, License (MIT). `icons` mantém "Credits" (com `LICENSE-LUCIDE`, que existe e vai no tarball) e `ui` mantém "How to create a component".
+- [x] Nomes e comandos reais; sem placeholders nem "TODO"; sem ligações para npm nem `github.io` (teste novo); decisão registada pelo programador em "Decisões para o João".
+- [x] Ligações relativas existem: teste `readme.test.ts` e verificação manual das ligações do README da raiz.
+- [x] G1 a G3: todos os comandos com código 0; sem dependências novas; nenhum ficheiro do João alterado; commit com ID e em inglês.
+
+**Testes exigidos:**
+- Unitários: `readme.test.ts` extrai as ligações relativas dos quatro README e verifica a existência dos ficheiros, o nome do pacote, secções, títulos sem saltos e um só `h1`, ligações descritivas. Não é trivial. Era fraco em dois pontos (o README da raiz só procurava `@up201905892/ui`; nada ligava tabela de componentes e comandos à realidade), cobertos pelos testes novos.
+- Acessibilidade: não há imagens; títulos sem saltos e texto de ligações descritivo (testados); `pnpm test:a11y` verde.
+- Visual/Storybook: não aplicável; `pnpm verify:package` passa e os três tarballs incluem `README.md` e `LICENSE`.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. O comando de lint no README da raiz diz "ESLint, Stylelint and Prettier", mais completo do que o `CLAUDE.md`; corresponde ao script real.
+2. Os READMEs dos pacotes remetem para `pnpm storybook` até a DS-047 trazer o URL publicado (já anotado pelo programador).
+
+**Testes adicionados pelo testador:** `packages/ui/src/readme-content.test.ts` (commit 85115a9, `test(ui): DS-046 cover README content against the repository`): nome e título de cada README coincidem com o `package.json`; comandos de desenvolvimento são scripts reais; tabela de componentes igual às pastas de `ui`; ligações de "Accessibility" e do fluxo existem; `LICENSE` MIT; sem ligações para npm ou github.io.
+
+### DS-047 · Storybook no GitHub Pages: build estático e proposta de workflow — Relatório 1 — 2026-12-16
+
+- **Commit testado:** 22e0720 (presente no histórico de `develop`; 87acb38 só toca nos registos; `git status` limpo antes de começar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 169, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` e `pnpm test:pages` (código 0) | ✔ |
+| Testes novos | `apps/docs/src/pages.test.ts` com o site construído (27 testes) | ✔ |
+
+**Critérios de aceitação:**
+- [x] `pnpm build:pages`: constrói pacotes e Storybook; `apps/docs/storybook-static/.nojekyll` existe (confirmado com `ls -a`). Nota: `pnpm test:a11y` volta a gerar a pasta e apaga o `.nojekyll`; voltei a correr `build:pages` depois.
+- [x] Caminhos relativos: `grep -c 'src="/\|href="/'` dá 0 em `index.html` e `iframe.html`; nenhum `url(/…)` nos CSS; o site abre debaixo de `/DesignSystem/` (servido pelo script) sem 4xx.
+- [x] `pnpm preview:pages`: `preview-pages.mjs` corrido diretamente imprime `Serving … at http://localhost:6008/DesignSystem/`; o nome vem de `readRepository()` (campo `repository` da raiz).
+- [x] `pnpm test:pages`: código 0 (Getting started, `Button/Primary` no gestor e no iframe, sem pedidos ≥ 400 nem falhados). Prova negativa feita (ver abaixo).
+- [x] `docs/github-pages.md` lido: workflow completo (push em `main`, `workflow_dispatch`, pnpm 10, Node 22, `--frozen-lockfile`, `build:pages`, configure-pages, upload-pages-artifact com `apps/docs/storybook-static`, deploy-pages, permissões, `concurrency`), passos do João, teste local e URL `https://up201905892.github.io/DesignSystem/`.
+- [x] Nada em `.github/`, `.claude/`, `CLAUDE.md` nem `aprovacoes.md` mudou (`git diff --stat 53510ab HEAD` vazio para esses caminhos).
+- [x] README: secção "Documentation" com o URL esperado; `homepage` dos três pacotes igual; testes comparam ambos com o valor calculado de `repository`.
+- [x] G1 a G3: sem dependências novas; commit com ID e em inglês.
+
+**Verificações manuais pedidas (feitas, em `apps/docs/coverage/qa/`, ignorado pelo git):**
+- Prova negativa: script que define `PAGES_SERVE_ROOT=1` e importa `test-pages.mjs` (a forma `VAR=1 node …` é recusada pelas permissões). Resultado: código 1, `404 http://127.0.0.1:6008/DesignSystem/?path=/docs/getting-started--docs` e timeout à espera do título. A verificação falha quando o caminho base está errado.
+- Browser em `/DesignSystem/` (Playwright/Chromium): seletor de tema (botão "Theme" da barra) muda `data-theme` de `light` para `dark` (fundo `rgb(15, 23, 42)`) e volta a `light`; navegação por URL entre `Button/Primary`, `Checkbox`, `Colors/Semantic`, "Getting started" e `Dialog`, e clique na barra lateral em `Button/Secondary`; zero erros ou avisos de consola, zero `pageerror`, zero respostas ≥ 400. (Uma primeira corrida deu `NoStoryMatchError`, causada por um ID inventado no meu script, não pelo site.)
+
+**Testes exigidos:**
+- Unitários: `pages.test.ts` não é trivial: calcula o URL a partir de `repository` e compara com README, três `homepage` e `docs/github-pages.md`; verifica o conteúdo exigido do workflow; verifica `index.html`, `iframe.html`, `.nojekyll` e ausência de caminhos absolutos. O ajuste a `readme-content.test.ts` (permitir `github.io` só no README da raiz) é restrito e razoável.
+- Acessibilidade: não aplicável; `pnpm test:a11y` verde.
+- Visual/Storybook e terminal: cobertos acima.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. O pedido ao João (copiar o workflow, ativar o Pages) está em "Decisões para o João" da entrada de `02-desenvolvimento.md`; falta passá-lo para o registo diário, passo do `/diario`.
+2. `PAGES_SERVE_ROOT` fica no script de produção só para a prova negativa; está documentado no cabeçalho do ficheiro.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`) — Relatório 1 — 2026-12-17
+
+- **Commit testado:** 29fa904 (fbe056d só toca nos registos; ambos presentes no histórico de `develop`; `git status` limpo antes de começar)
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 176, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` e `pnpm test:pages` (código 0); `pnpm --filter docs test` repetido com o site construído (176 testes) | ✔ |
+| Ligação "Live example" em "Getting started" | Playwright em `preview:pages`, clique na ligação | ✘ |
+
+**Critérios de aceitação:**
+- [x] `base: './'` em `apps/example/vite.config.ts`; `apps/docs/storybook-static/example/index.html` usa `./assets/...`; `grep -c 'src="/\|href="/'` dá 0 em `example/index.html`, `index.html` e `iframe.html`; nenhum `url(/` nos CSS da app.
+- [x] `pnpm build:pages` constrói a app e copia para `storybook-static/example/` com `copy-example.mjs` (Node puro: `rmSync`, `mkdirSync`, `cpSync`); a cópia vem depois de `build:docs`, que limpa a pasta; o Storybook continua na raiz (`index.html`, `iframe.html`).
+- [x] `preview-pages.mjs` serve `/DesignSystem/example/` (Overview) e `/DesignSystem/` (Storybook, título "Getting started - Docs ⋅ Storybook"), sem respostas >= 400.
+- [x] `pnpm test:pages` abre `<base>example/`, confirma o h1 "Overview", muda para "Tasks" (tabela), alterna o tema e falha com respostas >= 400. Código 0 com a app construída com `base: './'`. Prova negativa feita (ver abaixo).
+- [ ] Ligações: README com "Live example" para `https://up201905892.github.io/DesignSystem/example/` (confere com `repository`) e `docs/github-pages.md` com URL e nota "does not change": ✔. A ligação em "Getting started" existe (`[Live example](./example/)`) mas **não funciona** no Storybook publicado: ver falha 1. ✘
+- [x] Nada em `.github/`, `.claude/`, `CLAUDE.md` nem `aprovacoes.md` mudou (`git diff 29fa904~1 HEAD --stat` nesses caminhos vazio).
+- [x] Testes da app (28) e `pnpm test:a11y` continuam verdes. `pnpm example` (servidor de desenvolvimento) não foi arrancado (não posso pôr processos em segundo plano); o `base: './'` não afeta os testes nem o `tsc`.
+- [x] G1 a G3: sem dependências novas; commits com ID e em inglês.
+
+**Verificações manuais pedidas (em `apps/docs/coverage/qa/`, ignorada pelo git, nada commitado):**
+- Prova negativa: `pnpm --filter example exec vite build --base /` (sem editar o código; gera `/assets/...`), cópia com `copyExample()` e `pnpm test:pages`: código 1, `404 /assets/index-*.css`, `404 /assets/index-*.js` e timeout à espera de "Overview". Depois repus tudo com `pnpm build:pages` e `pnpm test:pages` voltou a dar código 0.
+- Browser (Chromium) em `/DesignSystem/example/`: `data-theme` `light` (fundo `rgb(248, 250, 252)`) -> `dark` (fundo `rgb(15, 23, 42)`) -> `light`; vistas Overview e Tasks capturadas nos dois temas, legíveis; Tab chega ao primeiro controlo com foco; zero erros ou avisos de consola, zero `pageerror`, zero respostas >= 400.
+- Clique em "Live example" na página "Getting started" (dentro do Storybook): ver falha 1.
+
+**Falhas encontradas:**
+1. **A ligação "Live example" de "Getting started" não abre a app.** Passos: `pnpm build:pages`; servir com `preview-pages.mjs`; abrir `http://127.0.0.1:6008/DesignSystem/?path=/docs/getting-started--docs`; clicar em "Live example" (secção "Next steps"). Esperado: abrir `/DesignSystem/example/` com a vista "Overview" (critério visual da tarefa: "a ligação a partir de Getting started funciona"). Obtido: o `href` resolve bem dentro do iframe (`/DesignSystem/example/`), mas o gestor do Storybook intercepta o clique e faz `pushState` do janela de topo para `http://127.0.0.1:6008/example/` (sem o prefixo `/DesignSystem/`); a página continua a ser o Storybook, sem navegação real, e recarregar daria 404 (e no GitHub Pages `https://<dono>.github.io/example/`). Ficheiro provável: `apps/docs/src/getting-started.mdx` (linha da ligação `[Live example](./example/)`). Sugestão: usar uma âncora `<a href="./example/" target="_top">` (resolve no iframe para `/DesignSystem/example/` e sai do gestor) e confirmar de novo no browser. O teste `pages.test.ts` só confirma o texto da ligação, por isso não apanhou o problema; `test-pages.mjs` (script, fora do que posso editar) poderia clicar na ligação.
+
+**Notas (não são falhas):**
+1. `preview-pages.mjs` serve `/DesignSystem/example` (sem barra final) com 200 e o `index.html` da app, pelo que os `./assets/` resolveriam para `/DesignSystem/assets/` (404); o GitHub Pages redireciona para a barra final, por isso só afeta a pré-visualização local.
+2. `pnpm test:a11y` volta a gerar `storybook-static` e apaga `example/` e `.nojekyll`; voltei a correr `build:pages` depois.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`) — Relatório 2 — 2026-12-17
+
+- **Commit testado:** febf881 (9f12488 só toca nos registos; ambos presentes no histórico de `develop`; antes de começar só havia a minha alteração ao índice por guardar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 177, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` depois do `test:a11y`, `pnpm test:pages` (código 0) e `pnpm --filter docs test` com o site construído (177 testes) | ✔ |
+| Ligação "Live example" em "Getting started" | Playwright em `preview:pages` (rato e teclado) | ✔ |
+
+**Critérios de aceitação:**
+- [x] `base: './'`, `example/index.html` sem caminhos absolutos (verificado no relatório 1; `febf881` só toca em `getting-started.mdx` e `pages.test.ts`; o teste de `example/index.html` passa com o site construído).
+- [x] `pnpm build:pages` constrói a app e copia para `storybook-static/example/` (`assets/` e `index.html` presentes); Storybook intacto na raiz.
+- [x] `preview:pages` serve a app em `/DesignSystem/example/` e o Storybook em `/DesignSystem/` (provado por `test:pages` e pelo script de browser).
+- [x] `pnpm test:pages` com código 0 (Overview, Tasks, tema, sem respostas >= 400). A prova negativa foi feita no relatório 1 e não foi repetida, por indicação.
+- [x] Ligações: README e `docs/github-pages.md` como no relatório 1. A ligação em "Getting started" é agora `<a href="./example/" target="_top">Live example</a>` (corrige a falha 1): em `/DesignSystem/?path=/docs/getting-started--docs`, tanto o clique como o foco + Enter levam a janela de topo a `http://127.0.0.1:6008/DesignSystem/example/` com h1 "Overview"; recarregar essa página continua a mostrar "Overview" (URL real, sem `pushState` falso); zero respostas >= 400 e zero `pageerror`; o foco na ligação mostra contorno visível (`auto 1px`).
+- [x] Nada em `.github/`, `.claude/`, `CLAUDE.md` nem `aprovacoes.md` mudou (`git diff 29fa904~1 HEAD --stat` nesses caminhos vazio).
+- [x] Testes da app (28) e `pnpm test:a11y` verdes; `pnpm example` não foi arrancado (sem processos em segundo plano), `base: './'` não afeta testes nem `tsc`.
+- [x] G1 a G3: sem dependências novas; commit com ID e em inglês.
+
+**Testes exigidos:** `pages.test.ts` tem agora o teste que exige `target="_top"` na âncora `href="./example/"` (apanharia a regressão para link Markdown) e os restantes da iteração 1; não são triviais. O clique real está coberto só pela verificação manual abaixo (o `test-pages.mjs` não clica; ver nota 2).
+
+**Verificações manuais (script em `apps/docs/coverage/qa/link2.mjs`, ignorada pelo git, nada commitado):** clique e Enter na ligação, URL final, h1, recarregamento, respostas de rede e erros de página, como descrito acima.
+
+**Falhas encontradas:** nenhuma. A falha 1 do relatório 1 está corrigida.
+
+**Notas (não são falhas):**
+1. `preview-pages.mjs` serve `/DesignSystem/example` sem barra final com o `index.html` da app (nota 1 do relatório 1, inalterada); o GitHub Pages redireciona para a barra final.
+2. Sugestão ao planeador (já feita pelo programador): o `test-pages.mjs` poderia clicar em "Live example" a partir de "Getting started".
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-049 · Referência técnica e apresentação do projeto (versão inicial) — Relatório 1 — 2026-12-17
+
+- **Commit testado:** 34e39e4 (5c63af4 só toca nos registos; ambos presentes no histórico de `develop`; antes de começar não havia alterações por guardar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (inclui Prettier nos dois documentos) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 177, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Cobertura e referências | script próprio e independente do do programador (`apps/docs/coverage/qa/qa49.mjs`, ignorada pelo git) | ✔ |
+| Amostra de referências | `apps/docs/coverage/qa/sample49.mjs` | ✔ |
+
+**Critérios de aceitação:**
+- [x] Os dois documentos existem e estão em inglês (leitura integral do `project-overview.md` e do cabeçalho e de amostras do `technical-reference.md`).
+- [x] Cobertura: `git ls-files` menos as exclusões dá 379 ficheiros; `technical-reference.md` tem 379 títulos `###`, todos únicos; zero em falta e zero a mais (o comando `comm` do programador usa substituição de processos, que as permissões recusaram, por isso a comparação foi repetida em Node com o mesmo filtro). Grupos `##` pela ordem pedida: tokens, ui, icons, docs, example e raiz (`Repository root`).
+- [x] Cinco entradas (Purpose, Exports and functions, Patterns, Tools, Tasks) em todas as secções que não são teste nem story; os únicos dois casos assinalados pelo meu script (`tests/consumer/test/cjs.test.cjs` e `esm.test.mjs`) são testes com uma só linha, o que é correto. Todas as secções de testes e stories têm uma só linha.
+- [x] Símbolos dos `index.ts` não gerados: 29 ficheiros (27 de componentes, `packages/ui/src/index.ts` e `packages/tokens/src/index.ts`); extraídos os nomes exportados com a API do TypeScript e procurada a referência `` `nome` — `ficheiro:linha` `` na secção do próprio ficheiro: zero em falta.
+- [x] Referências `path:line`: das 801, verifiquei por script que cada uma aponta para uma linha que contém o nome (ou, nas reexportações em várias linhas, para a linha `export {` / `export type {` que as inicia; nos JSON, para a chave de topo) e que as referências em `.ts`/`.tsx` começam numa linha de declaração: zero erradas. Amostra manual de 27 referências em 6 grupos (tokens, ui/Button, ui/Table, ui/Dialog, ui/utils, icons, apps/docs, apps/example, scripts, tests), por exemplo `packages/ui/src/Table/useTableSort.ts:70` (`export function useTableSort`), `packages/ui/src/Dialog/Dialog.tsx:192` (`export const DialogBody`), `packages/ui/src/utils/cx.ts:4`, `packages/tokens/scripts/build.mjs:7`, `apps/example/src/data.ts:98`, `apps/docs/.storybook/ScrollableTable.tsx:8`, `packages/icons/src/IconBase.tsx:3`, `packages/ui/src/Dialog/index.ts:12`: todas na linha certa.
+- [x] Tasks: para 255 secções com `git log --follow` (as dos dois documentos novos excluídas por ainda não terem histórico), o conjunto de IDs do documento é igual ao dos assuntos dos commits: zero incoerências.
+- [x] `project-overview.md`: zero backticks, zero barras, zero extensões de ficheiro (`.ts`, `.tsx`, `.css`, `.json`, `.md`, `.mjs`, `.js`, `.mdx`, `.yml`), nenhuma linha com três backticks. Termos técnicos explicados na primeira ocorrência (componentes, design tokens, React, npm, WCAG 2.1 AA, leitor de ecrã); sem nomes de ficheiros nem caminhos.
+- [x] `project-overview.md` lista os 25 componentes do âmbito (verificado por script) mais DataTable e VisuallyHidden, todos `Ready`; comparado com a tabela-índice: DS-010 a DS-035 e DS-051 a DS-057 estão `Concluído`, logo `Ready`. A tabela de fases coincide com a tabela-índice (Fundações, Formulários, Overlays e feedback, Layout e dados todas `Concluído`; Publicação e Documentação com tarefas em aberto, `In progress`). Secções de qualidade, próximos passos e data `2026-12-17`. Contagens verificadas: 30 ícones (30 ficheiros em `generated/`), cerca de 1500 testes (1516 unitários).
+- [x] `pnpm lint` com código 0.
+- [x] Nenhum outro ficheiro alterado: `git show --stat 34e39e4 5c63af4` mostra só os dois documentos e os registos do fluxo; `.claude/`, `.github/`, `CLAUDE.md` e `aprovacoes.md` não tocados.
+- [x] G1 a G3: sem dependências novas; changeset não aplicável (documentação); commit com ID e em inglês.
+
+**Testes exigidos:** não aplicável (tarefa só de documentação). Verificações do testador (cobertura, amostra de referências, apresentação) feitas como acima.
+
+**Acessibilidade dos documentos:** `technical-reference.md` tem um `#`, os grupos `##` e os ficheiros `###`, sem saltos; `project-overview.md` tem `#` e `##`, sem saltos; as duas tabelas têm linha de cabeçalho.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. O comando `comm` registado pelo programador usa substituição de processos, recusada pelas permissões do testador; a comparação foi repetida em Node.
+2. As descrições dos seletores CSS são genéricas e os Patterns/Tools são deduzidos por regras (como o programador avisou); fora do critério de cobertura.
+3. A referência a "git log --follow" dos dois documentos novos só existirá depois do commit; as secções deles têm `DS-049`.
+
+**Testes adicionados pelo testador:** nenhum (scripts só em `apps/docs/coverage/qa/`, ignorada pelo git).
+
+### DS-061 · "Getting started": ligação para "Accessibility/Conformance" — Relatório 1 — 2026-12-18
+
+- **Commit testado:** c9fd742 (presente no histórico de `develop`, seguido de 819ff97 só com registos; `git status` limpo antes de começar; o registo em `02-desenvolvimento.md` não tem o hash, foi fornecido pelo orquestrador)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint, Prettier) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 171 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) + teclado em browser | ✔ |
+| Build | `pnpm build` | ✔ |
+| Browser | `apps/docs/coverage/qa/qa61.mjs` (ignorada pelo git) sobre o `storybook-static` | ✔ |
+
+**Critérios de aceitação:**
+- [x] Entrada na secção de ligações, em inglês, no formato das restantes, com destino `?path=/docs/accessibility-conformance--docs` — `git show c9fd742`: uma linha acrescentada, `[Accessibility conformance](...): how each component meets WCAG 2.1 AA.`; no browser o `href` é o esperado e o texto da entrada é o descrito.
+- [x] A frase de apresentação não foi reescrita — o diff só toca numa linha da secção "Next steps" (capturas: texto inicial intacto).
+- [x] `getting-started.test.ts`: o caso passou a "links to the accessibility conformance page", verifica a existência de `accessibility.mdx`, o `Meta title`, o id derivado e a ligação; o ramo condicional foi removido (leitura do ficheiro e do diff; teste verde). O 6 skipped são do `pages.test.ts` (site não construído), sem relação.
+- [x] Ao seguir a ligação abre "Accessibility/Conformance": o id `accessibility-conformance--docs` existe no `index.json` do `storybook-static`; em Chromium, clique e Enter (a ligação focada por teclado) levam a `?path=/docs/accessibility-conformance--docs`, título "Accessibility / Conformance - Docs", h1 "Accessibility conformance", nos temas claro e escuro (o tema escuro mantém-se no URL), sem erros de consola nem de página.
+- [x] Sem erros ortográficos nem conteúdo provisório; o teste de "placeholders" continua verde (leitura da linha).
+- [x] Nenhuma alteração em `packages/` nem em `accessibility.mdx` — `git show --stat c9fd742` só lista `getting-started.mdx` e `getting-started.test.ts`.
+- [x] G1 a G3: sem dependências novas, sem changeset (`apps/docs` privado), commit em inglês com o ID.
+
+**Testes exigidos:**
+- Unitário novo: existe e não é trivial (verifica ficheiro, título, id derivado e destino da ligação). Hierarquia de títulos: teste existente verde; no browser h1 > h2 sem saltos (a ligação nova não acrescenta títulos).
+- Prova negativa: o programador regista-a; o teste verifica o destino exato `](?path=/docs/<id>)` pelo que um destino `--story` falharia (verificado por leitura da asserção; não alterei ficheiros de produção).
+- Acessibilidade: texto da ligação descritivo; focus visível (outline `auto 1px`); `pnpm test:a11y` verde. O programador não o correu, o testador sim.
+- Visual: "Getting started" é a página inicial (a raiz redireciona para `?path=/docs/getting-started--docs`) e a ligação funciona nos dois temas.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. As páginas de docs são brancas nos dois temas (nota da DS-040/relatório 5), logo o contraste da ligação é igual nos dois.
+2. O contorno de foco medido é o `auto` do browser (`rgb(16,16,16)`), visível sobre o fundo branco.
+
+**Testes adicionados pelo testador:** nenhum (script só em `apps/docs/coverage/qa/`, ignorada pelo git).

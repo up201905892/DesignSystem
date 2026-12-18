@@ -32,3 +32,7 @@ This copies the SVG files, rewrites `src/generated/*` and `src/index.ts` with SV
 ## Credits
 
 The icons come from [Lucide](https://lucide.dev), licensed under the ISC licence (some are derived from Feather, MIT). The licence text is in [`LICENSE-LUCIDE`](./LICENSE-LUCIDE).
+
+## License
+
+The package is licensed under MIT, see the `LICENSE` file. The Lucide icons keep their own licence (see "Credits").

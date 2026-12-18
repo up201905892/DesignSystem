@@ -1,79 +1,98 @@
-# Kit de fluxo de trabalho — Design System com Claude Code
+# Design System
 
-Este kit põe o Claude Code a gerir o projeto em quatro fases, com quatro agentes especializados e um ciclo diário que corre sozinho no GitHub Actions.
+An accessible React component library with light and dark themes, built on design tokens and documented in Storybook.
+
+## What is included
+
+- **Components**: React components for forms, feedback and overlays, layout and data (listed below).
+- **Design tokens**: colours, spacing, radii, shadows and typography as CSS variables, with a typed JavaScript object.
+- **Themes**: a light theme by default and a dark theme, selected with `data-theme="dark"` on the `<html>` element.
+- **Icons**: React icon components generated from a subset of Lucide.
+
+Every interactive component works with the keyboard only and has a visible focus indicator.
+
+## Installation
 
 ```
-Planeamento ──► Desenvolvimento ──► Testing ──► Concluded
- (planeador)     (programador)      (testador)   (finalizador)
-     ▲                 ▲                │
-     │                 └── Reprovado ◄──┘
- aprovacoes.md
-  (o João)
+pnpm add @up201905892/ui @up201905892/icons
 ```
 
-## O dia a dia, depois de instalado
+`@up201905892/icons` is optional. `react` and `react-dom` (version 18 or 19) are peer dependencies.
 
-1. Todos os dias úteis de manhã, o GitHub Actions corre `/diario autonomo` no branch `develop`.
-2. O ciclo aplica as tuas decisões, fecha o que foi aprovado, testa o que está pronto, desenvolve até 2 tarefas e propõe novas quando o backlog está a acabar.
-3. Os commits vão para o `develop`, o CI corre sobre eles e o resumo do dia aparece como comentário no pull request `develop → main`. Recebes a notificação do GitHub por email ou na app.
-4. **O teu trabalho:**
-   - aprovar tarefas e responder a perguntas, acrescentando linhas a `docs/workflow/aprovacoes.md` no branch `develop` (dá para fazer pelo telemóvel, no site do GitHub);
-   - rever o pull request e fazer merge para o `main` quando uma fase fica fechada.
+## Quick start
 
-Se não aprovares nada, o ciclo continua a desenvolver o que já está planeado e, quando acabar, só propõe e espera. Nunca avança sem ti.
+Import the stylesheet once, at the root of your application, then use the components.
 
-## Conteúdo
+```tsx
+import '@up201905892/ui/styles.css';
+import { Button } from '@up201905892/ui';
 
-| Ficheiro                          | Para que serve                                                           |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `CLAUDE.md`                       | Regras do projeto e do fluxo; o Claude Code lê-o em todas as sessões     |
-| `PROMPT-INICIAL.md`               | O prompt para a primeira sessão (criar o backlog contigo)                |
-| `.claude/agents/`                 | Os quatro agentes: `planeador`, `programador`, `testador`, `finalizador` |
-| `.claude/skills/diario/SKILL.md`  | O ciclo diário (`/diario` à mão, `/diario autonomo` no agendamento)      |
-| `.claude/settings.json`           | Permissões: o que os agentes podem e não podem fazer                     |
-| `.github/workflows/diario.yml`    | O agendamento diário                                                     |
-| `.github/workflows/ci.yml`        | Verificações independentes (lint, tipos, testes, build)                  |
-| `docs/workflow/01…04`             | Os quatro registos                                                       |
-| `docs/workflow/aprovacoes.md`     | As tuas decisões (só tu editas)                                          |
-| `docs/workflow/registo-diario.md` | Resumo de cada dia                                                       |
+export function App() {
+  return <Button>Save changes</Button>;
+}
+```
 
-## Instalação (uma vez, cerca de 20 minutos)
+The page [Getting started](./apps/docs/src/getting-started.mdx) covers the dark theme, icons and TypeScript.
 
-1. **Repositório:** cria um repositório no GitHub (ex.: `design-system`) e copia para lá todo o conteúdo desta pasta, incluindo as pastas escondidas `.claude/` e `.github/`. Faz commit e push para o `main`.
-2. **App do Claude no GitHub:** instala a [Claude GitHub App](https://github.com/apps/claude) no repositório.
-3. **Autenticação:** escolhe uma das opções e cria o secret em _Settings → Secrets and variables → Actions_:
-   - **Subscrição Claude (Pro ou Max):** corre `claude setup-token` no teu computador e guarda o token como `CLAUDE_CODE_OAUTH_TOKEN`. As execuções gastam o limite de uso da tua subscrição.
-   - **Chave da API:** cria uma chave na Claude Console, guarda-a como `ANTHROPIC_API_KEY` e troca a linha `claude_code_oauth_token` pela `anthropic_api_key` em `diario.yml`. As execuções são pagas por tokens.
+## Packages
 
-   Alternativa: no Claude Code, `/install-github-app` faz os passos 2 e 3 por ti.
+| Package                                    | Description                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| [`@up201905892/ui`](./packages/ui)         | React components and the aggregated stylesheet                             |
+| [`@up201905892/tokens`](./packages/tokens) | Design tokens as CSS variables for the light and dark themes, and typed JS |
+| [`@up201905892/icons`](./packages/icons)   | React icon components generated from a subset of Lucide                    |
 
-4. **Primeira sessão:** abre o Claude Code no repositório, cola o texto de `PROMPT-INICIAL.md`, toma as decisões técnicas e aprova as tarefas. Faz push.
-5. **Primeiro ciclo:** no GitHub, _Actions → Ciclo diário → Run workflow_. Na primeira vez, cria o branch `develop` sozinho. Vê o log para confirmar que correu bem.
-6. **Proteger o `main`:** em _Settings → Branches_, exige pull request para o `main`. Assim, nada chega lá sem a tua revisão.
+The repository also holds two private apps: [`apps/docs`](./apps/docs) (Storybook) and [`apps/example`](./apps/example) (an example application with a form and a data table, started with `pnpm example`).
 
-## Segurança: o que os agentes não conseguem fazer
+## Components
 
-Definido em `.claude/settings.json`, e não depende de os agentes "se portarem bem":
+| Phase                 | Components                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| Foundations           | `VisuallyHidden`                                                                                   |
+| Forms                 | `Button`, `IconButton`, `Field`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `Select` |
+| Overlays and feedback | `Badge`, `Spinner`, `Skeleton`, `Alert`, `Tooltip`, `Popover`, `Dialog`, `DropdownMenu`, `Toast`   |
+| Layout and data       | `Stack`, `Grid`, `Card`, `Tabs`, `Accordion`, `Table`, `Pagination`, `DataTable`                   |
 
-- fazer push, mudar de branch, `reset` ou `rebase` (o push é feito pelo workflow, só para o `develop`);
-- publicar no npm;
-- editar `CLAUDE.md`, `.claude/`, `.github/` ou `aprovacoes.md`. Ou seja, não conseguem mudar as próprias regras nem aprovar o próprio trabalho.
+## Development
 
-Limites do workflow: 90 minutos por execução, 200 turnos, e uma execução de cada vez.
+```
+pnpm install
+pnpm lint          # ESLint, Stylelint and Prettier
+pnpm typecheck     # tsc --noEmit in every package
+pnpm test          # Vitest
+pnpm test:a11y     # accessibility tests of the stories (Storybook test runner and axe)
+pnpm build         # tsup in every package
+pnpm storybook     # local documentation
+```
 
-## Ajustes comuns
+Node.js 22 or later and pnpm are required. Publishing is a manual step described in [the publishing guide](./docs/publishing.md).
 
-- **Hora ou dias:** linha `cron` em `diario.yml` (horas em UTC; `47 6 * * 1-5` = dias úteis às 07:47 em Lisboa no inverno). Escolhe um minuto que não seja `:00`, que é a hora com mais filas no GitHub.
-- **Mais ou menos trabalho por dia:** "Máximo de 2 tarefas desenvolvidas por execução" no `SKILL.md`.
-- **Correr à mão:** `/diario` no Claude Code (modo interativo, faz-te perguntas) ou _Run workflow_ no GitHub (modo autónomo).
-- **Pausar:** desativa o workflow em _Actions → Ciclo diário → ⋯ → Disable workflow_.
+## Documentation
 
-Nota: num repositório público, o GitHub desativa agendamentos ao fim de 60 dias sem atividade. Com commits diários isso não acontece, mas se pausares muito tempo, reativa o workflow.
+The Storybook with every component, the guides and the accessibility notes is published at <https://up201905892.github.io/DesignSystem/>. See [GitHub Pages setup](./docs/github-pages.md) for how the site is built and published.
 
-## Porque está desenhado assim
+[Live example](https://up201905892.github.io/DesignSystem/example/): a small app built only with these components, published in the same site.
 
-- **Gates explícitos:** cada agente verifica a condição de entrada e devolve "BLOQUEADO" se não estiver cumprida. Nenhuma fase é saltada.
-- **Separação de papéis:** quem desenvolve não aprova, quem testa não corrige código de produção. É o que dá valor ao "Aprovado".
-- **Só tu aprovas o plano**, num ficheiro que os agentes não conseguem editar. É a parte de PM do projeto.
-- **Registos que só crescem:** o histórico mostra o caminho completo, incluindo reprovações. É material para entrevistas.
-- **Paragem segura:** uma tarefa reprovada 3 vezes, ou com uma violação das regras, fica parada à espera de decisão em vez de entrar em ciclo.
+## Accessibility
+
+The target is WCAG 2.1 level AA. The conformance page lists, component by component, the ARIA attributes, keyboard keys and checks: [Accessibility conformance](./apps/docs/src/accessibility.mdx). It states what was verified; it is not an external audit.
+
+## How this project is built
+
+The work follows four phases, each recorded in a file in [`docs/workflow/`](./docs/workflow/):
+
+1. **Planning** ([`01-planeamento.md`](./docs/workflow/01-planeamento.md)): every task has an ID (`DS-001`, `DS-002`, ...) and a state. Only the maintainer approves the plan.
+2. **Development** ([`02-desenvolvimento.md`](./docs/workflow/02-desenvolvimento.md)): a task is implemented only if it is planned and its dependencies are done.
+3. **Testing** ([`03-testing.md`](./docs/workflow/03-testing.md)): a separate agent verifies every acceptance criterion; a failed task goes back to development.
+4. **Concluded** ([`04-concluded.md`](./docs/workflow/04-concluded.md)): a task is closed only after a passing test report.
+
+Four Claude Code agents (planner, developer, tester, finaliser) work in these phases, and a daily cycle on GitHub Actions runs them on the `develop` branch. The rules and the setup of this workflow are in [the workflow kit guide](./docs/workflow-kit.md); the daily summaries are in [`registo-diario.md`](./docs/workflow/registo-diario.md). The records are written in Portuguese and only grow: nothing is deleted.
+
+## License
+
+[MIT](./LICENSE).
+
+## Credits
+
+- [Lucide](https://lucide.dev) for the icons (ISC licence).
+- [Radix UI](https://www.radix-ui.com) for the accessible behaviour of the primitives.

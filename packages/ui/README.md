@@ -17,6 +17,12 @@ import { Button } from '@up201905892/ui';
 <Button>Save</Button>;
 ```
 
+Import the stylesheet once, at the root of your application. It contains the tokens for the light and dark themes (set `data-theme="dark"` on `<html>`) and the styles of every component.
+
+## API
+
+Components share one API: `variant`, `size`, `asChild`, `className`, a `ref` to the root element and, where it applies, `value` / `defaultValue`. The props of each component are documented in Storybook; run `pnpm storybook` from the repository root. The accessibility behaviour of each component is in `apps/docs/src/accessibility.mdx` of the repository.
+
 ## Bundle size
 
 `pnpm build && pnpm size` (from the repository root) measures, with [size-limit](https://github.com/ai/size-limit), what each export of `dist/index.js` costs and exits with a non-zero code if a limit is exceeded.
@@ -35,3 +41,7 @@ Every component follows the same checklist. `src/VisuallyHidden/` is the referen
 - **C4 Accessibility.** A unit test with `expectNoA11yViolations` from `test/a11y.ts`; every story passes `pnpm test:a11y`, including `DarkTheme`; contrast and focus visibility in both themes; keyboard patterns follow the WAI-ARIA APG.
 - **C5 Stories.** One story per variant and state, plus a `DarkTheme` story, with `tags: ['autodocs']` and prop descriptions in JSDoc.
 - **C6 Changeset.** Any task that changes the behaviour of a published package adds a file in `.changeset/` (run `pnpm changeset`). Use `patch` for fixes, `minor` for backwards-compatible additions and `major` for breaking changes. See `.changeset/README.md`.
+
+## License
+
+MIT, see the `LICENSE` file in this package.

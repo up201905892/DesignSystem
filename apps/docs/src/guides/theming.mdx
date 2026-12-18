@@ -1,0 +1,100 @@
+import { Meta, Source } from '@storybook/blocks';
+import { ForestThemeDemo } from '../snippets/guides/forest-theme-demo';
+import { DarkSection } from '../snippets/guides/section-theme';
+import forestThemeSource from '../snippets/guides/forest-theme.css?raw';
+import forestDemoSource from '../snippets/guides/forest-theme-demo.tsx?raw';
+import sectionThemeSource from '../snippets/guides/section-theme.tsx?raw';
+import themePanelSource from '../snippets/guides/theme-panel.css?raw';
+import themeSource from '../snippets/guides/theme.ts?raw';
+import themeInitSource from '../snippets/guides/theme-init.ts?raw';
+import themeToggleSource from '../snippets/guides/theme-toggle-button.tsx?raw';
+
+<Meta title="Guides/Theming" />
+
+# Theming
+
+Every colour in the library is a semantic token such as `--ds-color-bg-surface` or `--ds-color-accent-default`. A theme is a set of values for those tokens. The library ships a light and a dark theme, and you can add your own.
+
+## How themes are resolved
+
+The stylesheet defines the tokens in three places:
+
+| Selector                                         | Result                                                                    |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| `:root` and `[data-theme="light"]`               | The light theme. It is the default.                                       |
+| `[data-theme="dark"]`                            | The dark theme.                                                           |
+| `@media (prefers-color-scheme: dark)` on `:root` | The dark theme, only when `<html>` has no `data-theme="light"` attribute. |
+
+In practice:
+
+- With no `data-theme` on `<html>`, the page follows the operating system setting (light or dark), with no JavaScript.
+- `data-theme="light"` or `data-theme="dark"` on `<html>` forces that theme, whatever the operating system says.
+- `data-theme` also works on any other element, and then it only applies to that element and everything inside it (see "A theme on only part of the page").
+
+`data-theme` only changes the values of the tokens. The element that sets it has to use them, for example `background-color: var(--ds-color-bg-canvas)` and `color: var(--ds-color-text-default)`.
+
+## A toggle that remembers the choice
+
+The toggle sets `data-theme` on `<html>` and saves the choice in `localStorage`. The first helper file decides the logic; the button only calls it.
+
+<Source language="ts" dark code={themeSource} />
+
+<Source language="tsx" dark code={themeToggleSource} />
+
+Things worth copying from this example:
+
+- The button has a name that never changes ("Dark theme") and `aria-pressed` says whether it is on. Changing the name as well would announce the state twice.
+- It is an `IconButton`, so it works with Tab, Enter and Space and shows the focus ring.
+- It reads the real theme after mounting, so the HTML rendered on a server is the same as the first render in the browser.
+- If `localStorage` is blocked, the theme still changes for the current visit.
+
+The `Guides/Examples` stories run this example in a browser: a click, Enter and Space each change `data-theme` and the saved value.
+
+## Avoid the flash of the wrong theme
+
+If you only apply the saved theme in React, the page first shows the default theme and then switches. To avoid it, set the attribute with a small script in the `<head>`, before the first paint.
+
+<Source language="html" dark code={`<head>\n  <script>\n${themeInitSource}  </script>\n</head>`} />
+
+The script only sets `data-theme` when there is a saved choice. When there is none, the operating system fallback of the stylesheet already shows the right theme with no script. Use the same key (`ds-theme`) in the script and in the toggle.
+
+A strict Content Security Policy blocks inline scripts. Add a `nonce` to the tag or allow its hash. In a framework that renders `<html>` on the server, also mark that element so the framework does not warn about the attribute added by the script (in React frameworks, `suppressHydrationWarning` on `<html>`).
+
+## Create your own theme
+
+A custom theme redefines the semantic tokens and points them to the palette (`--ds-color-success-700`, `--ds-color-neutral-50`, and so on), so you never write a colour by hand. This theme, called "forest", swaps the blue accent for green:
+
+<Source language="css" dark code={forestThemeSource} />
+
+Rules to follow:
+
+- Use a selector with the same reach as the built-in themes. `:root[data-theme='forest']` covers `<html>`; `[data-theme='forest']` covers sections. The first one is needed because the dark fallback of the library would win over a plain attribute selector on `<html>` when the operating system is dark.
+- Redefine every colour that components use, as the example does. A token you leave out is inherited from the nearest ancestor, which can be the dark theme.
+- Keep the contrast: text at least 4.5:1 against its background, and borders of controls and the focus ring at least 3:1. The example uses `success-700` (`#15803d`), which has 5.0:1 against white text.
+- Load the file after `@up201905892/ui/styles.css`.
+
+This is the theme applied to a section, rendered with the real components:
+
+<ForestThemeDemo />
+
+<Source language="tsx" dark code={forestDemoSource} />
+
+The panel around it comes from this small file, shared with the next example:
+
+<Source language="css" dark code={themePanelSource} />
+
+## A theme on only part of the page
+
+Put `data-theme` on any element. Here the page keeps its theme and only the section is dark; `data-theme="light"` inside a dark page works the same way.
+
+<DarkSection />
+
+<Source language="tsx" dark code={sectionThemeSource} />
+
+Portals (dialogs, menus, tooltips) are rendered at the end of `<body>`, outside the section, so they use the theme of the page, not the theme of the section that opened them. Keep this in mind before you theme a section that contains a dialog or a menu.
+
+## Next steps
+
+- [Styling](?path=/docs/guides-styling--docs): classes, `data-*` attributes, tokens and what is public API.
+- [Getting started](?path=/docs/getting-started--docs): installation and the first component.
+- [Theme](?path=/story/foundations-theme--default): how the two built-in themes look.

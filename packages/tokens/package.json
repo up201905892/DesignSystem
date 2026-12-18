@@ -1,6 +1,6 @@
 {
   "name": "@up201905892/tokens",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Design tokens (CSS variables and typed object) for the design system, with light and dark themes.",
   "license": "MIT",
   "author": "up201905892",
@@ -9,7 +9,7 @@
     "url": "git+https://github.com/up201905892/DesignSystem.git",
     "directory": "packages/tokens"
   },
-  "homepage": "https://github.com/up201905892/DesignSystem#readme",
+  "homepage": "https://up201905892.github.io/DesignSystem/",
   "keywords": [
     "design-system",
     "design-tokens",
@@ -28,9 +28,14 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./tokens.css": "./dist/tokens.css",
     "./themes.css": "./dist/themes.css",

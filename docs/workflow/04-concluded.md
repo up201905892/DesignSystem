@@ -467,11 +467,129 @@ Modelo de entrada:
 - **Documentação:** causa e hipóteses (a) a (e) em `02-desenvolvimento.md` e JSDoc do helper; stories e props não aplicáveis. Sem `TODO` na tarefa.
 - **Lições:** a causa do incidente de 2026-11-06 continua desconhecida; a aprovação assenta na mitigação prevista no critério, e o caso fica em observação (se voltar, registar `violations`, `incomplete` e `inapplicable` no momento da falha). Sugestão do programador, ainda sem tarefa: o helper avisar ou falhar quando o `container` ou um ascendente for `aria-hidden`, `inert` ou `display: none` (falso verde medido); fica para o planeador propor.
 
+### DS-038 · Limite de tamanho de bundle (< 5 kB gzip por componente) — concluída a 2026-11-26
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-11-26), commit 70719b2 (HEAD testado; o código de produção medido e testado é 7fb6f17, que contém DS-051 a DS-057 e DS-060); sem commits de código de produção depois do commit testado (70719b2 é só documentação)
+- **Iterações de desenvolvimento:** 2
+- **Entregue:** `pnpm size` mede, com `size-limit`, cada um dos 70 exports de `@up201905892/ui` (limite 5 kB gzip; o maior, `DataTable`, mede 3,38 kB), `dist/styles.css` (limite 15 kB, mede 8,66 kB) e a biblioteca inteira (informativo), e falha com código 1 se um limite for ultrapassado; testes garantem que um export novo não fica sem limite e que `import { Button }` não arrasta `@radix-ui/react-dialog`.
+- **Changeset:** não aplicável (tarefa de infraestrutura: só devDependencies, script `size`, configuração e testes em `packages/ui`; o código publicado não muda)
+- **Documentação:** secção "Bundle size" em `packages/ui/README.md` (método, limites e entradas); stories e props não aplicáveis (sem componente novo). Sem `TODO` na tarefa.
+- **Lições:** Stack e Badge continuam a incluir `@radix-ui/react-slot` por `asChild` (desvio da DS-060, aceite). O tree-shaking depende de o consumidor usar um bundler com tree-shaking; a DS-039 valida com um projeto consumidor. O passo `pnpm size` já está no `ci.yml` (pedido ao João fechado). DS-039 e DS-041 deixam de depender desta tarefa.
+
+### DS-039 · Verificação do pacote: `pnpm pack`, publint e projeto consumidor — concluída a 2026-11-26
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-11-26), commit 2dbde8c (código de produção em f223b83)
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `pnpm verify:package` constrói, empacota os três pacotes e prova, com publint, attw e um projeto consumidor fora do workspace (ESM, CJS, tipos strict, SSR e `styles.css`), que os tarballs instalam e funcionam; os tipos CJS de `tokens` e `icons` ficaram corrigidos.
+- **Changeset:** `.changeset/ds-039-cjs-types-tokens-icons.md` (patch para `@up201905892/tokens` e `@up201905892/icons`; o `ui` não muda)
+- **Documentação:** stories não aplicáveis (sem componente); o comando e o guia de publicação ficam documentados na DS-041 e nos README da DS-046. Sem `TODO` na tarefa.
+- **Lições:** a condição `source` do `icons` ficou só no monorepo (`publishConfig.exports` retira-a do tarball). `verify:package` precisa de rede e não está no CI (fora de âmbito). Resíduo inofensivo do testador em `/tmp/qa-ds039/`.
+
+### DS-062 · Helper de axe: falhar quando o alvo ou um ascendente está escondido — concluída a 2026-11-26
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-11-26), commit 2a70142 (código de produção em d015bf2); depois dele só há testes (fd97595) e documentação, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `expectNoA11yViolations` verifica, dentro da fila de serialização e antes do axe, se o alvo ou um ascendente está escondido (`aria-hidden="true"`, `inert`, `hidden`, `display: none`) e rejeita com mensagem que indica motivo, elemento e se é alvo ou ascendente; fim do falso verde da DS-059. Assinatura inalterada.
+- **Changeset:** não aplicável (só o helper de teste em `packages/ui/test`, que não é publicado)
+- **Documentação:** JSDoc do helper reescrito (verificação, quatro motivos e o que fazer); stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** o testador acrescentou 4 casos (`inert`, `hidden` e `display: none` no alvo; `display: none` por folha de estilo) e repetiu a prova negativa (12 falhas em 19 sem a verificação). Nenhuma violação real nova encontrada. Sem sugestões novas para o planeador.
+
+### DS-042 · Página "Getting started" no Storybook — concluída a 2026-12-15
+
+- **Relatório de testes que aprovou:** Relatório 4 (2026-12-15), commit 424e254; depois dele só há documentação do fluxo (e216215, 4de6386), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 3 (reprovada nos relatórios 2 e 3 por contraste dos comentários dos blocos de código e das ligações)
+- **Entregue:** `apps/docs/src/getting-started.mdx` é a página inicial do Storybook (em inglês, primeira por `storySort`): instalação com pnpm, npm e yarn, estilos, primeiro `Button` renderizado, tema escuro, ícones, TypeScript e ligações; exemplos em `apps/docs/src/snippets/` verificados pelo `typecheck`. `apps/docs/.storybook/docs.css` garante contraste mínimo de 4,5:1 nos comentários dos blocos de código e nas ligações (sublinhadas), com tokens.
+- **Changeset:** não aplicável (só `apps/docs`, que é privado e está em `ignore` no Changesets; nenhum pacote publicado muda)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (página MDX, sem componente). Sem `TODO` na tarefa (os únicos `TODO` em `apps/docs/src` são expressões de testes que proíbem conteúdo provisório).
+- **Lições:** o `pnpm test:a11y` não cobre páginas só de docs, por isso o axe sobre a página inteira tem de ser feito em browser. A ligação para "Accessibility/Conformance" fica para a DS-061 (já `Planeado`). Anotado pelo testador, fora de âmbito: os botões "Copy" dos blocos de código não mostram contorno de focus. Sem sugestões novas para o planeador além desta nota.
+
+### DS-040 · Auditoria final de acessibilidade (WCAG 2.1 AA) — concluída a 2026-12-15
+
+- **Relatório de testes que aprovou:** Relatório 5 (2026-12-15), commit da36756; depois dele só há documentação do fluxo (2ee6275, 648a1e8), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 2 (reprovada no relatório 4: as tabelas da página de conformidade não renderizavam como `<table>` por falta de `remark-gfm`)
+- **Entregue:** página "Accessibility/Conformance" (`apps/docs/src/accessibility.mdx`) com uma linha por export (26 linhas, 6 colunas) e tabelas com região de scroll focável e navegável por teclado a 320px; testes de teclado em falta, `pnpm test:a11y:reflow` e `pnpm test:a11y:sizes` (32/40/48px e alvos de 24px); verificação de movimento; revisão visual do DataTable (a) a (d) e teclado manual de Select, Dialog, DropdownMenu, Popover, Tooltip e DataTable, nos dois temas, sem defeitos.
+- **Changeset:** `.changeset/ds-040-sort-button-target.md` (patch para `@up201905892/ui`: o botão de ordenação do cabeçalho de `Table` tem pelo menos 24px de altura); a segunda iteração só toca em `apps/docs` (privado) e não precisa de changeset.
+- **Documentação:** a própria tarefa é documentação (página de conformidade com ARIA, padrão do APG, teclas, WCAG, verificação, exceções e limitações conhecidas); stories e props não aplicáveis (sem componente novo). Sem `TODO` na tarefa (os únicos em `apps/docs/src` são expressões de testes).
+- **Lições:** a prova negativa das alturas não foi repetida pelo testador (exigiria alterar código de produção); fica com o registo do programador, aceite sem falha. O `pnpm test:a11y` corre stories isoladas e não cobre páginas `docs`. Sugestões para o planeador (relatório 5, notas do testador):
+  1. `Getting started` a 320px: axe `scrollable-region-focusable` (6 nós) nos blocos de código `<Source>` do Storybook; tarefa possível para tornar focáveis (ou evitar o scroll dos) blocos de código das páginas de docs, se o João quiser reflow nas páginas de docs (o critério da DS-040 cobre as stories e a página de conformidade). Anterior a esta tarefa.
+  2. Páginas `docs` de componentes (`Button`, `Table`, `DataTable`, `Icons`): scroll horizontal a 320px e violações axe do chrome do Storybook (`aria-allowed-attr`, `button-name`, `nested-interactive` nos controlos `ArgTypes`) que o `pnpm test:a11y` não cobre; tarefa possível para auditar as páginas `docs`, se o João quiser.
+  3. Melhoria menor: `aria-label="Table"` genérico na região de scroll da página de conformidade (só há uma tabela real).
+  Relacionado: a DS-061 (já `Planeado`) passa a poder ser desenvolvida, com a DS-042 e a DS-040 `Concluído`.
+
+### DS-041 · Preparação da versão 1.0.0 e guia de publicação manual — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit ec53184; depois dele só há documentação do fluxo (188fe43, 3e396b8), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** versão 1.0.0 nos três pacotes (`@up201905892/tokens`, `icons`, `ui`) via changeset `major` e `pnpm version-packages`, com `CHANGELOG.md` gerado em cada um; `docs/publishing.md` (em inglês) com os nove passos manuais do João, recomendação de publicar só depois da fase Documentação e secção "Releasing later versions"; teste `packages/ui/src/release-version.test.ts` (versão única e primeira entrada do changelog).
+- **Changeset:** não aplicável como novo ficheiro: a própria tarefa consumiu o changeset `major` (versão 1.0.0) com `version-packages`; não restam changesets pendentes
+- **Documentação:** o guia de publicação é o entregável; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** `pnpm changeset status` sai com código 1 enquanto o `develop` não for fundido no `main` (compara com `main`); deve passar a 0 depois do merge. Nada foi publicado nem enviado (push); os passos 4 a 6 do guia são do João. Sugestões para o planeador (notas do testador): (1) os `CHANGELOG.md` de `tokens` e `icons` repetem o texto "First release" que descreve também os componentes (cosmético, vem do changeset único); (2) o passo 2 do guia usa `git checkout main`, que é para o João e não para os agentes.
+
+### DS-043 · Guias de temas e de personalização de estilos — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit 16b3d0f; depois dele só há documentação do fluxo (0b46ba3, ab641db), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** páginas "Guides/Theming" (`theming.mdx`) e "Guides/Styling" (`styling.mdx`) com snippets verificados pelo typecheck e Stylelint em `apps/docs/src/snippets/guides/`, exemplos renderizados (alternância de tema, tema "forest", tema numa secção, `TeamCard`), ligações a partir de "Getting started" e entre si; `guides.test.ts` e `guides.stories.tsx` (claro e escuro; 0 violações axe e contraste AA).
+- **Changeset:** não aplicável (só `apps/docs`, pacote privado; nenhum pacote publicado alterado)
+- **Documentação:** a própria tarefa é documentação; stories e props de componente não aplicáveis. Sem `TODO` na tarefa (o único em `guides.test.ts` é uma expressão de teste).
+- **Lições:** duas "Decisões para o João" do programador ficam por decidir (política de API pública; alteração a `stylelint.config.js` e ao script `lint`). Ao recarregar a story `Theme toggle` o `play` volta a alternar, pelo que a persistência só se vê nos testes unitários.
+
+### DS-046 · README do repositório e dos pacotes — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit 0c7cead; depois dele só há o teste acrescentado pelo testador (85115a9, `readme-content.test.ts`) e documentação do fluxo, sem alterações de código de produção
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `README.md` da raiz reescrito em inglês (conteúdo, instalação e exemplo, pacotes, componentes por fase, comandos, "Accessibility", "How this project is built", "License", "Credits"); o README anterior foi preservado em `docs/workflow-kit.md`; READMEs de `ui`, `tokens` e `icons` com instalação, utilização, API/documentação e licença; testes `readme.test.ts` e `readme-content.test.ts` (30 testes).
+- **Changeset:** `.changeset/ds-046-readmes.md` (patch para `@up201905892/ui`, `tokens` e `icons`: READMEs novos nos tarballs; o programador não o criou, acrescentado pelo finalizador)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** sem ligações para npm nem Storybook publicado (decisão do programador, a rever pelo João). Sugestão para o planeador: quando a DS-047 estiver `Concluído`, trocar as referências a `pnpm storybook` nos READMEs dos pacotes pela ligação para o Storybook publicado.
+
+### DS-047 · Storybook no GitHub Pages: build estático e proposta de workflow — concluída a 2026-12-16
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-16), commit 22e0720; depois dele só há registos de fluxo (87acb38, 5604431), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `pnpm build:pages`, `pnpm preview:pages` e `pnpm test:pages` (scripts em `apps/docs/scripts/`, caminhos relativos, `.nojekyll`, nome do repositório lido de `repository`); `docs/github-pages.md` com o workflow proposto `pages.yml`, passos do João e URL esperado; secção "Documentation" no `README.md` e `homepage` dos três pacotes; `pages.test.ts` (27 testes).
+- **Changeset:** `.changeset/ds-047-homepage.md` (patch para `@up201905892/ui`, `tokens` e `icons`: campo `homepage`)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** o João tem de copiar o workflow para `.github/workflows/pages.yml` e ativar o Pages (origem "GitHub Actions"); a ligação do README só funciona depois disso. Sugestão para o planeador: com a DS-047 `Concluído`, trocar nos READMEs dos pacotes as referências a `pnpm storybook` pela ligação publicada. `PAGES_SERVE_ROOT` fica no script de produção só para a prova negativa.
+
+### DS-048 · App de exemplo no GitHub Pages (subpasta `example/`) — concluída a 2026-12-17
+
+- **Relatório de testes que aprovou:** Relatório 2 (2026-12-17), commit febf881; depois dele só há registos de fluxo (9f12488, 9a3793d), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 2 (o relatório 1 reprovou a ligação "Live example" de "Getting started", corrigida com uma âncora `target="_top"`)
+- **Entregue:** `base: './'` em `apps/example/vite.config.ts`; `copy-example.mjs` (Node puro) chamado por `pnpm build:pages`, que passa a incluir a app em `storybook-static/example/`; `pnpm test:pages` cobre a app (Overview, Tasks, tema, sem 404); ligação "Live example" no `README.md`, em "Getting started" e secção "Example app" em `docs/github-pages.md`; testes em `pages.test.ts` (177 casos em docs).
+- **Changeset:** não aplicável (só `apps/docs`, `apps/example`, README e documentação; nenhum pacote publicado alterado)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** o `pages.yml` da DS-047, se já copiado pelo João, não precisa de mudanças (o artefacto passa a incluir `example/`). `pnpm test:a11y` apaga `example/` de `storybook-static`; voltar a correr `pnpm build:pages`. Sugestão para o planeador (já registada pelo programador): `test-pages.mjs` clicar em "Live example" a partir de "Getting started"; hoje só o teste estático protege a ligação.
+
+### DS-049 · Referência técnica e apresentação do projeto (versão inicial) — concluída a 2026-12-17
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-17), commit 34e39e4; depois dele só há registos de fluxo (5c63af4, 6c0c4fe), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `docs/technical-reference.md` (379 ficheiros, 801 referências `path:line`, todas verificadas) e `docs/project-overview.md` (apresentação para não técnicos, 25 componentes do MVP mais DataTable e VisuallyHidden, todos `Ready`), ambos em inglês.
+- **Changeset:** não aplicável (só documentação em `docs/`; nenhum pacote publicado alterado)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** a regra de manutenção dos dois documentos ainda não está em `.claude/agents/finalizador.md` (fora de âmbito da tarefa; pedido ao João no registo diário). Até ser acrescentada, os documentos não são atualizados ao fechar tarefas e desatualizam-se (os números de linha mudam a cada alteração de código).
+
+### DS-061 · "Getting started": ligação para "Accessibility/Conformance" — concluída a 2026-12-18
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-18), commit c9fd742; depois dele só há registos de fluxo (819ff97, b11db3c), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** entrada "Accessibility conformance" na secção "Next steps" de `apps/docs/src/getting-started.mdx`, apontando para `?path=/docs/accessibility-conformance--docs`; o teste condicional de `getting-started.test.ts` passou a "links to the accessibility conformance page" (ficheiro, `Meta title`, id derivado e destino da ligação). Verificado em browser (clique e Enter, nos dois temas).
+- **Changeset:** não aplicável (só `apps/docs`, que é privado)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (página MDX, sem componente). Sem `TODO` na tarefa (o único em `getting-started.test.ts` é uma expressão de teste).
+- **Lições:** o registo do programador não tem o hash (modo autónomo); o testador usou o fornecido pelo orquestrador. Sem sugestões novas para o planeador.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
 - Formulários concluídos — 2026-10-16 (DS-010 a DS-018)
 - Overlays e feedback concluídos — 2026-10-23 (DS-019 a DS-027)
 - Layout e dados concluídos — 2026-10-28 (DS-028 a DS-035; as tarefas de seguimento DS-053, DS-055 e DS-057 continuam como Proposta, tal como nas fases anteriores)
+
+- Fundações: com a DS-062 todas as tarefas da fase estão `Concluído`; o marco já tinha sido registado a 2026-10-13 (DS-001 a DS-009), por isso não há marco novo.
+
+- Publicação concluída — 2026-12-16 (DS-036 a DS-041 e DS-060; a publicação efetiva no npm continua a ser um passo manual do João, descrito em `docs/publishing.md`)
+
+- Documentação concluída — 2026-12-18 (DS-042 a DS-049 e DS-061; as tarefas de seguimento DS-063 a DS-065 e DS-067 a DS-069 continuam como Proposta, tal como nas fases anteriores)
 
 <!-- O finalizador regista aqui quando uma fase do MVP fica toda Concluído (ex.: "Fundações concluídas — 2026-10-30"). -->

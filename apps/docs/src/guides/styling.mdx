@@ -1,0 +1,90 @@
+import { Meta, Source } from '@storybook/blocks';
+import { TeamCard } from '../snippets/guides/team-card';
+import '../snippets/guides/theme-panel.css';
+import teamCardCssSource from '../snippets/guides/team-card.css?raw';
+import teamCardSource from '../snippets/guides/team-card.tsx?raw';
+import tokensTypescriptSource from '../snippets/guides/tokens-in-typescript.tsx?raw';
+
+<Meta title="Guides/Styling" />
+
+# Styling
+
+The library is styled with plain CSS and design tokens. There is no CSS-in-JS runtime and no build plugin: you import one stylesheet and style on top of it with the tools of CSS.
+
+## Classes and data attributes
+
+Every component has a root class that starts with `ds-` and is named after the component: `ds-button`, `ds-card`, `ds-alert`. Variants, sizes and states are not classes. They are `data-*` attributes on the same element, and they mirror the props:
+
+| Prop or state         | Attribute on the root           | Example selector                       |
+| --------------------- | ------------------------------- | -------------------------------------- |
+| `variant="secondary"` | `data-variant="secondary"`      | `.ds-button[data-variant='secondary']` |
+| `size="sm"`           | `data-size="sm"`                | `.ds-button[data-size='sm']`           |
+| `disabled`, `loading` | `data-disabled`, `data-loading` | `.ds-button[data-loading]`             |
+
+The `data-*` attributes of each component are the ones its props describe. Components built on Radix also expose `data-state` (for example `open` and `closed`).
+
+Your own classes should not start with `ds-`, so they are never confused with the library's.
+
+## Customise a component
+
+### With a className
+
+Every component accepts `className`. It is added to the library's classes, never in place of them, so you keep the base styles and add yours.
+
+Import your CSS after `@up201905892/ui/styles.css`. The library's rules use one class, so a one-class rule of yours that comes later wins. Use the `data-*` attributes (or one more class) when you need more specificity. Do not use `!important`.
+
+<Source language="tsx" dark code={teamCardSource} />
+
+### With CSS variables
+
+Components read semantic tokens, so the cleanest way to change one is to redefine those tokens inside your class. The change applies to that component and what is inside it, and nowhere else:
+
+<Source language="css" dark code={teamCardCssSource} />
+
+This is the result, in a section with a light theme:
+
+<div data-theme="light" className="theme-panel">
+  <TeamCard />
+</div>
+
+The same card works in the dark theme because its colours are tokens: the accent and surface values change with the theme.
+
+## Use the tokens
+
+### In CSS
+
+Every token is a CSS custom property with the `--ds-` prefix: colours (`--ds-color-*`), spacing (`--ds-space-*`), radii (`--ds-radius-*`), borders, typography, shadows and motion. Use `var()` and never a literal value. The `.team-note` rule above does this, and so does every stylesheet of the library. Colours and shadows come in two kinds:
+
+- **Semantic** tokens (`--ds-color-text-default`, `--ds-color-accent-default`, `--ds-shadow-raised`). They change with the theme. Use these for anything the user sees.
+- **Primitive** tokens (`--ds-color-primary-600`, `--ds-color-neutral-100`). They are the palette and never change. Use them to build a theme, not to style components.
+
+The [Colors](?path=/story/foundations-colors--colors) and [Scales](?path=/story/foundations-scales--spacing) pages list all of them.
+
+### In TypeScript
+
+Install `@up201905892/tokens` to get the tokens as a typed object. Use it for values that do not change with the theme, and `var(--ds-...)` strings for the ones that do:
+
+<Source language="tsx" dark code={tokensTypescriptSource} />
+
+## What is public API
+
+You can rely on these, and a change to any of them is a breaking change announced in the changelog:
+
+- Component names, props and their types, including `variant`, `size`, `asChild` and `className`.
+- The root class of each component (`ds-button`, `ds-card`, …).
+- The `data-*` attributes that mirror props and states (`data-variant`, `data-size`, `data-disabled`, `data-loading`, `data-state`).
+- The token names (`--ds-*`) and the `tokens` object. Values can be tuned in a release, for example to keep the contrast; the names stay.
+
+These can change in any release without notice:
+
+- The internal DOM structure: wrapper elements, the order of children and how many there are. A selector such as `.ds-card > div > p` can break.
+- Classes of inner parts (`ds-spinner__arc`, `ds-alert-icon`), which are not the root class.
+- The CSS variables that components define for themselves (`--ds-alert-bg`, `--ds-spinner-size`). Redefine semantic tokens instead.
+- The order, specificity and exact selectors of the library's rules, and the names of its keyframes.
+
+If you need something that is only reachable through an internal part, open an issue so it can become a prop or a documented attribute.
+
+## Next steps
+
+- [Theming](?path=/docs/guides-theming--docs): themes, the toggle and custom themes.
+- [Getting started](?path=/docs/getting-started--docs): installation and the first component.

@@ -1,6 +1,6 @@
 {
   "name": "@up201905892/icons",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "React icon components for the design system, generated from a subset of Lucide.",
   "license": "MIT",
   "author": "up201905892",
@@ -9,7 +9,7 @@
     "url": "git+https://github.com/up201905892/DesignSystem.git",
     "directory": "packages/icons"
   },
-  "homepage": "https://github.com/up201905892/DesignSystem#readme",
+  "homepage": "https://up201905892.github.io/DesignSystem/",
   "keywords": [
     "design-system",
     "icons",
@@ -18,7 +18,20 @@
     "lucide"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "exports": {
+      ".": {
+        "import": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.js"
+        },
+        "require": {
+          "types": "./dist/index.d.cts",
+          "default": "./dist/index.cjs"
+        }
+      },
+      "./package.json": "./package.json"
+    }
   },
   "type": "module",
   "sideEffects": false,
@@ -28,9 +41,14 @@
   "exports": {
     ".": {
       "source": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./package.json": "./package.json"
   },

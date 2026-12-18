@@ -1,0 +1,10 @@
+/*
+ * data-theme only changes the values of the tokens. The element that sets it also has to use them,
+ * so the section gets its own background, text colour and spacing.
+ */
+.theme-panel {
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-color-bg-canvas);
+  color: var(--ds-color-text-default);
+}
