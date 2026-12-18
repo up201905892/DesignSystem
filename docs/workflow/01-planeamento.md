@@ -68,7 +68,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-058 | Páginas de fundações no Storybook: sombras semânticas e larguras de borda por token | Fundações | Baixa | DS-006, DS-052, DS-053 | Concluído |
 | DS-059 | Helper de axe: causa e estabilização do teste intermitente "fails for an img without alt" | Fundações | Média | DS-009 | Concluído |
 | DS-060 | Build tree-shakeable de `@up201905892/ui` | Publicação | Alta | DS-036, DS-010 a DS-035, DS-051 a DS-057 | Concluído |
-| DS-061 | "Getting started": ligação para "Accessibility/Conformance" | Documentação | Média | DS-040, DS-042 | Aprovado |
+| DS-061 | "Getting started": ligação para "Accessibility/Conformance" | Documentação | Média | DS-040, DS-042 | Concluído |
 | DS-062 | Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`) | Fundações | Média | DS-059 | Concluído |
 | DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Proposta |
 | DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Proposta |
@@ -2477,6 +2477,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-18 · programador · Em desenvolvimento → Pronto para teste · sem commit (modo autónomo; o orquestrador faz o commit)
 - 2026-12-18 · testador · Pronto para teste → Em teste · início do relatório 1 (commit c9fd742)
 - 2026-12-18 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md: todas as verificações verdes, critérios verificados, zero falhas
+- 2026-12-18 · finalizador · Aprovado → Concluído · relatório 1 aprovado (commit testado c9fd742); sem commits de código de produção depois dele; changeset não aplicável (`apps/docs` é privado)
 
 ### DS-062 · Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`)
 

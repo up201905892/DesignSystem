@@ -570,6 +570,15 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** a regra de manutenção dos dois documentos ainda não está em `.claude/agents/finalizador.md` (fora de âmbito da tarefa; pedido ao João no registo diário). Até ser acrescentada, os documentos não são atualizados ao fechar tarefas e desatualizam-se (os números de linha mudam a cada alteração de código).
 
+### DS-061 · "Getting started": ligação para "Accessibility/Conformance" — concluída a 2026-12-18
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-18), commit c9fd742; depois dele só há registos de fluxo (819ff97, b11db3c), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** entrada "Accessibility conformance" na secção "Next steps" de `apps/docs/src/getting-started.mdx`, apontando para `?path=/docs/accessibility-conformance--docs`; o teste condicional de `getting-started.test.ts` passou a "links to the accessibility conformance page" (ficheiro, `Meta title`, id derivado e destino da ligação). Verificado em browser (clique e Enter, nos dois temas).
+- **Changeset:** não aplicável (só `apps/docs`, que é privado)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (página MDX, sem componente). Sem `TODO` na tarefa (o único em `getting-started.test.ts` é uma expressão de teste).
+- **Lições:** o registo do programador não tem o hash (modo autónomo); o testador usou o fornecido pelo orquestrador. Sem sugestões novas para o planeador.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
@@ -580,5 +589,7 @@ Modelo de entrada:
 - Fundações: com a DS-062 todas as tarefas da fase estão `Concluído`; o marco já tinha sido registado a 2026-10-13 (DS-001 a DS-009), por isso não há marco novo.
 
 - Publicação concluída — 2026-12-16 (DS-036 a DS-041 e DS-060; a publicação efetiva no npm continua a ser um passo manual do João, descrito em `docs/publishing.md`)
+
+- Documentação concluída — 2026-12-18 (DS-042 a DS-049 e DS-061; as tarefas de seguimento DS-063 a DS-065 e DS-067 a DS-069 continuam como Proposta, tal como nas fases anteriores)
 
 <!-- O finalizador regista aqui quando uma fase do MVP fica toda Concluído (ex.: "Fundações concluídas — 2026-10-30"). -->
