@@ -2,6 +2,19 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-18
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-063 a DS-069 (7 propostas). A DS-061 era a última tarefa `Planeado`; sem aprovações o ciclo fica sem trabalho amanhã. Não propus mais tarefas para não aumentar a pilha de propostas por aprovar.
+  2. Continuam pendentes os pedidos de ontem: regra no `.claude/agents/finalizador.md` para manter `docs/technical-reference.md` e `docs/project-overview.md` (e `pnpm check:reference` depois da DS-068); `pages.yml` (DS-047); `pnpm test:a11y:docs` e `pnpm check:reference` no `ci.yml` quando existirem; decisões de 2026-12-16 (política de API pública da DS-043, Stylelint, notas cosméticas).
+- **Concluídas:** DS-061 (ligação "Getting started" → "Accessibility/Conformance"). Fase Documentação fechada, exceto as propostas.
+- **Testadas:** DS-061 aprovada à 1.ª (lint, typecheck, test, test:a11y e build verdes; ligação verificada em browser nos dois temas).
+- **Desenvolvidas:** DS-061 (1 iteração). Sem novas dependências; sem changeset (só `apps/docs`, privado).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento. Os commits foram feitos pelo orquestrador (os agentes não têm `git commit`); o registo de desenvolvimento da DS-061 não tem o hash, que é `c9fd742`.
+- **Próximo passo:** nenhuma tarefa `Planeado`; depende das aprovações.
+
 ## 2026-12-17
 
 - **Decisões para o João:**
