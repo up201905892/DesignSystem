@@ -2584,3 +2584,40 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 3. A referência a "git log --follow" dos dois documentos novos só existirá depois do commit; as secções deles têm `DS-049`.
 
 **Testes adicionados pelo testador:** nenhum (scripts só em `apps/docs/coverage/qa/`, ignorada pelo git).
+
+### DS-061 · "Getting started": ligação para "Accessibility/Conformance" — Relatório 1 — 2026-12-18
+
+- **Commit testado:** c9fd742 (presente no histórico de `develop`, seguido de 819ff97 só com registos; `git status` limpo antes de começar; o registo em `02-desenvolvimento.md` não tem o hash, foi fornecido pelo orquestrador)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` (ESLint, Stylelint, Prettier) | ✔ |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1209, docs 171 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) + teclado em browser | ✔ |
+| Build | `pnpm build` | ✔ |
+| Browser | `apps/docs/coverage/qa/qa61.mjs` (ignorada pelo git) sobre o `storybook-static` | ✔ |
+
+**Critérios de aceitação:**
+- [x] Entrada na secção de ligações, em inglês, no formato das restantes, com destino `?path=/docs/accessibility-conformance--docs` — `git show c9fd742`: uma linha acrescentada, `[Accessibility conformance](...): how each component meets WCAG 2.1 AA.`; no browser o `href` é o esperado e o texto da entrada é o descrito.
+- [x] A frase de apresentação não foi reescrita — o diff só toca numa linha da secção "Next steps" (capturas: texto inicial intacto).
+- [x] `getting-started.test.ts`: o caso passou a "links to the accessibility conformance page", verifica a existência de `accessibility.mdx`, o `Meta title`, o id derivado e a ligação; o ramo condicional foi removido (leitura do ficheiro e do diff; teste verde). O 6 skipped são do `pages.test.ts` (site não construído), sem relação.
+- [x] Ao seguir a ligação abre "Accessibility/Conformance": o id `accessibility-conformance--docs` existe no `index.json` do `storybook-static`; em Chromium, clique e Enter (a ligação focada por teclado) levam a `?path=/docs/accessibility-conformance--docs`, título "Accessibility / Conformance - Docs", h1 "Accessibility conformance", nos temas claro e escuro (o tema escuro mantém-se no URL), sem erros de consola nem de página.
+- [x] Sem erros ortográficos nem conteúdo provisório; o teste de "placeholders" continua verde (leitura da linha).
+- [x] Nenhuma alteração em `packages/` nem em `accessibility.mdx` — `git show --stat c9fd742` só lista `getting-started.mdx` e `getting-started.test.ts`.
+- [x] G1 a G3: sem dependências novas, sem changeset (`apps/docs` privado), commit em inglês com o ID.
+
+**Testes exigidos:**
+- Unitário novo: existe e não é trivial (verifica ficheiro, título, id derivado e destino da ligação). Hierarquia de títulos: teste existente verde; no browser h1 > h2 sem saltos (a ligação nova não acrescenta títulos).
+- Prova negativa: o programador regista-a; o teste verifica o destino exato `](?path=/docs/<id>)` pelo que um destino `--story` falharia (verificado por leitura da asserção; não alterei ficheiros de produção).
+- Acessibilidade: texto da ligação descritivo; focus visível (outline `auto 1px`); `pnpm test:a11y` verde. O programador não o correu, o testador sim.
+- Visual: "Getting started" é a página inicial (a raiz redireciona para `?path=/docs/getting-started--docs`) e a ligação funciona nos dois temas.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. As páginas de docs são brancas nos dois temas (nota da DS-040/relatório 5), logo o contraste da ligação é igual nos dois.
+2. O contorno de foco medido é o `auto` do browser (`rgb(16,16,16)`), visível sobre o fundo branco.
+
+**Testes adicionados pelo testador:** nenhum (script só em `apps/docs/coverage/qa/`, ignorada pelo git).
