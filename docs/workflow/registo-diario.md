@@ -2,6 +2,17 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-22
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-063 a DS-069 (7 propostas, ainda sem aprovação). Não há nenhuma tarefa `Planeado`, por isso o ciclo não tem nada para desenvolver, testar ou fechar enquanto não aprovares.
+  2. Continuam pendentes os pedidos anteriores: regra no `.claude/agents/finalizador.md` para manter `docs/technical-reference.md` e `docs/project-overview.md`; `pages.yml` (DS-047); `pnpm test:a11y:docs` e `pnpm check:reference` no `ci.yml` quando existirem; decisões de 2026-12-16 (política de API pública da DS-043, Stylelint, notas cosméticas).
+- **Concluídas / Testadas / Desenvolvidas:** nenhuma.
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas desde 2026-12-14, já aplicadas).
+- **Propostas novas:** nenhuma, para não aumentar a pilha de propostas por aprovar (7 pendentes).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste; todas as restantes estão `Concluído`. Árvore de trabalho limpa.
+- **Próximo passo:** depende das aprovações.
+
 ## 2026-12-21
 
 - **Decisões para o João:**
