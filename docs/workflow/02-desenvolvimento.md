@@ -1286,3 +1286,18 @@ Modelo de entrada:
 - **Notas para o testador:** a verificação em browser dos dois temas e o clique na ligação ficam para o testador (scripts em `apps/docs/coverage/qa/`, ignorada pelo git).
 - **Decisões para o João:** nenhuma. Pedidos para `.github/`, `.claude/`, `CLAUDE.md` ou `aprovacoes.md`: nenhum.
 - **Sugestões para o planeador:** nenhuma.
+
+### DS-063 · READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook`
+
+**Iteração 1 — 2026-12-25**
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** `packages/ui/README.md` (secção "API") liga agora para o Storybook publicado ("Getting started") e para "Accessibility/Conformance"; `packages/tokens/README.md` (secção "Documentation") liga para as páginas Foundations Colors, Scales e Theme; `packages/icons/README.md` ganhou a secção "Documentation" com a ligação para `Icons/Icons`, antes de "Credits". Como `Foundations/*` não tem páginas docs, as ligações usam `?path=/story/<id>` com ids verificados no `index.json` construído (`foundations-colors--colors`, `foundations-scales--spacing`, `foundations-theme--default`). Changeset `patch` para os três pacotes.
+- **Ficheiros alterados:** `packages/ui/README.md`, `packages/tokens/README.md`, `packages/icons/README.md`, `packages/ui/src/readme-content.test.ts`, `apps/docs/src/pages.test.ts`, `.changeset/ds-063-readme-links.md`, `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`.
+- **Commit(s):** nenhum (modo autónomo; o orquestrador faz o commit).
+- **Critérios de aceitação cobertos:** todos os pontos da especificação; URL base calculado a partir de `repository` no teste; sem `pnpm storybook`, `localhost`, `apps/` nem `.mdx` nos três READMEs; README da raiz e `apps/docs/README.md` intactos.
+- **Testes escritos pelo programador:** `readme-content.test.ts` (o caso do Pages passou a exigir a ligação com o URL base e a proibir os textos acima; o caso do npm mantém-se); `pages.test.ts` com o teste dos ids contra `storybook-static/index.json` (ignorado sem build). Prova negativa não feita.
+- **Verificações locais:** typecheck ✔ · test ✔ (tokens 92, icons 10, ui 1212, docs 174 + 6 skipped, example 28) · build ✔ · build:docs ✔ · verify:package ✔ · Prettier dos ficheiros alterados ✔. `pnpm lint` ✘ por `packages/tokens/src/tokens.test.ts` (formatação Prettier, ficheiro alterado antes desta tarefa, fora do âmbito; nenhum ficheiro desta tarefa falha). `pnpm test:a11y` não corrido (sem stories nem CSS alterados).
+- **Notas para o testador:** correr `pnpm build:pages && pnpm test:pages`; o teste dos ids só corre com `storybook-static` construído. Os tarballs só foram verificados via `verify:package`.
+- **Decisões para o João:** nenhuma. Pedidos para `.github/`, `.claude/`, `CLAUDE.md` ou `aprovacoes.md`: nenhum.
+- **Sugestões para o planeador:** corrigir a formatação Prettier de `packages/tokens/src/tokens.test.ts` (faz `pnpm lint` falhar; commit "Update tokens.test.ts").

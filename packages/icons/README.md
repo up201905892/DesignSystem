@@ -29,6 +29,10 @@ pnpm --filter @up201905892/icons generate
 
 This copies the SVG files, rewrites `src/generated/*` and `src/index.ts` with SVGR, and is idempotent. Never edit the generated files by hand.
 
+## Documentation
+
+The [icon gallery](https://up201905892.github.io/DesignSystem/?path=/docs/icons-icons--docs) in the published Storybook lists every icon with its name, sizes and usage.
+
 ## Credits
 
 The icons come from [Lucide](https://lucide.dev), licensed under the ISC licence (some are derived from Feather, MIT). The licence text is in [`LICENSE-LUCIDE`](./LICENSE-LUCIDE).

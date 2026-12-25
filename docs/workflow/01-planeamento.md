@@ -70,13 +70,13 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-060 | Build tree-shakeable de `@up201905892/ui` | Publicação | Alta | DS-036, DS-010 a DS-035, DS-051 a DS-057 | Concluído |
 | DS-061 | "Getting started": ligação para "Accessibility/Conformance" | Documentação | Média | DS-040, DS-042 | Concluído |
 | DS-062 | Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`) | Fundações | Média | DS-059 | Concluído |
-| DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Proposta |
-| DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Proposta |
-| DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Proposta |
-| DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Proposta |
-| DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Proposta |
-| DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Proposta |
-| DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Proposta |
+| DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Pronto para teste |
+| DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Planeado |
+| DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Planeado |
+| DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Planeado |
+| DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Planeado |
+| DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Planeado |
+| DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Planeado |
 
 ## Decisões aplicadas
 
@@ -113,6 +113,7 @@ Linhas de `aprovacoes.md` já tratadas pelo planeador (evita aplicar a mesma dec
 | 2026-11-26 | Responder | DS-039 | 2026-11-26 |
 | 2026-12-14 | Desbloquear | DS-040, DS-042 | 2026-12-15 |
 | 2026-12-14 | Responder | DS-041, DS-043, DS-046 a DS-049, DS-061 | 2026-12-15 |
+| 2026-12-25 | Aprovar | DS-063 a DS-069 | 2026-12-25 |
 
 ## Decisões técnicas
 
@@ -2558,6 +2559,9 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · sugestão do programador e do finalizador das DS-046 e DS-047 (02-desenvolvimento.md, 04-concluded.md)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-25 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-25 · programador · Em desenvolvimento → Pronto para teste · sem commit (modo autónomo; o orquestrador faz o commit)
 
 ### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs`
 
@@ -2591,6 +2595,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · sugestões (a), (c) e (d) do testador (03-testing.md, relatório 5 da DS-040 e relatório 2 da DS-042; registo-diario.md, 2026-12-15), agrupadas por tocarem todas em `apps/docs/.storybook/` e nas mesmas quatro páginas
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 
 ### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow
 
@@ -2624,6 +2629,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · sugestão (b) do testador (03-testing.md, relatório 5 da DS-040, nota 2; registo-diario.md, 2026-12-15)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 
 ### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote
 
@@ -2655,6 +2661,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · nota cosmética do registo diário de 2026-12-16 (Decisões para o João, ponto 3)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 
 ### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started"
 
@@ -2688,6 +2695,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-17 · planeador · — → Proposta · sugestão do programador (02-desenvolvimento.md, DS-048 iteração 2), do testador (03-testing.md, DS-048 relatório 2, nota 2) e do finalizador (04-concluded.md, DS-048); inclui a nota 1 dos relatórios 1 e 2 da DS-048 (pasta sem barra final no `preview-pages.mjs`)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 
 ### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura)
 
@@ -2729,6 +2737,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-17 · planeador · — → Proposta · sugestão (1) do programador da DS-049 (02-desenvolvimento.md) e nota 1 do relatório 1 do testador da DS-049 (03-testing.md)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 
 ### DS-069 · Referência técnica: descrições próprias dos seletores CSS
 
@@ -2762,3 +2771,4 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-17 · planeador · — → Proposta · sugestão (2) do programador da DS-049 (02-desenvolvimento.md) e nota 2 do relatório 1 do testador (03-testing.md)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
