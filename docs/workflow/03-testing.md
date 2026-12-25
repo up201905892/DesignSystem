@@ -2621,3 +2621,46 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. O contorno de foco medido é o `auto` do browser (`rgb(16,16,16)`), visível sobre o fundo branco.
 
 **Testes adicionados pelo testador:** nenhum (script só em `apps/docs/coverage/qa/`, ignorada pelo git).
+
+### DS-063 · READMEs dos pacotes: ligações para o Storybook publicado — Relatório 1 — 2026-12-25
+
+- **Commit testado:** f2b0711 (no histórico de `develop`; `git status` limpo antes de começar; o registo em `02-desenvolvimento.md` diz "nenhum commit" porque o commit foi feito depois pelo orquestrador, e o hash foi confirmado com `git show --stat`)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, commit externo "Update tokens.test.ts", fora do âmbito). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-063 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 174 + 6 skipped, example 28); repetido `pnpm --filter docs test` com o site construído: 180 passed, 0 skipped | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build`, `pnpm build:docs`, `pnpm build:pages` | ✔ |
+| Pages | `pnpm test:pages` | ✔ (código 0) |
+| Pacotes | `pnpm verify:package` (publint, attw, 9 testes do consumidor; os tarballs incluem os três README) | ✔ |
+
+**Critérios de aceitação:**
+- [x] `packages/ui/README.md`: sem `pnpm storybook`; liga para o "published Storybook" (`?path=/docs/getting-started--docs`) e para "Accessibility conformance" (`?path=/docs/accessibility-conformance--docs`) — `git show f2b0711` e leitura.
+- [x] `packages/tokens/README.md`: secção "Documentation" liga para Colour tokens, Spacing/type/other scales e Light and dark theme; sem `pnpm storybook`. Usa `?path=/story/` porque `Foundations/*` não tem página docs (confirmado no `index.json`).
+- [x] `packages/icons/README.md`: secção "Documentation" nova com a galeria `icons-icons--docs`; "Credits" e "License" mantêm-se.
+- [x] Nenhum dos três contém `pnpm storybook`, `localhost`, `apps/` nem `.mdx` (teste de conteúdo verde; confirmado pela prova negativa).
+- [x] `README.md` da raiz e `apps/docs/README.md` não mudam (`git diff f2b0711~1 f2b0711` sem saída para estes ficheiros).
+- [x] Todas as ligações usam o URL base de `pagesUrl(readRepository())`; o teste exige o prefixo e que qualquer URL `github.io` comece por ele.
+- [x] Ids existentes no `index.json` do `storybook-static` construído: `getting-started--docs`, `accessibility-conformance--docs`, `foundations-colors--colors`, `foundations-scales--spacing`, `foundations-theme--default`, `icons-icons--docs` (verificados com `grep` e pelo teste novo).
+- [x] Texto das ligações descritivo, em inglês, sem "here" nem "click".
+- [x] Changeset `patch` para `ui`, `tokens` e `icons` (`.changeset/ds-063-readme-links.md`).
+- [x] `pnpm verify:package` passa; tarballs com os READMEs.
+- [x] G1 a G3: sem dependências novas; Prettier limpo nos ficheiros da tarefa; commit em inglês com o ID.
+
+**Testes exigidos:**
+- `readme-content.test.ts`: exige a ligação com o URL base, proíbe os quatro textos e mantém a proibição de npm; não é trivial.
+- `pages.test.ts` (ids contra `index.json`): extrai os ids `?path=/docs|story/` dos três READMEs; exige pelo menos um por README; só corre com o site construído (0 skipped depois de `build:pages`).
+- Prova negativa (feita pelo testador, a programadora não a registou; a especificação diz "não commitada", por isso não é entrega): (1) `accessibility-conformance--story` no README do ui faz o teste dos ids falhar (`accessibility-conformance--story: expected false to be true`); (2) `pnpm storybook` no README do icons faz o teste de conteúdo falhar. Ambas as alterações foram repostas; `git status` confirma que só mudou o registo do fluxo.
+- Acessibilidade: títulos sem saltos (a secção nova é `##`); testes da DS-046 verdes.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier), alterado pelo commit externo "Update tokens.test.ts". Fora do âmbito da DS-063; a especificação não pede lint global verde. Convém corrigir antes de o CI correr.
+2. As ligações só abrem depois de o GitHub Pages estar ativo (nota da tarefa; passo do João).
+3. O `02-desenvolvimento.md` não regista a prova negativa; o testador fê-la.
+
+**Testes adicionados pelo testador:** nenhum.
