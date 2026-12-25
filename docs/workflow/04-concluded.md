@@ -588,6 +588,15 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** as ligações só abrem depois de o GitHub Pages estar ativo; a primeira publicação manual (DS-041) deve acontecer depois disso. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier, commit externo, fora do âmbito); convém corrigir antes de o CI correr.
 
+### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` — concluída a 2026-12-25
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-25), commit ad5fef8; depois dele só há o registo de fluxo 5d76d3a, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** as quatro páginas MDX do Storybook passam no axe (WCAG 2.1 AA) a 320px e 1280px (blocos de código com quebra de linha, anel de focus nos botões "Copy" com os tokens de focus, regiões de tabela com nome próprio) e `pnpm test:a11y:docs` verifica-o, com páginas lidas do `index.json`.
+- **Changeset:** não aplicável (só `apps/docs`, que é privado, e a raiz)
+- **Documentação:** `apps/docs/README.md` documenta o comando; stories não aplicáveis (páginas MDX, sem componente; sem tema escuro nas páginas de docs, fora de âmbito). Sem `TODO` na tarefa.
+- **Lições:** `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier, commit externo). Sugestões do testador para o planeador: (1) `test:a11y:docs` deve falhar com regiões de tabela sem nome próprio, repetidas ou chamadas "Table" (hoje a derivação do nome no DOM não tem cobertura automática); (2) o anel do botão "Copy" fica cortado nos lados direito e inferior pelo `overflow` do bloco; (3) "Components table" é genérico, um `h2` ou nome explícito mais específico seria melhor (alteração ao MDX).
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
