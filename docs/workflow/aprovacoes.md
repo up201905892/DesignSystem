@@ -36,6 +36,7 @@ Como usar: acrescenta uma linha por decisão (pelo GitHub, no branch `develop`, 
 | 2026-11-26 | Responder | DS-039 | A condição source do icons não é pedido para .github/; avalia-se dentro da DS-039 (tarball). Não voltar a pôr na lista de pedidos para .github/. |
 | 2026-12-14 | Desbloquear | DS-040, DS-042 | Autorizo o testador a escrever o script node e as capturas em `apps/docs/coverage/qa/` (dentro do repositório, já ignorada pelo git), em vez de uma pasta temporária externa. O script serve o storybook-static no próprio processo. Repetir só a verificação em browser que ficou por fazer. Se não for possível apagar a pasta no fim, pode ficar; nunca fazer commit dela. |
 | 2026-12-14 | Responder | DS-041, DS-043, DS-046 a DS-049, DS-061 | A mesma autorização vale para estas tarefas: scripts e capturas de verificação em browser em `apps/docs/coverage/qa/`. Não voltar a perguntar. |
+| 2026-12-25 | Aprovar | DS-063 a DS-069 | |
 
 Decisões possíveis:
 
