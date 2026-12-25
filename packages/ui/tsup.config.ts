@@ -10,12 +10,13 @@ import { defineConfig } from 'tsup';
 const pureComponents: Plugin = {
   name: 'pure-component-calls',
   setup(build) {
-    build.onLoad({ filter: /\/src\/.*\.tsx$/ }, async (args) => {
+    // `[\\/]`: esbuild gives Windows paths with backslashes.
+    build.onLoad({ filter: /[\\/]src[\\/].*\.tsx$/ }, async (args) => {
       const source = await readFile(args.path, 'utf8');
       const contents = source
         // `const X = forwardRef(...);  X.displayName = 'X';` becomes one pure expression.
         .replace(
-          /^((?:export )?const (\w+) = )(forwardRef[\s\S]*?);\n+\2\.displayName = ('[^']*');/gm,
+          /^((?:export )?const (\w+) = )(forwardRef[\s\S]*?);(?:\r?\n)+\2\.displayName = ('[^']*');/gm,
           '$1/* @__PURE__ */ Object.assign(/* @__PURE__ */ $3, { displayName: $4 });',
         )
         .replace(/^((?:export )?const \w+ = )(createContext)\b/gm, '$1/* @__PURE__ */ $2');
