@@ -70,7 +70,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-060 | Build tree-shakeable de `@up201905892/ui` | Publicação | Alta | DS-036, DS-010 a DS-035, DS-051 a DS-057 | Concluído |
 | DS-061 | "Getting started": ligação para "Accessibility/Conformance" | Documentação | Média | DS-040, DS-042 | Concluído |
 | DS-062 | Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`) | Fundações | Média | DS-059 | Concluído |
-| DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Aprovado |
+| DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Concluído |
 | DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Planeado |
 | DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Planeado |
 | DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Planeado |
@@ -2564,6 +2564,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-25 · programador · Em desenvolvimento → Pronto para teste · sem commit (modo autónomo; o orquestrador faz o commit)
 - 2026-12-25 · testador · Pronto para teste → Em teste · início do teste (commit f2b0711)
 - 2026-12-25 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md: todos os critérios verificados, provas negativas feitas, zero falhas; `pnpm lint` falha só por tokens.test.ts (pré-existente, fora do âmbito)
+- 2026-12-25 · finalizador · Aprovado → Concluído · relatório 1 aprovado; só registos de fluxo depois do commit testado (f2b0711); changeset patch já existente (ds-063-readme-links.md)
 
 ### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs`
 

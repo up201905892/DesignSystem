@@ -579,6 +579,15 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (página MDX, sem componente). Sem `TODO` na tarefa (o único em `getting-started.test.ts` é uma expressão de teste).
 - **Lições:** o registo do programador não tem o hash (modo autónomo); o testador usou o fornecido pelo orquestrador. Sem sugestões novas para o planeador.
 
+### DS-063 · READMEs dos pacotes: ligações para o Storybook publicado — concluída a 2026-12-25
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-25), commit f2b0711; depois dele só há o registo de fluxo f980676, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** os READMEs de `ui`, `tokens` e `icons` deixam de mandar correr `pnpm storybook` e de citar caminhos do repositório; passam a ligar para o Storybook publicado (Getting started, Accessibility conformance, páginas de fundações, galeria de ícones); `readme-content.test.ts` exige o URL base do Pages e proíbe `pnpm storybook`, `localhost`, `apps/` e `.mdx`; `pages.test.ts` confirma os ids das ligações no `index.json`.
+- **Changeset:** `.changeset/ds-063-readme-links.md` (`patch` para ui, tokens e icons; o README publicado muda)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** as ligações só abrem depois de o GitHub Pages estar ativo; a primeira publicação manual (DS-041) deve acontecer depois disso. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier, commit externo, fora do âmbito); convém corrigir antes de o CI correr.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
