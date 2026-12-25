@@ -12,6 +12,9 @@ Storybook 8 documentation for the design system.
   (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) against every story. It exits
   with a non-zero code if any story has a violation.
 
+- `pnpm test:a11y:docs` (after `pnpm build:docs`) audits the standalone MDX pages at 320px
+  and 1280px: axe, no horizontal page scroll and a focus indicator on every Tab stop.
+
 ## Themes
 
 The toolbar has a **Theme** selector (`light` / `dark`, global `theme`). A

@@ -71,7 +71,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-061 | "Getting started": ligação para "Accessibility/Conformance" | Documentação | Média | DS-040, DS-042 | Concluído |
 | DS-062 | Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`) | Fundações | Média | DS-059 | Concluído |
 | DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Concluído |
-| DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Planeado |
+| DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Pronto para teste |
 | DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Planeado |
 | DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Planeado |
 | DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Planeado |
@@ -2599,6 +2599,8 @@ Modelo de tarefa (copiar para cada nova tarefa):
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · sugestões (a), (c) e (d) do testador (03-testing.md, relatório 5 da DS-040 e relatório 2 da DS-042; registo-diario.md, 2026-12-15), agrupadas por tocarem todas em `apps/docs/.storybook/` e nas mesmas quatro páginas
 - 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-25 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-25 · programador · Em desenvolvimento → Pronto para teste · commit pendente (modo autónomo, o orquestrador faz o commit); ver 02-desenvolvimento.md
 
 ### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow
 
