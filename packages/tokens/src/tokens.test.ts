@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('..', import.meta.url);
 const css = readFileSync(new URL('dist/tokens.css', root), 'utf8');
@@ -93,9 +94,9 @@ describe('generated output', () => {
   });
 
   it('CJS build exports the same tokens as ESM', () => {
-    const cjs = createRequire(import.meta.url)(new URL('dist/index.cjs', root).pathname) as {
-      tokens: unknown;
-    };
+    const cjs = createRequire(import.meta.url)(
+      fileURLToPath(new URL('../dist/index.cjs', import.meta.url)),
+        ) as { tokens: unknown };
     expect(cjs.tokens).toEqual(tokens);
   });
 
