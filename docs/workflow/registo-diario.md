@@ -2,6 +2,22 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-25
+
+- **Decisões para o João:**
+  1. **`pnpm lint` está vermelho** por formatação Prettier em `packages/tokens/src/tokens.test.ts` (commit externo "Update tokens.test.ts"). Corrige com `prettier --write` ou pede uma tarefa; o CI falha no lint até lá.
+  2. **`ci.yml`:** acrescentar o passo `pnpm test:a11y:docs` depois de `pnpm build:docs` e `pnpm test:a11y:setup` (DS-064).
+  3. **GitHub Pages:** as ligações novas dos READMEs (DS-063) dão 404 até o Pages estar ativo (`pages.yml`, DS-047). Ativar antes da primeira publicação no npm.
+  4. Continuam pendentes: regra no `.claude/agents/finalizador.md` para manter `docs/technical-reference.md` e `docs/project-overview.md`; `pnpm check:reference` no `ci.yml` quando existir; decisões de 2026-12-16 (política de API pública da DS-043, Stylelint, notas cosméticas).
+  5. Sugestões do testador da DS-064 (opcionais, sem proposta): `test:a11y:docs` falhar com regiões de tabela sem nome próprio; anel do "Copy" cortado à direita e em baixo; nome "Components table" genérico.
+- **Concluídas:** DS-063 (READMEs com ligações para o Storybook publicado) e DS-064 (MDX a 320px, "Copy" com focus visível, nomes próprios das regiões de tabela, `pnpm test:a11y:docs`).
+- **Testadas:** DS-063 e DS-064, ambas aprovadas à 1.ª, com provas negativas repetidas pelo testador.
+- **Desenvolvidas:** DS-063 e DS-064 (1 iteração cada; limite de 2 por execução). A DS-064 teve 3 desvios (sem teste axe unitário em `apps/docs`, focus verificado por `outline`, sufixo " table" nos nomes); o testador aceitou-os.
+- **Decisões aplicadas:** 2026-12-25 · Aprovar · DS-063 a DS-069 (agora `Planeado`).
+- **Propostas novas:** nenhuma (5 tarefas `Planeado` por fazer: DS-065 a DS-069).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste. O commit da DS-063 inclui também a aplicação da aprovação (mesma edição de `01-planeamento.md`).
+- **Próximo passo:** DS-065 (desbloqueada pela DS-064), DS-067 e DS-068.
+
 ## 2026-12-24
 
 - **Decisões para o João:**

@@ -2621,3 +2621,91 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. O contorno de foco medido é o `auto` do browser (`rgb(16,16,16)`), visível sobre o fundo branco.
 
 **Testes adicionados pelo testador:** nenhum (script só em `apps/docs/coverage/qa/`, ignorada pelo git).
+
+### DS-063 · READMEs dos pacotes: ligações para o Storybook publicado — Relatório 1 — 2026-12-25
+
+- **Commit testado:** f2b0711 (no histórico de `develop`; `git status` limpo antes de começar; o registo em `02-desenvolvimento.md` diz "nenhum commit" porque o commit foi feito depois pelo orquestrador, e o hash foi confirmado com `git show --stat`)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, commit externo "Update tokens.test.ts", fora do âmbito). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-063 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 174 + 6 skipped, example 28); repetido `pnpm --filter docs test` com o site construído: 180 passed, 0 skipped | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build`, `pnpm build:docs`, `pnpm build:pages` | ✔ |
+| Pages | `pnpm test:pages` | ✔ (código 0) |
+| Pacotes | `pnpm verify:package` (publint, attw, 9 testes do consumidor; os tarballs incluem os três README) | ✔ |
+
+**Critérios de aceitação:**
+- [x] `packages/ui/README.md`: sem `pnpm storybook`; liga para o "published Storybook" (`?path=/docs/getting-started--docs`) e para "Accessibility conformance" (`?path=/docs/accessibility-conformance--docs`) — `git show f2b0711` e leitura.
+- [x] `packages/tokens/README.md`: secção "Documentation" liga para Colour tokens, Spacing/type/other scales e Light and dark theme; sem `pnpm storybook`. Usa `?path=/story/` porque `Foundations/*` não tem página docs (confirmado no `index.json`).
+- [x] `packages/icons/README.md`: secção "Documentation" nova com a galeria `icons-icons--docs`; "Credits" e "License" mantêm-se.
+- [x] Nenhum dos três contém `pnpm storybook`, `localhost`, `apps/` nem `.mdx` (teste de conteúdo verde; confirmado pela prova negativa).
+- [x] `README.md` da raiz e `apps/docs/README.md` não mudam (`git diff f2b0711~1 f2b0711` sem saída para estes ficheiros).
+- [x] Todas as ligações usam o URL base de `pagesUrl(readRepository())`; o teste exige o prefixo e que qualquer URL `github.io` comece por ele.
+- [x] Ids existentes no `index.json` do `storybook-static` construído: `getting-started--docs`, `accessibility-conformance--docs`, `foundations-colors--colors`, `foundations-scales--spacing`, `foundations-theme--default`, `icons-icons--docs` (verificados com `grep` e pelo teste novo).
+- [x] Texto das ligações descritivo, em inglês, sem "here" nem "click".
+- [x] Changeset `patch` para `ui`, `tokens` e `icons` (`.changeset/ds-063-readme-links.md`).
+- [x] `pnpm verify:package` passa; tarballs com os READMEs.
+- [x] G1 a G3: sem dependências novas; Prettier limpo nos ficheiros da tarefa; commit em inglês com o ID.
+
+**Testes exigidos:**
+- `readme-content.test.ts`: exige a ligação com o URL base, proíbe os quatro textos e mantém a proibição de npm; não é trivial.
+- `pages.test.ts` (ids contra `index.json`): extrai os ids `?path=/docs|story/` dos três READMEs; exige pelo menos um por README; só corre com o site construído (0 skipped depois de `build:pages`).
+- Prova negativa (feita pelo testador, a programadora não a registou; a especificação diz "não commitada", por isso não é entrega): (1) `accessibility-conformance--story` no README do ui faz o teste dos ids falhar (`accessibility-conformance--story: expected false to be true`); (2) `pnpm storybook` no README do icons faz o teste de conteúdo falhar. Ambas as alterações foram repostas; `git status` confirma que só mudou o registo do fluxo.
+- Acessibilidade: títulos sem saltos (a secção nova é `##`); testes da DS-046 verdes.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier), alterado pelo commit externo "Update tokens.test.ts". Fora do âmbito da DS-063; a especificação não pede lint global verde. Convém corrigir antes de o CI correr.
+2. As ligações só abrem depois de o GitHub Pages estar ativo (nota da tarefa; passo do João).
+3. O `02-desenvolvimento.md` não regista a prova negativa; o testador fê-la.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` — Relatório 1 — 2026-12-25
+
+- **Commit testado:** ad5fef8 (no histórico de `develop`; `git status` limpo antes de começar; o registo em `02-desenvolvimento.md` diz "nenhum commit" porque o commit foi feito depois pelo orquestrador; hash confirmado com `git show --stat`)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; commit externo, fora do âmbito; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-064 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 186 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes); `pnpm test:a11y:reflow` (34 suites, 238 testes); `pnpm test:a11y:docs` (4 páginas x 2 larguras, código 0) | ✔ |
+| Build | `pnpm build`, `pnpm build:docs` | ✔ |
+| Browser | script em `apps/docs/coverage/qa/` (não commitado): axe `wcag2a/2aa/21a/21aa`, scrollWidth, nomes das regiões, Tab, setas, capturas, nos dois valores de `globals=theme` | ✔ |
+
+**Critérios de aceitação:**
+- [x] Script `pnpm test:a11y:docs` (raiz e `apps/docs`) — lido `apps/docs/scripts/test-a11y-docs.mjs`: reutiliza `startServer` de `preview-pages.mjs`, páginas do `index.json` (`type: "docs"` + tag `unattached-mdx`, 4 páginas, nada escrito à mão), axe com as quatro tags, `scrollWidth` <= largura, Tab com indicador de focus, `process.exit(1)` com página, largura, regra e seletor. Sem dependências novas (`git diff --stat`: só uma linha em cada `package.json`). Corrido: código 0; com falha provocada, código 1 e lista completa (provas negativas abaixo).
+- [x] (a) A 320px sem `scrollable-region-focusable` — opção "deixa de fazer scroll" (quebra de linha em `.docblock-source pre div`), justificada em `02-desenvolvimento.md`. No browser: 0 elementos com scroll horizontal dentro de `.docblock-source` nas 4 páginas, 320px e 1280px, nos dois valores de tema; axe sem violações. Como não há blocos focáveis, a parte "setas e Tab sem armadilha" aplica-se só às regiões de tabela: com focus na região da conformidade a 320px, ArrowRight levou `scrollLeft` de 0 para 120 (scroll suave) e Tab/Shift+Tab saem e voltam sem armadilha.
+- [x] (d) Botões "Copy" com `:focus-visible` — computado: `outline: 2px solid rgb(37,99,235)`, offset 2px (`--ds-focus-ring-width`, `--ds-focus-ring-offset`, `--ds-color-primary-600`, a mesma cor das tabelas). Contraste calculado: 5,17:1 contra a página branca e 3,30:1 contra o fundo do bloco (#1b1c1d), ambos >= 3:1. Capturas: `ds064-gs-copy-0.png`, `ds064-copy-zoom.png`.
+- [x] (c) Nomes das regiões — árvore de acessibilidade/`aria-label` no browser: Theming "How themes are resolved table", Styling "Classes and data attributes table", Conformance "Components table"; Getting started sem tabelas. Nenhuma região se chama "Table" e não há nomes repetidos (uma região por página; a lógica de repetidos " (1)", " (2)" só é coberta pelo teste unitário). `ariaSnapshot` da página de conformidade: `region "Components table"`.
+- [x] `docs.css` sem comprimentos de `outline` à mão — lido; `.docs-table-scroll:focus-visible` usa `var(--ds-focus-ring-width)` e `var(--ds-focus-ring-offset)`; o teste de configuração exige-o.
+- [x] Conteúdo das quatro páginas MDX não muda — `git diff --stat c549e37 HEAD`: nenhum `.mdx` alterado (só `.storybook/`, scripts, teste, README, `package.json`).
+- [x] `pnpm test:a11y:docs` sai com 0 depois de `pnpm build:docs` — corrido. Pedido do passo para `ci.yml` registado em "Decisões para o João" no `02-desenvolvimento.md`; `.github/` intocado.
+- [x] `apps/docs/README.md` documenta o comando (linha 15 e seguintes).
+- [x] G1 a G3 — sem dependências novas, sem changeset (`apps/docs` privado), Prettier/ESLint/Stylelint limpos nos ficheiros da tarefa, commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/scrollable-table.test.ts` (12 testes): nome do título anterior (`headingName`), `h3` mais próximo, sem título, nomes únicos, nome explícito, nunca "Table", região focável; configuração de `docs.css` (focus dos botões com `var(--ds-focus-ring-*)`, sem `px` em `outline`, quebra de linha). Não triviais.
+- Desvio 1 (sem teste axe com o helper da DS-009 em `apps/docs`): confirmado que `apps/docs` não tem `jsdom` nem `vitest-axe` (`package.json`) e que acrescentá-los violaria G1. A cobertura axe das regiões de tabela e das páginas é feita no browser real por `test:a11y:docs`. Aceite: o requisito é de testes, não de critério de aceitação, e o comportamento está coberto.
+- Desvio 2 (focus nos elementos de `.docblock-source` só conta `outline`): mais estrito do que o critério, e é o que torna possível a prova negativa (o Storybook dá aos "Copy" uma sombra interna). Aceite.
+- Desvio 3 (sufixo " table" nos nomes): o critério pede que o nome derive do título e que "diga o que lista", com "Component conformance" só como exemplo ("ex."). "Components table" deriva do `h2` "Components" e a tabela lista componentes. Aceite (ver sugestão 2).
+- Prova negativa, repetida pelo testador (temporária, reposta; `git status` confirma): (i) `aria-label="Table"` fixo em `ScrollableTable.tsx`: 2 testes falham ("uses the explicit name when there is one" e "is never named Table"). (ii) seletor da quebra de linha estragado (`divX`, no CSS construído em `storybook-static`): `pnpm test:a11y:docs` sai com 1 e lista 16 `scrollable-region-focusable` nas 3 páginas com blocos a 320px. (iii) seletor da regra de focus dos "Copy" estragado: sai com 1, `focus: no indicator on button.css-otxova "Copy"` nas 3 páginas, a 320px e 1280px. Depois de repor, `pnpm test:a11y:docs` volta a 0.
+- Teclado em "Getting started" a 320px: Tab percorre 7 botões "Copy" e 1 botão da página, todos com anel `outline` de 2px, depois as ligações (indicador nativo do Chromium), e sai do documento; Shift+Tab volta atrás.
+- Capturas (não commitadas): `apps/docs/coverage/qa/ds064-gs-copy-0.png`, `ds064-copy-zoom.png`, `ds064-conformance-table-focus.png`.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier), commit externo, fora do âmbito (indicado pelo João).
+2. O anel do botão "Copy" fica cortado nos lados direito e inferior, porque o botão está encostado ao canto do bloco, que tem `overflow` escondido (`ds064-copy-zoom.png`). Os lados superior e esquerdo mostram o anel completo, por isso o indicador é visível e cumpre o critério; os testes só leem o `outline` computado e não o detetariam.
+3. Os testes não cobrem a derivação do nome no DOM (o `useLayoutEffect` de `ScrollableTable`): se fosse removido, os testes unitários e `test:a11y:docs` continuariam verdes e todas as regiões ficariam "Data table". Verifiquei o comportamento real no browser; convém que `test:a11y:docs` passe a falhar com regiões sem nome próprio, repetidas ou chamadas "Table".
+4. O nome "Components table" é descritivo mas genérico; um `h2` mais específico ou um nome explícito (alteração ao MDX) diria melhor o que a tabela lista.
+5. O 02-desenvolvimento.md refere "nenhum commit" (modo autónomo); o commit é ad5fef8.
+
+**Testes adicionados pelo testador:** nenhum.

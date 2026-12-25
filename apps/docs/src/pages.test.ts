@@ -154,3 +154,23 @@ describe.skipIf(!existsSync(join(siteDir, 'example', 'index.html')))('built exam
     expect(existsSync(join(siteDir, 'iframe.html'))).toBe(true);
   });
 });
+
+// Needs `pnpm build:docs` first; skipped when the site has not been built (DS-063).
+describe.skipIf(!existsSync(join(siteDir, 'index.json')))('package README links', () => {
+  const ids = new Set(
+    Object.keys(
+      (JSON.parse(readFileSync(join(siteDir, 'index.json'), 'utf8')) as { entries: object })
+        .entries,
+    ),
+  );
+
+  it.each(['ui', 'tokens', 'icons'])(
+    'the %s README uses ids that exist in the Storybook',
+    (dir) => {
+      const text = read(`packages/${dir}/README.md`);
+      const used = [...text.matchAll(/\?path=\/(?:docs|story)\/([\w-]+)/g)].map((m) => m[1] ?? '');
+      expect(used.length).toBeGreaterThan(0);
+      for (const id of used) expect(ids.has(id), id).toBe(true);
+    },
+  );
+});

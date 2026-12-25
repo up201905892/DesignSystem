@@ -21,7 +21,7 @@ Import the stylesheet once, at the root of your application. It contains the tok
 
 ## API
 
-Components share one API: `variant`, `size`, `asChild`, `className`, a `ref` to the root element and, where it applies, `value` / `defaultValue`. The props of each component are documented in Storybook; run `pnpm storybook` from the repository root. The accessibility behaviour of each component is in `apps/docs/src/accessibility.mdx` of the repository.
+Components share one API: `variant`, `size`, `asChild`, `className`, a `ref` to the root element and, where it applies, `value` / `defaultValue`. The props of each component are documented in the [published Storybook](https://up201905892.github.io/DesignSystem/?path=/docs/getting-started--docs). The accessibility behaviour of each component is on the [Accessibility conformance](https://up201905892.github.io/DesignSystem/?path=/docs/accessibility-conformance--docs) page.
 
 ## Bundle size
 
