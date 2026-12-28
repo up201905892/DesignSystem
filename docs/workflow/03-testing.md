@@ -2751,3 +2751,43 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 5. O passo `pnpm test:a11y:docs` no `ci.yml` é pedido ao João (`.github/` não é dos agentes); consta de "Decisões para o João" em `02-desenvolvimento.md`.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" — Relatório 1 — 2026-12-28
+
+- **Commit testado:** 0c2676c (mais 9e01db4, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; ficheiro fora da tarefa, igual aos relatórios das DS-064 e DS-065; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-067 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 204, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` e `pnpm test:pages` | ✔ código 0 ("test:pages passed") |
+
+**Critérios de aceitação:**
+- [x] Passo novo (5) em `test-pages.mjs` — lido o código: abre `?path=/docs/getting-started--docs`, `frameLocator('#storybook-preview-iframe').getByRole('link', { name: 'Live example' })`, clica, `page.waitForURL` com `url.href === ${origin}${base}example/` (comparação exata) e h1 "Overview" visível. Corrido: passa.
+- [x] Volta com teclado — `link.focus()` + `keyboard.press('Enter')`, mesmo URL e h1 (o ciclo `['click','keyboard']` cobre os dois).
+- [x] `page.reload()` e "Overview" visível — feito após a volta do clique (desvio documentado pelo programador: a volta de teclado termina no mesmo URL; aceite, a prova de navegação real fica feita uma vez).
+- [x] Mensagens por condição e código ≠ 0 — três ramos distintos em `failures` (ligação não encontrada, URL de topo errado com o URL obtido, h1 ausente), mais o de reload; o `response >= 400` mantém-se. Prova negativa feita por mim (ver abaixo): código 1 com a mensagem do passo novo.
+- [x] `preview-pages.mjs` — pasta sem `/` final dentro de `base` dá 301 com `Location` com `/` e query preservada; raiz sem barra mantém o 301 para `base`; ficheiros sem redirecionamento (lido o código e coberto pelo teste unitário).
+- [x] Comentário de cabeçalho de `test-pages.mjs` lista o passo 5.
+- [x] `pnpm build:pages && pnpm test:pages` sai com 0 — corrido (duas vezes, antes e depois da prova negativa).
+- [x] Nenhum ficheiro de `.github/`, `packages/`, `apps/example/` nem `getting-started.mdx` mudou — `git diff --stat 5926f17 HEAD` sobre esses caminhos vazio; `git show --stat 0c2676c` só toca `apps/docs/scripts/*` e `pages.test.ts`.
+- [x] G1 a G3 — sem `package.json` alterado, sem dependências novas, sem changeset (`apps/docs` privado), commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/pages.test.ts`, bloco "preview server folder redirects": `startServer` sobre pasta temporária com `sub/index.html`; cobre `sub` (301 e `Location` `<base>sub/`), `sub?x=1` (301, `<base>sub/?x=1`), `sub/` (200), `sub/index.html` (200) e `/repo` sem barra (301 para `<base>`). Verificam estado e cabeçalho, não são triviais. Passam (docs 204 testes).
+- Prova negativa (temporária, reposta; confirmado por `git status` e novo `build:pages`): troquei a âncora por `[Live example](./example/)`, `pnpm build:pages` e `pnpm test:pages` deu código 1 com "live example (click): top window is at http://127.0.0.1:6008/example/, expected http://127.0.0.1:6008/DesignSystem/example/" (e a mesma para teclado). Âncora reposta, `pnpm build:pages && pnpm test:pages` volta a código 0.
+- Acessibilidade: a ligação é encontrada por papel e nome acessível, não por seletor CSS; focus + Enter fazem parte do passo.
+- Visual/Storybook: não aplicável; `pnpm test:a11y` verde.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; continua por corrigir (sugestão ao planeador já registada).
+2. Não consegui correr a variante `PAGES_SERVE_ROOT=1 pnpm test:pages`: o comando com prefixo de variável de ambiente foi recusado pelas permissões ("This command requires approval"). Não é necessária para os critérios; a prova negativa da âncora cobre o caminho de falha.
+3. O teste unitário usa uma porta aleatória entre 6100 e 6899; risco mínimo de colisão, sem impacto observado.
+
+**Testes adicionados pelo testador:** nenhum.
