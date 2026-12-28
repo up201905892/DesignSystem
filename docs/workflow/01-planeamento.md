@@ -2639,6 +2639,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-16 · planeador · — → Proposta · sugestão (b) do testador (03-testing.md, relatório 5 da DS-040, nota 2; registo-diario.md, 2026-12-15)
 - 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 - 2026-12-28 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-28 · programador · Em desenvolvimento → Pronto para teste · commit 5926f17
 
 ### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote
 
