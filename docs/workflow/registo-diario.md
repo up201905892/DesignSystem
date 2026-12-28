@@ -2,6 +2,21 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-28
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070 (DialogBody com scroll focável), DS-071 (indicador ≥ 3:1 no item realçado de Select/DropdownMenu), DS-072 (`@example` do JSDoc em cercas, retirar `fenceJsxExamples`), DS-073 (páginas `docs` no tema escuro e focus de "Show code" ≥ 3:1).
+  2. **`pnpm lint` continua vermelho** por formatação Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`.
+  3. **`ci.yml`:** acrescentar `pnpm test:a11y:docs` depois de `pnpm build:docs` (DS-064/DS-065; agora cobre 32 páginas e demora vários minutos).
+  4. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); regra no `.claude/agents/finalizador.md` para manter `docs/technical-reference.md` e `docs/project-overview.md`; `pnpm check:reference` no `ci.yml` quando existir; decisões de 2026-12-16.
+- **Concluídas:** DS-065 (páginas `docs` dos componentes a 320px e 1280px, 32 páginas sem violações axe) e DS-067 (`test:pages` segue a ligação "Live example").
+- **Testadas:** DS-065 e DS-067, ambas aprovadas à 1.ª, com prova negativa.
+- **Desenvolvidas:** DS-065 e DS-067 (1 iteração cada; limite de 2 por execução).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** DS-070 a DS-073 (`Proposta`).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** DS-066 e DS-068 (`Planeado`); DS-069 depende da DS-068.
+
 ## 2026-12-25
 
 - **Decisões para o João:**
