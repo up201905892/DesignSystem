@@ -32,6 +32,13 @@ const row = {
 } as const;
 const heights = { sm: 32, md: 40, lg: 48 } as const;
 
+/**
+ * The stories show the list open on load. In a docs page, where all the stories share one document,
+ * an open (modal) Select would hide the rest of the page from assistive technology and take the focus,
+ * so there the list starts closed (DS-065).
+ */
+const openOnLoad = (viewMode: string) => viewMode !== 'docs';
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const Default: Story = {};
@@ -66,9 +73,9 @@ export const Sizes: Story = {
 };
 
 export const Groups: Story = {
-  render: (args) => (
+  render: (args, { viewMode }) => (
     <div style={{ width: '16rem' }}>
-      <Select {...args} defaultOpen>
+      <Select {...args} defaultOpen={openOnLoad(viewMode)}>
         <SelectGroup label="Fruit">
           <SelectItem value="apple">Apple</SelectItem>
           <SelectItem value="banana">Banana</SelectItem>
@@ -84,9 +91,9 @@ export const Groups: Story = {
 };
 
 export const DisabledItem: Story = {
-  render: (args) => (
+  render: (args, { viewMode }) => (
     <div style={{ width: '16rem' }}>
-      <Select {...args} defaultOpen>
+      <Select {...args} defaultOpen={openOnLoad(viewMode)}>
         <SelectItem value="apple">Apple</SelectItem>
         <SelectItem value="banana" disabled>
           Banana (sold out)
@@ -126,9 +133,9 @@ export const WithField: Story = {
 };
 
 export const LongList: Story = {
-  render: (args) => (
+  render: (args, { viewMode }) => (
     <div style={{ width: '16rem' }}>
-      <Select {...args} defaultOpen>
+      <Select {...args} defaultOpen={openOnLoad(viewMode)}>
         {Array.from({ length: 30 }, (_, i) => (
           <SelectItem key={i} value={`item-${i + 1}`}>
             Item {i + 1}
@@ -203,9 +210,9 @@ export const Offset: Story = {
 
 export const DarkTheme: Story = {
   parameters: { theme: 'dark' },
-  render: (args) => (
+  render: (args, { viewMode }) => (
     <div style={{ width: '16rem' }}>
-      <Select {...args} defaultOpen defaultValue="banana">
+      <Select {...args} defaultOpen={openOnLoad(viewMode)} defaultValue="banana">
         <SelectItem value="apple">Apple</SelectItem>
         <SelectItem value="banana">Banana</SelectItem>
         <SelectItem value="cherry" disabled>

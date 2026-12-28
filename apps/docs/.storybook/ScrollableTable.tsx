@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, useLayoutEffect, useRef } from 'react';
+import { type ComponentPropsWithoutRef, type ReactNode, useLayoutEffect, useRef } from 'react';
 
 /** The part of an element that `headingName` reads (so it can be tested without a DOM). */
 export interface NodeLike {
@@ -52,18 +52,20 @@ export function uniqueNames(names: readonly string[]): string[] {
 
 const REGION_CLASS = 'docs-table-scroll';
 
-export interface ScrollableTableProps extends ComponentPropsWithoutRef<'table'> {
-  /** Explicit name of the scrolling region. Without it, the name comes from the heading before the table. */
+export interface ScrollRegionProps {
+  /** Explicit name of the scrolling region. Without it, the name comes from the heading before it. */
   regionLabel?: string;
+  children?: ReactNode;
 }
 
 /**
- * `table` of the MDX docs pages. A wide table scrolls inside its own region, so the page itself
- * never scrolls horizontally (WCAG 1.4.10). The region is focusable so keyboard users can scroll it
- * (axe rule `scrollable-region-focusable`) and it has its own name: `regionLabel` if given, otherwise
- * the `h2`/`h3` before the table (and never the same name twice on a page).
+ * Region of a docs page whose content may be wider than the page (a table, the props table of a
+ * component). It scrolls inside itself, so the page never scrolls horizontally (WCAG 1.4.10). The
+ * region is focusable so keyboard users can scroll it (axe rule `scrollable-region-focusable`) and it
+ * has its own name: `regionLabel` if given, otherwise the `h2`/`h3` before it (and never the same name
+ * twice on a page).
  */
-export function ScrollableTable({ regionLabel, ...props }: ScrollableTableProps) {
+export function ScrollRegion({ regionLabel, children }: ScrollRegionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const initial = regionLabel ?? regionName(undefined);
 
@@ -91,7 +93,21 @@ export function ScrollableTable({ regionLabel, ...props }: ScrollableTableProps)
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be focusable
       tabIndex={0}
     >
-      <table {...props} />
+      {children}
     </div>
+  );
+}
+
+export interface ScrollableTableProps extends ComponentPropsWithoutRef<'table'> {
+  /** Explicit name of the scrolling region. Without it, the name comes from the heading before the table. */
+  regionLabel?: string;
+}
+
+/** `table` of the MDX docs pages: a wide table scrolls inside its own named, focusable region. */
+export function ScrollableTable({ regionLabel, ...props }: ScrollableTableProps) {
+  return (
+    <ScrollRegion {...(regionLabel === undefined ? {} : { regionLabel })}>
+      <table {...props} />
+    </ScrollRegion>
   );
 }
