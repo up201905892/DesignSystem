@@ -28,7 +28,7 @@ const types = {
  */
 export function startServer(base, { root = siteDir, port = PORT } = {}) {
   const server = createServer((request, response) => {
-    const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+    const { pathname, search } = new URL(request.url ?? '/', 'http://localhost');
     let path = decodeURIComponent(pathname);
     if (path === base.slice(0, -1)) {
       response.writeHead(301, { Location: base }).end();
@@ -44,7 +44,14 @@ export function startServer(base, { root = siteDir, port = PORT } = {}) {
       response.writeHead(403).end();
       return;
     }
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (existsSync(file) && statSync(file).isDirectory()) {
+      // Like GitHub Pages: a folder without the trailing slash redirects to the slash form.
+      if (!pathname.endsWith('/')) {
+        response.writeHead(301, { Location: `${pathname}/${search}` }).end();
+        return;
+      }
+      file = join(file, 'index.html');
+    }
     if (!existsSync(file)) {
       response.writeHead(404).end('Not found');
       return;

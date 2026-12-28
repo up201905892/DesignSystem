@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyExample } from '../scripts/copy-example.mjs';
+import { startServer } from '../scripts/preview-pages.mjs';
 import {
   pagesUrl,
   parseRepository,
@@ -173,4 +174,36 @@ describe.skipIf(!existsSync(join(siteDir, 'index.json')))('package README links'
       for (const id of used) expect(ids.has(id), id).toBe(true);
     },
   );
+});
+
+describe('preview server folder redirects', () => {
+  it('redirects a folder without the trailing slash, like GitHub Pages', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'pages-redirect-'));
+    mkdirSync(join(root, 'sub'));
+    writeFileSync(join(root, 'sub', 'index.html'), '<h1>sub</h1>');
+    writeFileSync(join(root, 'index.html'), '<h1>root</h1>');
+    const base = '/repo/';
+    const port = 6100 + Math.floor(Math.random() * 800);
+    const server = await startServer(base, { root, port });
+    const get = (path: string) => fetch(`http://127.0.0.1:${port}${path}`, { redirect: 'manual' });
+    try {
+      const folder = await get(`${base}sub`);
+      expect(folder.status).toBe(301);
+      expect(folder.headers.get('location')).toBe(`${base}sub/`);
+
+      const withQuery = await get(`${base}sub?x=1`);
+      expect(withQuery.status).toBe(301);
+      expect(withQuery.headers.get('location')).toBe(`${base}sub/?x=1`);
+
+      expect((await get(`${base}sub/`)).status).toBe(200);
+      expect((await get(`${base}sub/index.html`)).status).toBe(200);
+
+      const bare = await get('/repo');
+      expect(bare.status).toBe(301);
+      expect(bare.headers.get('location')).toBe(base);
+    } finally {
+      server.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
