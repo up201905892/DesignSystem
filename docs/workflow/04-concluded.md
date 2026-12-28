@@ -597,6 +597,15 @@ Modelo de entrada:
 - **Documentação:** `apps/docs/README.md` documenta o comando; stories não aplicáveis (páginas MDX, sem componente; sem tema escuro nas páginas de docs, fora de âmbito). Sem `TODO` na tarefa.
 - **Lições:** `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier, commit externo). Sugestões do testador para o planeador: (1) `test:a11y:docs` deve falhar com regiões de tabela sem nome próprio, repetidas ou chamadas "Table" (hoje a derivação do nome no DOM não tem cobertura automática); (2) o anel do botão "Copy" fica cortado nos lados direito e inferior pelo `overflow` do bloco; (3) "Components table" é genérico, um `h2` ou nome explícito mais específico seria melhor (alteração ao MDX).
 
+### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow — concluída a 2026-12-28
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-28), commit 5926f17; depois dele só há o registo de fluxo 5730854, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** as 32 páginas `docs` do Storybook (componentes e ícones) passam no axe (WCAG 2.1 AA) a 320px e 1280px, sem scroll horizontal da página: tabela de props só de leitura (`ArgTypes`) numa região "Props" focável, exemplos de JSDoc em bloco de código, stories com tema próprio em caixa e Select fechado em modo docs; `pnpm test:a11y:docs` cobre todas as páginas lidas do `index.json`.
+- **Changeset:** não aplicável (só `apps/docs`, privado, e uma story em `packages/ui`, fora de `dist`; nenhum componente, `.css` ou API mudou)
+- **Documentação:** `apps/docs/README.md` atualizado; stories não aplicáveis (a tarefa é sobre as páginas de docs; sem exceções, logo sem secção "Known limitations"). Sem `TODO` na tarefa.
+- **Lições:** `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier, externo). Sugestões para o planeador: (1) tema escuro nas páginas `docs` (hoje a página é branca e as stories embebidas escuras dão `color-contrast` em Button e DataTable); (2) cercar o `@example` do JSDoc em `packages/ui` e retirar `fenceJsxExamples`; (3) `.ds-dialog__body` com scroll não é focável em viewports pequenos; (4) itens de menu realçados só por fundo e o indicador de "Show code" (cerca de 2,9:1) abaixo de 3:1.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)

@@ -72,7 +72,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-062 | Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`) | Fundações | Média | DS-059 | Concluído |
 | DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Concluído |
 | DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Concluído |
-| DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Pronto para teste |
+| DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Concluído |
 | DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Planeado |
 | DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Planeado |
 | DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Planeado |
@@ -2640,6 +2640,9 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 - 2026-12-28 · programador · Planeado → Em desenvolvimento · início da implementação
 - 2026-12-28 · programador · Em desenvolvimento → Pronto para teste · commit 5926f17
+- 2026-12-28 · testador · Pronto para teste → Em teste · início do relatório 1
+- 2026-12-28 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md: todos os critérios verificados, prova negativa (Controls) repetida, zero falhas; `pnpm lint` falha só por tokens.test.ts (externo, fora do âmbito)
+- 2026-12-28 · finalizador · Aprovado → Concluído · changeset não aplicável; entrada em 04-concluded.md
 
 ### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote
 

@@ -2709,3 +2709,45 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 5. O 02-desenvolvimento.md refere "nenhum commit" (modo autónomo); o commit é ad5fef8.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow — Relatório 1 — 2026-12-28
+
+- **Commit testado:** 5926f17 (mais 5730854, só registo de fluxo)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; ficheiro externo à tarefa, já assinalado nos relatórios da DS-064 e na iteração do programador; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-065 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 197 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y`, `:reflow`, `:sizes` (34 suites, 238 testes cada); `pnpm test:a11y:docs` (32 páginas x 2 larguras, código 0, corrido 2 vezes com resultado verde, antes e depois da prova negativa) | ✔ |
+| Build | `pnpm build`, `pnpm build:docs` | ✔ |
+| Browser | script em `apps/docs/coverage/qa/` (não commitado, ignorado pelo git; a pasta temporária fora do repositório foi recusada pelas permissões): axe `wcag2a/2aa/21a/21aa`, `scrollWidth`, regiões, Tab, setas, capturas; Button, Table, DataTable, Icons a 320px e 1280px | ✔ no tema claro (ver nota 2 para o escuro) |
+
+**Critérios de aceitação:**
+- [x] `pnpm test:a11y:docs` cobre todas as páginas `docs` lidas do `index.json` — lido o script: filtra `entry.type === 'docs'` (sem lista à mão), axe com as quatro tags, `scrollWidth` a 320px e 1280px, focus visível por Tab. `index.json` tem 32 entradas `docs` (4 MDX, 27 de componentes, `icons-icons`); não existem entradas `docs` de fundações (as páginas de Foundations são só stories), logo nada ficou por cobrir. Corrido: 32 páginas x 2 larguras, código 0.
+- [x] Auditoria registada antes de corrigir — tabela em `02-desenvolvimento.md` (página/regra/largura/origem, resumo por regra com nós). Aceite o resumo por regra; a tabela por página está em `coverage/qa/` (não commitada).
+- [x] Violações do repositório corrigidas sem mudar `packages/ui` além de stories — `git show --stat 5926f17`: em `packages/ui` só `Select/Select.stories.tsx`; nenhum componente, `.css`, API ou `package.json`. Nada em `.github/`, `.claude/`.
+- [x] Tabela de props por configuração do Storybook — `parameters.docs.page: DocsPage` em `preview.tsx`, `ArgTypes` no lugar de `Controls`; no browser, 0 widgets de controlo (`input/select/textarea/button`) na tabela e linhas de props com descrição (Button 11, DataTable 15, Table 4, Icons 2). Descrições JSDoc mantidas.
+- [x] Reflow — `scrollWidth` = 320 (e 1280) nas quatro páginas da amostra, nos dois valores de `globals=theme`; tabela de props em `div[role=region][aria-label=Props][tabindex=0]` (`scrollWidth` 436 > `clientWidth` 280 em Button). As tabelas de `Table`/`DataTable` das stories estão em regiões focáveis com nome (`Team members`, `Sortable team members`; as de `DataTable` pelo `aria-labelledby` da legenda "People").
+- [x] Exceções — não há nenhuma: `pnpm test:a11y:docs` passa sem lista; teste confirma que o script não contém lista de exceções. Os testes de exceções e da secção "Known limitations" não se aplicam (a lista é vazia). Aceite.
+- [x] `pnpm test:a11y:docs` com 0; `test:a11y`, `:reflow`, `:sizes` verdes — corridos.
+- [x] Sem alterações a `packages/ui` (exceto story), `.css` ou `.github/` — `git show --stat`.
+- [x] G1 a G3 — `git show --stat 5926f17`: nenhum `package.json`, nenhum changeset (`apps/docs` privado), commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/docs-pages.test.ts` (11 testes): `parameters.docs.page` definido em `preview.tsx`; `DocsPage` usa `ArgTypes` e nunca `Controls`; mantém Title/Subtitle/Primary/Stories/Description; `ScrollRegion` renderiza `role="region"`, `aria-label` e `tabindex="0"`; moldura de tema em docs; `fenceJsxExamples` (3 casos); o script lê `type === 'docs'` e não tem lista de exceções; Select fechado em docs. São testes sobre o texto-fonte (`?raw`), por isso só detetam a configuração e não o resultado no browser; o resultado é coberto por `test:a11y:docs`. Aceite.
+- Prova negativa (temporária, reposta; `git status` limpo): `Controls` no lugar de `ArgTypes` em `DocsPage.tsx`: `docs-pages.test.ts` falha 2 testes; depois de `pnpm build:docs`, `pnpm test:a11y:docs` sai com 1 e lista `aria-allowed-attr`, `select-name`, `color-contrast` (`.rejt-*`) e `list` em muitas páginas, a 320px e 1280px. Reposto e reconstruído: volta a 0. A prova da lista de exceções não se aplica (não há lista).
+- Teclado em `Table` a 320px: Tab percorre os botões da página, a região "Team members" e "Show code" de cada story, a região "Props" (outline sólido de 2px), depois as regiões ordenáveis e os botões "Name/Role/Balance/Joined"; nenhuma armadilha. Com focus em "Props", ArrowRight x2 move `scrollLeft` de 0 para 80 (máximo 86); Shift+Tab sai da região e Tab volta a entrar.
+- Capturas (não commitadas): `apps/docs/coverage/qa/ds065-components-button-320.png`, `ds065-components-datatable-320.png`, `ds065-table-props-focus-320.png`, `ds065-showcode-focus.png`.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), ficheiro fora do âmbito, igual ao relatório 1 da DS-064.
+2. Tema escuro: com `globals=theme:dark` a página `docs` continua branca (fora de âmbito: "tema escuro nas páginas de docs") e as stories embebidas usam os tokens escuros, o que dá `color-contrast` em Button (1 nó, `Ghost`, 1,04:1) e DataTable (7 nós, resumo da paginação a 1,48:1) a 320px e 1280px. Não afeta `test:a11y:docs`, que corre no tema por defeito. Sugestão ao planeador: tarefa para pintar a página `docs` com o tema do toolbar ou desligar o toggle de tema nas páginas `docs`.
+3. A verificação de focus ignora o conteúdo de overlays abertos por stories (desvio 2 do programador). Aceite: esse conteúdo é auditado com focus por `pnpm test:a11y`.
+4. O indicador de focus de "Show code" é uma barra interior de 3px `#029cfd` (sombra do Storybook, sem `outline`), cerca de 2,9:1 contra o branco. Visível e sem exigência de contraste no WCAG 2.1 AA para o indicador, mas abaixo dos 3:1 que o projeto usa nos seus próprios anéis; vem do código do Storybook.
+5. O passo `pnpm test:a11y:docs` no `ci.yml` é pedido ao João (`.github/` não é dos agentes); consta de "Decisões para o João" em `02-desenvolvimento.md`.
+
+**Testes adicionados pelo testador:** nenhum.
