@@ -606,6 +606,15 @@ Modelo de entrada:
 - **Documentação:** `apps/docs/README.md` atualizado; stories não aplicáveis (a tarefa é sobre as páginas de docs; sem exceções, logo sem secção "Known limitations"). Sem `TODO` na tarefa.
 - **Lições:** `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier, externo). Sugestões para o planeador: (1) tema escuro nas páginas `docs` (hoje a página é branca e as stories embebidas escuras dão `color-contrast` em Button e DataTable); (2) cercar o `@example` do JSDoc em `packages/ui` e retirar `fenceJsxExamples`; (3) `.ds-dialog__body` com scroll não é focável em viewports pequenos; (4) itens de menu realçados só por fundo e o indicador de "Show code" (cerca de 2,9:1) abaixo de 3:1.
 
+### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" — concluída a 2026-12-28
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-28), commit 0c2676c; depois dele só há o registo de fluxo 9e01db4, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `pnpm test:pages` ganha o passo 5: clica (e repete com focus + Enter) na ligação "Live example" de "Getting started", exige que a janela de topo chegue a `<base>example/` com o h1 "Overview" e confirma com `page.reload()`; cada condição falhada gera a sua mensagem com o URL obtido. O servidor `preview-pages.mjs` passa a responder `301` para pastas sem `/` final (query preservada), como o GitHub Pages. Prova negativa feita pelo programador e pelo testador.
+- **Changeset:** não aplicável (só `apps/docs`, privado)
+- **Documentação:** comentário de cabeçalho de `test-pages.mjs` atualizado; stories não aplicáveis (script de verificação, sem componente). `docs/github-pages.md` já descreve `pnpm test:pages` em termos gerais e alterá-lo estava fora de âmbito. Sem `TODO` na tarefa.
+- **Lições:** correr `pnpm build:pages` antes de `pnpm test:pages` (`test:a11y` apaga `example/` de `storybook-static`). `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). A variante `PAGES_SERVE_ROOT=1` não foi testada por restrição de permissões do testador.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
