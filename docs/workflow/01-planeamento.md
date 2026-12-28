@@ -74,7 +74,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Concluído |
 | DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Concluído |
 | DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Planeado |
-| DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Planeado |
+| DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Pronto para teste |
 | DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Planeado |
 | DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Planeado |
 
@@ -2709,6 +2709,8 @@ Modelo de tarefa (copiar para cada nova tarefa):
 **Histórico:**
 - 2026-12-17 · planeador · — → Proposta · sugestão do programador (02-desenvolvimento.md, DS-048 iteração 2), do testador (03-testing.md, DS-048 relatório 2, nota 2) e do finalizador (04-concluded.md, DS-048); inclui a nota 1 dos relatórios 1 e 2 da DS-048 (pasta sem barra final no `preview-pages.mjs`)
 - 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-28 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-28 · programador · Em desenvolvimento → Pronto para teste · commit 0c2676c
 
 ### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura)
 
