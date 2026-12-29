@@ -624,6 +624,15 @@ Modelo de entrada:
 - **Documentação:** introdução de `docs/technical-reference.md` menciona o comando; stories não aplicáveis (script de verificação, sem componente). Sem `TODO` na tarefa.
 - **Lições:** o comando ainda não está na regra do `finalizador` nem no `ci.yml` (decisão do João, já pedida pelo programador); sem isso o documento volta a desatualizar-se. `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo). Sugestão ao planeador: verificar a coluna Tasks contra `git log --follow`.
 
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — concluída a 2026-12-29
+
+- **Relatório de testes que aprovou:** Relatório 3 (2026-12-29), commit bd889f4; depois dele só há registo de fluxo (d811161, 571ab03), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 3
+- **Entregue:** a entrada 1.0.0 ("First release") de `packages/tokens/CHANGELOG.md` descreve só os tokens e a de `packages/icons/CHANGELOG.md` só os ícones; `packages/ui/CHANGELOG.md`, versões e hashes ficam iguais. Os tarballs de `tokens` e `icons` passam a incluir `CHANGELOG.md` (`files`), `verify:package` exige-o, e `apps/docs/src/changelogs.test.ts` (7 casos) impede o regresso do texto de componentes.
+- **Changeset:** não aplicável (a tarefa corrige o texto de changelogs já gerados; o critério 5 proíbe um changeset novo; `changeset status` igual)
+- **Documentação:** `docs/technical-reference.md` atualizado (linhas de `verify-package.mjs` e descrição de `checkTarball`); stories não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** acrescentar linhas a `scripts/verify-package.mjs` desloca as referências `path:line`; correr `pnpm check:reference` antes de passar a `Pronto para teste`. `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). Notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" em `tokens` e "Major Changes" genérico) continuam por decidir.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
@@ -638,5 +647,7 @@ Modelo de entrada:
 - Documentação concluída — 2026-12-18 (DS-042 a DS-049 e DS-061; as tarefas de seguimento DS-063 a DS-065 e DS-067 a DS-069 continuam como Proposta, tal como nas fases anteriores)
 
 - Documentação: com a DS-068 o marco já estava registado a 2026-12-18; a DS-069 continua `Planeado`, por isso não há marco novo.
+
+- Publicação: com a DS-066 todas as tarefas da fase estão `Concluído`; o marco já tinha sido registado a 2026-12-16 (DS-036 a DS-041 e DS-060), por isso não há marco novo.
 
 <!-- O finalizador regista aqui quando uma fase do MVP fica toda Concluído (ex.: "Fundações concluídas — 2026-10-30"). -->
