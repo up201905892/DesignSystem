@@ -73,7 +73,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Concluído |
 | DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Concluído |
 | DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Concluído |
-| DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Planeado |
+| DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Em desenvolvimento |
 | DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Concluído |
 | DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Concluído |
 | DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Planeado |
@@ -2679,6 +2679,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · nota cosmética do registo diário de 2026-12-16 (Decisões para o João, ponto 3)
 - 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-29 · programador · Planeado → Em desenvolvimento · início da implementação
 
 ### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started"
 

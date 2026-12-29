@@ -2685,6 +2685,10 @@ Storybook story that renders every sized control in every size for the size chec
 
 Checks the Accessibility/Conformance page and that each listed exception exists (13 cases; suites: "Accessibility/Conformance page", "Storybook MDX configuration").
 
+### apps/docs/src/changelogs.test.ts
+
+Checks that the 1.0.0 entries of the `tokens` and `icons` changelogs match `package.json` and name no `ui` component or component prop (7 cases; suites: "ui exports list", "CHANGELOG of $name").
+
 ### apps/docs/src/check-reference.test.ts
 
 Checks the coverage, reference and structure checks of `scripts/check-reference.mjs` with example documents (21 cases; suites: "check-reference: coverage", "check-reference: references", "check-reference: structure", "check-reference: report").
