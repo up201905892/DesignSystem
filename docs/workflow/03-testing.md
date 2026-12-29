@@ -2832,3 +2832,43 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 4. O `pnpm check:reference` na regra do `finalizador` e no `ci.yml` fica como decisão do João (já registada por o programador).
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — Relatório 1 — 2026-12-29
+
+- **Commit testado:** 22bbf36 (mais a3b857a, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, fora da tarefa; nota 1). Nenhum ficheiro da DS-066 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 226 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pacote | `pnpm verify:package` | ✔ (mas os tarballs não têm CHANGELOG; falha 1) |
+| Referência | `pnpm check:reference` | ✔ `390 files, 852 references, 0 problems` |
+| Changesets | `pnpm changeset status` | ✔ patch em icons, tokens e ui, igual ao antes |
+
+**Critérios de aceitação:**
+- [x] CHANGELOG de `tokens` — lido o ficheiro: a entrada `51a7049` descreve temas claro e escuro, paleta, escalas, larguras de borda, anel de focus, sombras semânticas e exportação TypeScript; sem componentes nem props.
+- [x] CHANGELOG de `icons` — a entrada descreve subconjunto do Lucide, componentes React, `size`, `title` e `aria-hidden` por omissão; "Patch Changes" (`f223b83`) mantém-se.
+- [x] `packages/ui/CHANGELOG.md` não muda — `git diff 22bbf36~1 HEAD -- packages/ui` vazio.
+- [x] Títulos, secções e hashes mantêm-se — diff do commit só altera o corpo de `51a7049`.
+- [x] Versões, `.changeset/` e lockfile sem alterações (diff vazio); `changeset status` igual.
+- [ ] `pnpm verify:package` passa e os tarballs incluem os CHANGELOG corrigidos — FALHA parcial: `verify:package` passa, mas a lista "Tarball Contents" de `tokens` (dist/*, LICENSE, package.json, README.md) e de `icons` (dist/*, LICENSE, LICENSE-LUCIDE, package.json, README.md) não contém `CHANGELOG.md`. O campo `files` de ambos (`["dist"]` e `["dist","LICENSE-LUCIDE"]`) não o inclui e o npm/pnpm não o acrescenta sozinho. Os textos corrigidos não chegam, por isso, ao tarball nem à página do npm.
+- [x] G1 a G3 — sem dependências novas; Prettier não aponta os Markdown alterados nem o teste.
+
+**Testes exigidos:**
+- `apps/docs/src/changelogs.test.ts` (7 casos, lidos um a um): lista de exportações lida de `packages/ui/src/index.ts`; versão 1.0.0 igual ao `package.json`; três secções presentes; nenhuma exportação do `ui` nem `sideOffset`, `focusableWhenDisabled`, `colSpan` na secção 1.0.0. Verificam conteúdo; não são triviais. Passam.
+- Prova negativa: a do programador está registada em 02-desenvolvimento.md; não repeti (o teste compara listas e o caso `toEqual([])` mostra os nomes encontrados).
+- Acessibilidade e Storybook: não aplicável.
+
+**Falhas encontradas:**
+1. Os tarballs de `@up201905892/tokens` e `@up201905892/icons` não incluem `CHANGELOG.md`. Reproduzir: `pnpm verify:package` e ver "Tarball Contents" (ou `pnpm --filter @up201905892/tokens pack`). Esperado (critério 6): CHANGELOG corrigido no tarball. Obtido: ausente. Ficheiros prováveis: `packages/tokens/package.json` e `packages/icons/package.json` (campo `files`), ou a especificação do critério, se o João decidir que o CHANGELOG não deve ir no pacote (decisão a registar).
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente; igual aos relatórios anteriores.
+2. O texto de `tokens` menciona "Stylelint rejects literal lengths" (regra do repositório, não conteúdo do pacote); não viola o critério, mas é ruído para quem lê o npm.
+3. A entrada "Major Changes" de `tokens` e `icons` fala em "components, props, design tokens and icons"; é texto genérico mantido pelo critério 4.
+
+**Testes adicionados pelo testador:** nenhum.
