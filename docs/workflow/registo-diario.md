@@ -2,6 +2,22 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-29
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070, DS-071, DS-072, DS-073 (ainda sem aprovação). Só a DS-069 está `Planeado`; depois dela o ciclo fica sem trabalho.
+  2. **`pnpm lint` continua vermelho** por Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`; o testador tem aprovado com esta nota.
+  3. **`.claude/agents/finalizador.md` e `ci.yml`:** acrescentar `pnpm check:reference` (já existe, DS-068) e `pnpm test:a11y:docs`.
+  4. **Notas da DS-066 por decidir:** o texto "Stylelint rejects…" no CHANGELOG de `tokens` e o "Major Changes" genérico em `tokens`/`icons` (opcional, sem proposta).
+  5. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); decisões de 2026-12-16.
+- **Concluídas:** DS-068 (`pnpm check:reference`: 390 ficheiros, 852 referências, 0 problemas) e DS-066 (CHANGELOG 1.0.0 de `tokens` e `icons` com texto próprio e incluídos nos tarballs).
+- **Testadas:** DS-068 aprovada à 1.ª. DS-066 reprovada 2 vezes (CHANGELOG fora de `files`; referências `path:line` desviadas) e aprovada à 3.ª. Não houve 3 reprovações seguidas.
+- **Desenvolvidas:** DS-068 (1 iteração) e DS-066 (3 iterações).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma, para não aumentar a pilha de 4 propostas por aprovar.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** DS-069 (`Planeado`, desbloqueada pela DS-068).
+
 ## 2026-12-28
 
 - **Decisões para o João:**
