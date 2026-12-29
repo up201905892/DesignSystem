@@ -615,6 +615,15 @@ Modelo de entrada:
 - **Documentação:** comentário de cabeçalho de `test-pages.mjs` atualizado; stories não aplicáveis (script de verificação, sem componente). `docs/github-pages.md` já descreve `pnpm test:pages` em termos gerais e alterá-lo estava fora de âmbito. Sem `TODO` na tarefa.
 - **Lições:** correr `pnpm build:pages` antes de `pnpm test:pages` (`test:a11y` apaga `example/` de `storybook-static`). `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). A variante `PAGES_SERVE_ROOT=1` não foi testada por restrição de permissões do testador.
 
+### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) — concluída a 2026-12-29
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-29), commit 7ff8edc; depois dele só há registo de fluxo (c027ebd, 12549d6), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `pnpm check:reference` verifica `docs/technical-reference.md` (cobertura de ficheiros, referências `path:line` com sugestão da linha certa, estrutura das secções), com funções puras testadas (21 casos) e o documento corrigido (389 ficheiros, 852 referências, 0 problemas).
+- **Changeset:** não aplicável (só infraestrutura e documentação; nenhum pacote publicado muda)
+- **Documentação:** introdução de `docs/technical-reference.md` menciona o comando; stories não aplicáveis (script de verificação, sem componente). Sem `TODO` na tarefa.
+- **Lições:** o comando ainda não está na regra do `finalizador` nem no `ci.yml` (decisão do João, já pedida pelo programador); sem isso o documento volta a desatualizar-se. `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo). Sugestão ao planeador: verificar a coluna Tasks contra `git log --follow`.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
@@ -627,5 +636,7 @@ Modelo de entrada:
 - Publicação concluída — 2026-12-16 (DS-036 a DS-041 e DS-060; a publicação efetiva no npm continua a ser um passo manual do João, descrito em `docs/publishing.md`)
 
 - Documentação concluída — 2026-12-18 (DS-042 a DS-049 e DS-061; as tarefas de seguimento DS-063 a DS-065 e DS-067 a DS-069 continuam como Proposta, tal como nas fases anteriores)
+
+- Documentação: com a DS-068 o marco já estava registado a 2026-12-18; a DS-069 continua `Planeado`, por isso não há marco novo.
 
 <!-- O finalizador regista aqui quando uma fase do MVP fica toda Concluído (ex.: "Fundações concluídas — 2026-10-30"). -->

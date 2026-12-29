@@ -75,7 +75,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Concluído |
 | DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Planeado |
 | DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Concluído |
-| DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Aprovado |
+| DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Concluído |
 | DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Planeado |
 | DS-070 | DialogBody: área de scroll focável por teclado quando o conteúdo transborda | Overlays e feedback | Média | DS-025, DS-057 | Proposta |
 | DS-071 | Select e DropdownMenu: indicador visível (≥ 3:1) no item realçado | Overlays e feedback | Média | DS-018, DS-026 | Proposta |
@@ -2764,6 +2764,7 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-29 · programador · Em desenvolvimento → Pronto para teste · commit 7ff8edc
 - 2026-12-29 · testador · Pronto para teste → Em teste · início do teste
 - 2026-12-29 · testador · Em teste → Aprovado · relatório 1 aprovado, todos os critérios verificados
+- 2026-12-29 · finalizador · Aprovado → Concluído · relatório 1 aprovado, sem alterações de código depois de 7ff8edc, changeset não aplicável
 
 ### DS-069 · Referência técnica: descrições próprias dos seletores CSS
 
