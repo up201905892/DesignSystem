@@ -2791,3 +2791,44 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 3. O teste unitário usa uma porta aleatória entre 6100 e 6899; risco mínimo de colisão, sem impacto observado.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) — Relatório 1 — 2026-12-29
+
+- **Commit testado:** 7ff8edc (mais c027ebd, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; ficheiro fora da tarefa, igual aos relatórios das DS-064, DS-065 e DS-067; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-068 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 219 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Referência | `pnpm check:reference` | ✔ código 0: `389 files, 852 references, 0 problems` |
+
+**Critérios de aceitação:**
+- [x] `scripts/check-reference.mjs` e `pnpm check:reference` — `package.json` ganha só essa linha (`git diff 7ff8edc~1 7ff8edc -- package.json`); script em Node puro, sem dependências novas; corrido.
+- [x] Verificações (a), (b), (c) sem parar no primeiro erro — cobertas pelos testes de relatório ("lists the problems grouped by check": dois problemas em (a) e (b) no mesmo resultado) e pela prova negativa.
+- [x] Saída e códigos — código 0 com a linha de resumo; com uma referência alterada, código 1, lista agrupada por `(b) references` e resumo `... 1 problems` (prova negativa abaixo).
+- [x] Funções puras exportadas e `scripts/check-reference.d.mts` presentes; `pnpm typecheck` verde; os testes importam-nas.
+- [x] Fora de `pnpm test` — o script `test` não o inclui; os testes usam só dados de exemplo.
+- [x] Sai com 0 sobre o repositório real — corrido.
+- [x] Introdução de `docs/technical-reference.md` (linha 10) menciona `pnpm check:reference`; `docs/workflow/` só aparece como exclusão, não como fonte do formato.
+- [x] Nada em `.claude/`, `.github/` ou `CLAUDE.md` — `git show --stat 7ff8edc` só toca 5 ficheiros (teste, referência, `package.json`, `.d.mts`, `.mjs`).
+- [x] G1 a G3 — sem dependências novas, sem changeset (nenhum pacote publicado muda), commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/check-reference.test.ts` (21 casos, lidos um a um): cobertura (em falta, a mais, quatro exclusões, duplicado, completo), referências (certa, desviada com sugestão, ficheiro inexistente, além do fim, reexportação em várias linhas e de tipo, seletor CSS, prefixo de outra classe, chave JSON de topo e aninhada), estrutura (sem Tasks, teste com duas linhas, grupos fora de ordem) e relatório. Verificam conteúdo das mensagens e não só ausência de erro; não são triviais. Passam.
+- Verificação independente: `grep -c "^### "` dá 389 secções (iguais aos 389 ficheiros da lista `git ls-files` com as exclusões, via `git ls-files` com `:(exclude)`) e um `grep -cE` sobre as linhas de referência dá 852; coincide com o script (389 files, 852 references).
+- Prova negativa minha (temporária, reposta): `useTableSort.ts:70` passado a `:71` em `docs/technical-reference.md` deu código 1 com "(b) references: 1 problem(s)" e "the declaration is at line 70". Reposto; `git status` mostra apenas os ficheiros de registo de fluxo.
+- Acessibilidade e Storybook: não aplicável (sem browser), conforme a especificação.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; continua por corrigir.
+2. A verificação (b) aceita o nome em qualquer parte da linha (como a especificação); não confirma que é a primeira ocorrência de um seletor CSS (assinalado pelo programador).
+3. A coluna **Tasks** não é verificada (fora de âmbito); as secções antigas que as DS-065 e DS-067 tocaram não listam esses IDs.
+4. O `pnpm check:reference` na regra do `finalizador` e no `ci.yml` fica como decisão do João (já registada por o programador).
+
+**Testes adicionados pelo testador:** nenhum.
