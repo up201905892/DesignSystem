@@ -2872,3 +2872,41 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 3. A entrada "Major Changes" de `tokens` e `icons` fala em "components, props, design tokens and icons"; é texto genérico mantido pelo critério 4.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — Relatório 2 — 2026-12-29
+
+- **Commit testado:** 5b87237 (mais 79ac14d, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, fora da tarefa; nota 1). Nenhum ficheiro da DS-066 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 226 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pacote | `pnpm verify:package` | ✔ ("Tarball Contents" de `tokens` e `icons` já inclui `CHANGELOG.md`; publint e attw sem problemas; consumidor 9/9) |
+| Referência | `pnpm check:reference` | ✘ 2 problemas (falha 1) |
+| Changesets | `pnpm changeset status` | ✔ patch em icons, tokens e ui, igual ao antes |
+
+**Falha 1 do relatório 1 (tarballs sem CHANGELOG):** corrigida. `files` de `tokens` e `icons` inclui `CHANGELOG.md`; `verify-package.mjs` exige-o nesses dois tarballs.
+
+**Critérios de aceitação:**
+- [x] CHANGELOG de `tokens` — verificado no relatório 1; ficheiro não mudou desde 22bbf36 (`git diff 22bbf36 HEAD -- packages/tokens/CHANGELOG.md` vazio).
+- [x] CHANGELOG de `icons` — idem; "Patch Changes" mantém-se.
+- [x] `packages/ui/CHANGELOG.md` não muda — sem diferenças desde 22bbf36~1.
+- [x] Títulos, secções e hashes mantêm-se — sem alterações além do corpo de `51a7049`.
+- [x] Versões, `.changeset/` e lockfile sem alterações (`git diff 22bbf36~1 HEAD --stat` só mostra CHANGELOG, `files` dos `package.json` e `package-metadata.test.ts`); `changeset status` igual.
+- [x] `pnpm verify:package` passa e os tarballs incluem os CHANGELOG — lista "Tarball Contents" lida nos dois pacotes.
+- [x] G1 a G3 — sem dependências novas; Prettier não aponta nenhum ficheiro da tarefa.
+
+**Testes exigidos:** `apps/docs/src/changelogs.test.ts` (7 casos) passa e é substantivo (relatório 1). `verify:package` falha agora se faltar o CHANGELOG nos tarballs; `package-metadata.test.ts` atualizado e a passar.
+
+**Falhas encontradas:**
+1. `pnpm check:reference` passou de 0 para 2 problemas. A alteração de 5b87237 a `scripts/verify-package.mjs` (+3 linhas em `checkTarball`) deslocou `leaves` (declaração agora na linha 97) e `main` (linha 103), mas `docs/technical-reference.md` continua a citar `scripts/verify-package.mjs:94` e `:100` (linhas 3439 e 3440). Reproduzir: `pnpm check:reference`. Esperado: `0 problems` (como no relatório 1: `390 files, 852 references, 0 problems`). Obtido: "`leaves` — `scripts/verify-package.mjs:94`: the line does not contain the name (the declaration is at line 97)" e idem `main` (100 → 103). Ficheiro provável: `docs/technical-reference.md` (linhas 3439-3440; a nota do programador diz que não foi alterado). A descrição de `checkTarball` (linha 3438) também pode precisar de referir o CHANGELOG.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente; igual aos relatórios anteriores.
+2. As notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" e "Major Changes" genérico) mantêm-se por decidir.
+
+**Testes adicionados pelo testador:** nenhum.
