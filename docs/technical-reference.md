@@ -3435,9 +3435,9 @@ Workspace configuration, quality tooling, agent definitions, CI workflows, repos
   - `fail` — `scripts/verify-package.mjs:33` — Records a failure message and prints it; the script exits with a non-zero code at the end if any failure was recorded. (internal, not exported)
   - `run` — `scripts/verify-package.mjs:38` — Prints and runs a command in the repository root, inheriting the output, and returns the result. (internal, not exported)
   - `capture` — `scripts/verify-package.mjs:43` — Runs a command in the repository root and returns the result with its output captured. (internal, not exported)
-  - `checkTarball` — `scripts/verify-package.mjs:56` — Checks that a tarball holds only the allowed files, has `dist/`, README and licence, has no `workspace:` version and that every path in `package.json` exists in it; returns the parsed manifest. (internal, not exported)
-  - `leaves` — `scripts/verify-package.mjs:94` — All the string values of a nested `exports` object. (internal, not exported)
-  - `main` — `scripts/verify-package.mjs:100` — Runs all the verification steps in order. (internal, not exported)
+  - `checkTarball` — `scripts/verify-package.mjs:56` — Checks that a tarball holds only the allowed files, has `dist/`, README and licence (and the CHANGELOG for `tokens` and `icons`), has no `workspace:` version and that every path in `package.json` exists in it; returns the parsed manifest. (internal, not exported)
+  - `leaves` — `scripts/verify-package.mjs:97` — All the string values of a nested `exports` object. (internal, not exported)
+  - `main` — `scripts/verify-package.mjs:103` — Runs all the verification steps in order. (internal, not exported)
 - **Patterns:** None
 - **Tools:** `node:child_process`, `node:fs`, `node:os`, `node:path`, `node:process`, `node:url`
 - **Tasks:** DS-039
