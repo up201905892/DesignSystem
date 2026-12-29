@@ -1403,3 +1403,16 @@ Modelo de entrada:
 - **Notas para o testador:** o teste vive em `apps/docs` porque lê ficheiros de vários pacotes via `?raw`.
 - **Decisões para o João:** nenhuma.
 - **Sugestões para o planeador:** corrigir a formatação Prettier de `packages/tokens/src/tokens.test.ts` (mantém `pnpm lint` a falhar).
+
+**Iteração 2 — 2026-12-29** (correção do relatório 1)
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** falha 1 do relatório 1 (tarballs sem `CHANGELOG.md`). Acrescentado `CHANGELOG.md` ao campo `files` de `tokens` (`["dist","CHANGELOG.md"]`) e `icons` (`["dist","CHANGELOG.md","LICENSE-LUCIDE"]`). O critério 6 exige os CHANGELOG nos tarballs, por isso a mudança está dentro do âmbito. `scripts/verify-package.mjs` passou a aceitar `CHANGELOG.md` na raiz e a exigi-lo nos tarballs de `tokens` e `icons`; `ui` não muda (o seu `files` e CHANGELOG ficam iguais). `packages/ui/src/package-metadata.test.ts` esperava os `files` antigos e foi atualizado.
+- **Ficheiros alterados:** `packages/tokens/package.json`, `packages/icons/package.json`, `scripts/verify-package.mjs`, `packages/ui/src/package-metadata.test.ts`, `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`. Sem versões, dependências nem changesets novos.
+- **Commit(s):** 5b87237 (código); o registo de estado vem num commit `docs(workflow)` seguinte.
+- **Critérios de aceitação cobertos:** critério 6 (`pnpm verify:package` passa e a lista "Tarball Contents" de `tokens` e `icons` inclui `CHANGELOG.md`); os restantes não foram tocados.
+- **Testes escritos pelo programador:** `verify:package` falha agora se faltar o CHANGELOG nos tarballs de `tokens` ou `icons`; asserção de `files` em `package-metadata.test.ts` atualizada.
+- **Verificações locais:** lint ✘ só por `packages/tokens/src/tokens.test.ts` (pré-existente, nota 1) · typecheck ✔ · test ✔ (ui 1212) · build ✔ · verify:package ✔ · changeset status igual (patch em icons, tokens e ui).
+- **Notas para o testador:** o `package.json` dos dois pacotes mudou (só `files`; `version` igual). `docs/technical-reference.md` não foi alterado: a descrição de `checkTarball` continua correta em substância.
+- **Decisões para o João:** nenhuma.
+- **Sugestões para o planeador:** as notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" e "Major Changes" genérico) ficam por decidir.
