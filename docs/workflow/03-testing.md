@@ -2910,3 +2910,40 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. As notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" e "Major Changes" genérico) mantêm-se por decidir.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — Relatório 3 — 2026-12-29
+
+- **Commit testado:** bd889f4 (mais d811161, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, nenhum commit da DS-066 lhe toca; nota 1). ESLint e Stylelint passam; nenhum ficheiro da DS-066 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 226 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pacote | `pnpm verify:package` | ✔ ("Tarball Contents" de `tokens` e `icons` inclui `CHANGELOG.md`; publint e attw sem problemas; consumidor 9/9) |
+| Referência | `pnpm check:reference` | ✔ `390 files, 852 references, 0 problems` |
+| Changesets | `pnpm changeset status` | ✔ patch em icons, tokens e ui, igual ao antes |
+
+**Falha 1 do relatório 2 (`check:reference`):** corrigida. `leaves` (97) e `main` (103) atualizados em `docs/technical-reference.md` e a descrição de `checkTarball` refere o CHANGELOG.
+
+**Critérios de aceitação:**
+- [x] CHANGELOG de `tokens` — lido o diff 22bbf36~1..HEAD: a entrada `51a7049` descreve temas claro e escuro, paleta, escalas, larguras de borda, anel de focus, sombras semânticas e exportação TypeScript; sem componentes nem props.
+- [x] CHANGELOG de `icons` — a entrada descreve subconjunto do Lucide, componentes React, `size`, `title` e `aria-hidden` por omissão; "Patch Changes" não aparece no diff, mantém-se.
+- [x] `packages/ui/CHANGELOG.md` não muda — ausente do `git diff --stat 22bbf36~1 HEAD`.
+- [x] Títulos, secções e hashes mantêm-se — o diff só altera o corpo de `51a7049`.
+- [x] Versões, `.changeset/` e lockfile sem alterações (o diff --stat só mostra CHANGELOG, `files` dos `package.json`, testes, scripts e docs); `changeset status` igual.
+- [x] `pnpm verify:package` passa e os tarballs incluem os CHANGELOG — lista lida nos dois pacotes.
+- [x] G1 a G3 — sem dependências novas; Prettier não aponta nenhum ficheiro da tarefa.
+
+**Testes exigidos:** `apps/docs/src/changelogs.test.ts` (7 casos) passa e é substantivo (relatório 1: lê a lista de exportações de `packages/ui/src/index.ts`, versão igual ao `package.json`, três secções, nomes de componentes e props ausentes). `verify:package` falha se faltar o CHANGELOG nos tarballs; `package-metadata.test.ts` passa. Prova negativa registada pelo programador (02-desenvolvimento.md); não repetida.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; igual aos relatórios anteriores e a tarefas já aprovadas. Sugestão para o planeador: tarefa para o corrigir.
+2. As notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" em `tokens` e "Major Changes" genérico) mantêm-se por decidir.
+
+**Testes adicionados pelo testador:** nenhum.
