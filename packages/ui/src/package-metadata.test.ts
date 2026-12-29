@@ -111,8 +111,8 @@ describe('published package metadata (DS-036)', () => {
     expect(read('tokens').sideEffects).toEqual(['**/*.css']);
     expect(read('icons').sideEffects).toBe(false);
     expect(read('ui').files).toEqual(['dist']);
-    expect(read('tokens').files).toEqual(['dist']);
-    expect(read('icons').files).toEqual(['dist', 'LICENSE-LUCIDE']);
+    expect(read('tokens').files).toEqual(['dist', 'CHANGELOG.md']);
+    expect(read('icons').files).toEqual(['dist', 'CHANGELOG.md', 'LICENSE-LUCIDE']);
   });
 
   it('ui: separate ESM and CJS declarations, React as peer, Radix and icons as dependencies', () => {
