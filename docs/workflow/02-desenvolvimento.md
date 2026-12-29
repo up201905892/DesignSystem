@@ -1416,3 +1416,16 @@ Modelo de entrada:
 - **Notas para o testador:** o `package.json` dos dois pacotes mudou (só `files`; `version` igual). `docs/technical-reference.md` não foi alterado: a descrição de `checkTarball` continua correta em substância.
 - **Decisões para o João:** nenhuma.
 - **Sugestões para o planeador:** as notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" e "Major Changes" genérico) ficam por decidir.
+
+**Iteração 3 — 2026-12-29** (correção do relatório 2)
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** `pnpm check:reference` falhava com 2 problemas porque as linhas de `leaves` (94→97) e `main` (100→103) em `scripts/verify-package.mjs` mudaram na iteração 2. Referências atualizadas em `docs/technical-reference.md`; a descrição de `checkTarball` passa a mencionar o CHANGELOG exigido nos tarballs de `tokens` e `icons`.
+- **Ficheiros alterados:** `docs/technical-reference.md`, `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`.
+- **Commit(s):** bd889f4 (o registo de estado vem num commit `docs(workflow)` seguinte).
+- **Critérios de aceitação cobertos:** nenhum código mudou; restaura-se a verificação `check:reference`.
+- **Testes escritos pelo programador:** nenhum novo (o próprio `check:reference` é a verificação).
+- **Verificações locais:** check:reference ✔ (0 problemas) · typecheck ✔ · test ✔ · build ✔.
+- **Notas para o testador:** nenhuma.
+- **Decisões para o João:** nenhuma.
+- **Sugestões para o planeador:** nenhuma.
