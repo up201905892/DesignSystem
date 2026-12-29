@@ -7,6 +7,7 @@ How to read it:
 - One `###` section per file, titled with the path relative to the repository root. Each section has the entries **Purpose**, **Exports and functions**, **Patterns**, **Tools** and **Tasks**. Test files and stories get a single line that says what they cover.
 - Exports are written as `name` — `path:line` — what it does. `line` is the line where the declaration starts (the `export`, `function`, `const`, `type` or `interface` keyword) in the commit in which this document was last updated. For a re-export, `line` is the line where the `export { … } from` statement starts. Functions and constants that are not exported but carry logic are listed too and marked as internal. For stylesheets, the entries are the `ds-` class selectors and the line where each first appears; for the token sources, the top-level token groups.
 - **Tasks** lists the task IDs (`DS-XXX`) found in the commit messages of `git log --follow` for the file.
+- `pnpm check:reference` checks this document: every versioned file has a section, every `path:line` points to a line that holds the name, and every section has the entries described here.
 - Left out on purpose: generated files (`dist/`, `storybook-static/`, the Style Dictionary output, `packages/icons/src/generated/` and the regenerated `packages/icons/src/index.ts`), `pnpm-lock.yaml` and `docs/workflow/`. The icon components that the generator produces are listed in the section of `packages/icons/scripts/generate.mjs`.
 - The groups are, in this order: `packages/tokens`, `packages/ui`, `packages/icons`, `apps/docs`, `apps/example` and the repository root (configuration files, `.claude/`, `.github/`, `docs/` outside `docs/workflow/`, `scripts/`, `test/` and `tests/`).
 
@@ -2086,7 +2087,7 @@ Checks the axe helper, including failures for hidden targets (14 cases; suites: 
 
 - **Purpose:** tsup build of `@up201905892/ui` (ESM, CJS and `.d.ts` from `src/index.ts`) with an esbuild plugin that makes component declarations tree-shakeable, plus the CSS bundling step.
 - **Exports and functions:**
-  - `default` — `packages/ui/tsup.config.ts:28` — tsup configuration with the entry points, formats and the tree-shaking plugin.
+  - `default` — `packages/ui/tsup.config.ts:29` — tsup configuration with the entry points, formats and the tree-shaking plugin.
 - **Patterns:** `forwardRef` ref forwarding; React context shared by compound parts
 - **Tools:** `esbuild`, `node:fs/promises`, `tsup`
 - **Tasks:** DS-002, DS-007, DS-060
@@ -2452,14 +2453,31 @@ Checks the icon set against the SVG sources and the icon props (10 cases; suites
 
 The Storybook documentation app (`docs` workspace): configuration, foundations pages, guides, snippets and the scripts that build the GitHub Pages site.
 
+### apps/docs/.storybook/DocsPage.tsx
+
+- **Purpose:** Docs page of every component (`tags: ['autodocs']`): the Storybook default page with the read-only `ArgTypes` table, inside a named "Props" region, in place of `Controls`.
+- **Exports and functions:**
+  - `ComponentDescription` — `apps/docs/.storybook/DocsPage.tsx:6` — Description of the component, with the JSX examples of the JSDoc as code. (internal, not exported)
+  - `DocsPage` — `apps/docs/.storybook/DocsPage.tsx:20` — The docs page: title, subtitle, description, primary story, props region and stories.
+- **Patterns:** ARIA attributes for accessibility
+- **Tools:** `@storybook/blocks`, `./description` (local module), `./ScrollableTable` (local module)
+- **Tasks:** DS-065
+
 ### apps/docs/.storybook/ScrollableTable.tsx
 
 - **Purpose:** Replacement for `table` in the MDX docs pages: a wide table scrolls inside its own named, focusable region, so the page never scrolls horizontally (WCAG 1.4.10).
 - **Exports and functions:**
-  - `ScrollableTable` — `apps/docs/.storybook/ScrollableTable.tsx:8` — `table` of the MDX docs pages.
+  - `NodeLike` — `apps/docs/.storybook/ScrollableTable.tsx:4` — The part of an element that `headingName` reads (so it can be tested without a DOM).
+  - `headingName` — `apps/docs/.storybook/ScrollableTable.tsx:14` — Text of the closest `h2` or `h3` before an element in the page.
+  - `regionName` — `apps/docs/.storybook/ScrollableTable.tsx:33` — Name of a table region: the heading before it, followed by "table".
+  - `uniqueNames` — `apps/docs/.storybook/ScrollableTable.tsx:41` — Makes the names of a page's regions unique with " (1)", " (2)"... in page order.
+  - `ScrollRegionProps` — `apps/docs/.storybook/ScrollableTable.tsx:55` — Props of `ScrollRegion`: an optional `regionLabel` and the children.
+  - `ScrollRegion` — `apps/docs/.storybook/ScrollableTable.tsx:68` — Focusable, named region that scrolls its content inside itself.
+  - `ScrollableTableProps` — `apps/docs/.storybook/ScrollableTable.tsx:101` — Props of `ScrollableTable`: the props of `table` and an optional `regionLabel`.
+  - `ScrollableTable` — `apps/docs/.storybook/ScrollableTable.tsx:107` — `table` of the MDX docs pages.
 - **Patterns:** ARIA attributes for accessibility
 - **Tools:** `react`
-- **Tasks:** DS-040
+- **Tasks:** DS-040, DS-064, DS-065
 
 ### apps/docs/.storybook/a11y-checks.ts
 
@@ -2483,6 +2501,15 @@ The Storybook documentation app (`docs` workspace): configuration, foundations p
 - **Tools:** `a link whose computed `display`is`inline``, `accessibility-sizes--`, `components-datatable--`, `playwright`
 - **Tasks:** DS-040
 
+### apps/docs/.storybook/description.ts
+
+- **Purpose:** Puts the lines of JSX of a component's JSDoc `@example` in code blocks, so Storybook does not render them as real HTML elements.
+- **Exports and functions:**
+  - `fenceJsxExamples` — `apps/docs/.storybook/description.ts:8` — Fences the lines of JSX written without a code fence; text already inside a fence is left as it is.
+- **Patterns:** None
+- **Tools:** None
+- **Tasks:** DS-065
+
 ### apps/docs/.storybook/docs.css
 
 - **Purpose:** Overrides the colour of code-block comments in the docs pages so they reach WCAG AA contrast on the dark background.
@@ -2504,13 +2531,14 @@ The Storybook documentation app (`docs` workspace): configuration, foundations p
 
 - **Purpose:** Storybook preview: loads the library styles, adds the light/dark theme toolbar toggle and a decorator that applies `data-theme` to the document and the sort order of the sidebar.
 - **Exports and functions:**
-  - `isTheme` — `apps/docs/.storybook/preview.tsx:9` — Type guard for the `light` and `dark` theme names. (internal, not exported)
-  - `ThemeFrame` — `apps/docs/.storybook/preview.tsx:11` — Sets `data-theme` on the document root and the canvas background and text colour on the body for the story. (internal, not exported)
-  - `withTheme` — `apps/docs/.storybook/preview.tsx:23` — `parameters.theme` of a story wins over the toolbar value (`globals.theme`). (internal, not exported)
-  - `default` — `apps/docs/.storybook/preview.tsx:73` — The Storybook preview configuration object.
+  - `isTheme` — `apps/docs/.storybook/preview.tsx:10` — Type guard for the `light` and `dark` theme names. (internal, not exported)
+  - `ThemeFrame` — `apps/docs/.storybook/preview.tsx:12` — Sets `data-theme` on the document root and the canvas background and text colour on the body for the story. (internal, not exported)
+  - `DocsThemeFrame` — `apps/docs/.storybook/preview.tsx:29` — In a docs page, keeps the toolbar theme and draws a story with its own theme inside a themed box. (internal, not exported)
+  - `withTheme` — `apps/docs/.storybook/preview.tsx:57` — `parameters.theme` of a story wins over the toolbar value (`globals.theme`). (internal, not exported)
+  - `default` — `apps/docs/.storybook/preview.tsx:115` — The Storybook preview configuration object.
 - **Patterns:** None
-- **Tools:** `@storybook/react`, `react`, `./ScrollableTable` (local module)
-- **Tasks:** DS-006, DS-007, DS-040, DS-042, DS-043
+- **Tools:** `@storybook/react`, `react`, `./DocsPage` (local module), `./ScrollableTable` (local module)
+- **Tasks:** DS-006, DS-007, DS-040, DS-042, DS-043, DS-065
 
 ### apps/docs/.storybook/test-runner.ts
 
@@ -2595,6 +2623,15 @@ The Storybook documentation app (`docs` workspace): configuration, foundations p
 - **Tools:** `node:fs`, `node:path`, `node:process`
 - **Tasks:** DS-047
 
+### apps/docs/scripts/preview-pages.d.mts
+
+- **Purpose:** Type declarations for `preview-pages.mjs`.
+- **Exports and functions:**
+  - `startServer` — `apps/docs/scripts/preview-pages.d.mts:3` — Type declaration of `startServer` from `apps/docs/scripts/preview-pages.mjs`.
+- **Patterns:** type declarations for a plain JavaScript module
+- **Tools:** None
+- **Tasks:** DS-067
+
 ### apps/docs/scripts/preview-pages.mjs
 
 - **Purpose:** Serves the static site under `/<repository-name>/` with a minimal Node server, like GitHub Pages does.
@@ -2603,6 +2640,16 @@ The Storybook documentation app (`docs` workspace): configuration, foundations p
 - **Patterns:** None
 - **Tools:** `node:fs`, `node:http`, `node:path`, `node:process`, `node:url`, `./pages-config.mjs` (local module)
 - **Tasks:** DS-047
+
+### apps/docs/scripts/test-a11y-docs.mjs
+
+- **Purpose:** Audits every docs page of the built Storybook (from `index.json`) at 320px and 1280px: axe, no horizontal scroll and a focus indicator on every element reached with Tab.
+- **Exports and functions:**
+  - `describeFocus` — `apps/docs/scripts/test-a11y-docs.mjs:40` — Runs in the page: describes the element with focus and whether it shows a focus indicator. (internal, not exported)
+  - `auditPage` — `apps/docs/scripts/test-a11y-docs.mjs:72` — Opens a docs page at the given width and runs the three checks, adding to the failures. (internal, not exported)
+- **Patterns:** None
+- **Tools:** `axe-playwright`, `node:fs`, `node:path`, `node:process`, `playwright`, `./pages-config.mjs` (local module), `./preview-pages.mjs` (local module)
+- **Tasks:** DS-064, DS-065
 
 ### apps/docs/scripts/test-a11y.mjs
 
@@ -2638,9 +2685,17 @@ Storybook story that renders every sized control in every size for the size chec
 
 Checks the Accessibility/Conformance page and that each listed exception exists (13 cases; suites: "Accessibility/Conformance page", "Storybook MDX configuration").
 
+### apps/docs/src/check-reference.test.ts
+
+Checks the coverage, reference and structure checks of `scripts/check-reference.mjs` with example documents (21 cases; suites: "check-reference: coverage", "check-reference: references", "check-reference: structure", "check-reference: report").
+
 ### apps/docs/src/docs-code-contrast.test.ts
 
 Checks the contrast of code-block colours in the docs pages (5 cases; suites: "docs code block colours").
+
+### apps/docs/src/docs-pages.test.ts
+
+Checks the docs pages of the components: the `ArgTypes` page and its named "Props" region, themed story boxes, `fenceJsxExamples`, the `test:a11y:docs` script and the stories that open an overlay on load (11 cases; suites: "docs page of the components", "docs themes", "fenceJsxExamples", "pnpm test:a11y:docs", "stories that open an overlay on load").
 
 ### apps/docs/src/env.d.ts
 
@@ -2726,6 +2781,10 @@ Checks the theme helpers, the toggle button and the inline theme script of the g
 ### apps/docs/src/pages.test.ts
 
 Checks the GitHub Pages URL, the workflow proposal and the built site (20 cases; suites: "GitHub Pages URL", "docs/github-pages.md workflow proposal", "built site", "example app URL", "copyExample", "built example").
+
+### apps/docs/src/scrollable-table.test.ts
+
+Checks the name of the scrolling region of `ScrollableTable` and the focus rings in `docs.css` (12 cases; suites: "ScrollableTable region name", "docs.css focus rings").
 
 ### apps/docs/src/snippets/entry.tsx
 
@@ -3087,6 +3146,14 @@ Workspace configuration, quality tooling, agent definitions, CI workflows, repos
 - **Tools:** Changesets
 - **Tasks:** DS-047
 
+### .changeset/ds-063-readme-links.md
+
+- **Purpose:** Pending changeset (patch for the three packages) for the README links to the published Storybook of DS-063.
+- **Exports and functions:** None
+- **Patterns:** None
+- **Tools:** Changesets
+- **Tasks:** DS-063
+
 ### .claude/agents/finalizador.md
 
 - **Purpose:** Definition of the `finalizador` agent: closes tasks whose latest test report is approved.
@@ -3303,6 +3370,59 @@ Workspace configuration, quality tooling, agent definitions, CI workflows, repos
 - **Patterns:** None
 - **Tools:** None
 - **Tasks:** DS-001, DS-002
+
+### scripts/check-reference.d.mts
+
+- **Purpose:** Type declarations for `check-reference.mjs`.
+- **Exports and functions:**
+  - `ReadFile` — `scripts/check-reference.d.mts:1` — Function that returns the text of a file of the repository, or nothing when it does not exist.
+  - `ParsedSection` — `scripts/check-reference.d.mts:3` — A `###` section of the document: title, first and last line, and body lines.
+  - `ParsedDocument` — `scripts/check-reference.d.mts:10` — The document split into lines, `##` groups and `###` sections.
+  - `Reference` — `scripts/check-reference.d.mts:16` — One `name` — `path:line` — entry of the document.
+  - `CheckResult` — `scripts/check-reference.d.mts:25` — Counts and problems of the three checks.
+  - `EXCLUSIONS` — `scripts/check-reference.d.mts:33` — Type declaration of `EXCLUSIONS` from `scripts/check-reference.mjs`.
+  - `GROUPS` — `scripts/check-reference.d.mts:34` — Type declaration of `GROUPS` from `scripts/check-reference.mjs`.
+  - `isExcluded` — `scripts/check-reference.d.mts:35` — Type declaration of `isExcluded` from `scripts/check-reference.mjs`.
+  - `parseDocument` — `scripts/check-reference.d.mts:36` — Type declaration of `parseDocument` from `scripts/check-reference.mjs`.
+  - `checkCoverage` — `scripts/check-reference.d.mts:37` — Type declaration of `checkCoverage` from `scripts/check-reference.mjs`.
+  - `findDeclarations` — `scripts/check-reference.d.mts:38` — Type declaration of `findDeclarations` from `scripts/check-reference.mjs`.
+  - `extractReferences` — `scripts/check-reference.d.mts:39` — Type declaration of `extractReferences` from `scripts/check-reference.mjs`.
+  - `checkReferences` — `scripts/check-reference.d.mts:40` — Type declaration of `checkReferences` from `scripts/check-reference.mjs`.
+  - `checkStructure` — `scripts/check-reference.d.mts:41` — Type declaration of `checkStructure` from `scripts/check-reference.mjs`.
+  - `checkReference` — `scripts/check-reference.d.mts:42` — Type declaration of `checkReference` from `scripts/check-reference.mjs`.
+  - `formatReport` — `scripts/check-reference.d.mts:47` — Type declaration of `formatReport` from `scripts/check-reference.mjs`.
+- **Patterns:** type declarations for a plain JavaScript module
+- **Tools:** None
+- **Tasks:** DS-068
+
+### scripts/check-reference.mjs
+
+- **Purpose:** Checks this document against the repository (`pnpm check:reference`): coverage of the versioned files, `path:line` references and the structure of the sections. Exits with a non-zero code and lists every problem when something is out of date.
+- **Exports and functions:**
+  - `repoRoot` — `scripts/check-reference.mjs:20` — Absolute path of the repository root. (internal, not exported)
+  - `documentPath` — `scripts/check-reference.mjs:21` — Path of the document that is checked. (internal, not exported)
+  - `EXCLUSIONS` — `scripts/check-reference.mjs:24` — Files and folders that the document leaves out on purpose.
+  - `GROUPS` — `scripts/check-reference.mjs:35` — The `##` groups, in the order in which the document must have them.
+  - `ENTRIES` — `scripts/check-reference.mjs:44` — The five entries that every section of a source file has. (internal, not exported)
+  - `isExcluded` — `scripts/check-reference.mjs:46` — Whether a path is one of the exclusions.
+  - `isSingleLine` — `scripts/check-reference.mjs:50` — Whether a file is a test or a story, whose section has a single line. (internal, not exported)
+  - `escapeRegExp` — `scripts/check-reference.mjs:54` — Escapes a text to be used inside a regular expression. (internal, not exported)
+  - `parseDocument` — `scripts/check-reference.mjs:59` — Splits the document into `##` groups and `###` sections.
+  - `checkCoverage` — `scripts/check-reference.mjs:83` — Check (a): files without a section, sections without a file, excluded files and duplicated titles.
+  - `isJson` — `scripts/check-reference.mjs:107` — Whether a path is a JSON file. (internal, not exported)
+  - `isCss` — `scripts/check-reference.mjs:111` — Whether a path is a stylesheet. (internal, not exported)
+  - `findDeclarations` — `scripts/check-reference.mjs:116` — Lines where a name is declared in a file, used to suggest the right line.
+  - `lineHoldsName` — `scripts/check-reference.mjs:138` — Whether the referenced line holds the name (or starts the re-export). (internal, not exported)
+  - `REFERENCE` — `scripts/check-reference.mjs:147` — Pattern of an entry of the form `name` — `path:line` — description. (internal, not exported)
+  - `extractReferences` — `scripts/check-reference.mjs:150` — Every `path:line` entry of the document.
+  - `checkReferences` — `scripts/check-reference.mjs:172` — Check (b): the file exists, the line exists and holds the name.
+  - `checkStructure` — `scripts/check-reference.mjs:208` — Check (c): the five entries of each section, one line for tests and stories, groups in order.
+  - `checkReference` — `scripts/check-reference.mjs:251` — Runs the three checks and counts the files and references.
+  - `formatReport` — `scripts/check-reference.mjs:261` — Builds the summary line or the list of problems grouped by check.
+  - `main` — `scripts/check-reference.mjs:281` — Reads `git ls-files` and the document, runs the checks and sets the exit code. (internal, not exported)
+- **Patterns:** pure functions that receive the text, the list of files and a function that reads files, so they can be tested without the repository
+- **Tools:** `node:child_process`, `node:fs`, `node:path`, `node:process`, `node:url`
+- **Tasks:** DS-068
 
 ### scripts/verify-package.mjs
 
