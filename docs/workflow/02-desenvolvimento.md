@@ -1387,3 +1387,19 @@ Modelo de entrada:
 - **Notas para o testador:** o script usa `git ls-files`, por isso os ficheiros novos têm de estar em stage ou commit para contarem (estão). A verificação (b) aceita o nome em qualquer parte da linha (como a especificação); não confirma que a linha é a primeira ocorrência de um seletor CSS. A coluna **Tasks** não é verificada (fora de âmbito): as das secções antigas que a DS-065 e a DS-067 tocaram (`preview-pages.mjs`, `test-pages.mjs`, `pages.test.ts`, `README.md` e `package.json` de `apps/docs`) não incluem esses IDs; não as reescrevi por estar fora do critério.
 - **Decisões para o João:** acrescentar `pnpm check:reference` à regra do `finalizador` (`.claude/agents/finalizador.md`) e, se quiser, ao `.github/workflows/ci.yml`. Nada em `CLAUDE.md` nem `aprovacoes.md`.
 - **Sugestões para o planeador:** (1) tarefa para a coluna **Tasks** (verificar contra `git log --follow`). (2) corrigir a formatação Prettier de `packages/tokens/src/tokens.test.ts`, que mantém `pnpm lint` a falhar.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote
+
+**Iteração 1 — 2026-12-29**
+
+- **Estado no fim:** Pronto para teste
+- **O que foi feito:** a entrada `51a7049` ("First release") da 1.0.0 de `packages/tokens/CHANGELOG.md` descreve só os tokens (temas claro e escuro, paleta, escalas, larguras de borda e anel de focus, sombras semânticas, exportação TypeScript); a de `packages/icons/CHANGELOG.md` descreve só os ícones (subconjunto do Lucide, componentes React, `size`, `title`, `aria-hidden` por omissão). Títulos, secções, hashes e "Patch Changes" ficam iguais; `packages/ui/CHANGELOG.md`, versões e `.changeset/` não mudaram.
+- **Ficheiros alterados:** `packages/tokens/CHANGELOG.md`, `packages/icons/CHANGELOG.md`, `apps/docs/src/changelogs.test.ts` (novo), `docs/technical-reference.md`, `docs/workflow/01-planeamento.md`, `docs/workflow/02-desenvolvimento.md`. Sem dependências nem changeset.
+- **Commit(s):** 22bbf36 (código); o registo de estado vem num commit `docs(workflow)` seguinte.
+- **Critérios de aceitação cobertos:** todos; `pnpm verify:package` passa; `pnpm changeset status` dá o mesmo resultado (patch em icons, tokens e ui, dos changesets existentes).
+- **Testes escritos pelo programador:** `apps/docs/src/changelogs.test.ts` (7 casos): a lista de exportações do `ui` é lida de `packages/ui/src/index.ts`; para `tokens` e `icons` confirma a versão 1.0.0 igual ao `package.json`, as três secções, e que a secção 1.0.0 não contém nenhuma exportação do `ui` nem `sideOffset`, `focusableWhenDisabled`, `colSpan`.
+- **Prova negativa (não commitada):** acrescentar "Accordion." ao CHANGELOG de `tokens` fez o teste falhar (`expected ['Accordion'] to deeply equal []`); reposto.
+- **Verificações locais:** lint ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier, pré-existente, fora do âmbito) · typecheck ✔ · test ✔ · build ✔ · verify:package ✔ · check:reference ✔.
+- **Notas para o testador:** o teste vive em `apps/docs` porque lê ficheiros de vários pacotes via `?raw`.
+- **Decisões para o João:** nenhuma.
+- **Sugestões para o planeador:** corrigir a formatação Prettier de `packages/tokens/src/tokens.test.ts` (mantém `pnpm lint` a falhar).
