@@ -2947,3 +2947,41 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. As notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" em `tokens` e "Major Changes" genérico) mantêm-se por decidir.
 
 **Testes adicionados pelo testador:** nenhum.
+
+### DS-069 · Referência técnica: descrições próprias dos seletores CSS — Relatório 1 — 2026-12-30
+
+- **Commit testado:** 54c45de (presente no histórico de `develop`; `git status` limpo antes de começar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, fora da tarefa; nota 1). ESLint e Stylelint passam; nenhum ficheiro da DS-069 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 230 + 6 ignorados, example 28) | ✔ (`pages.test.ts` corre depois de `build-storybook`) |
+| Acessibilidade | `pnpm test:a11y` (238 testes, 34 suites) | ✔ (a tarefa não toca em componentes nem stories) |
+| Build | `pnpm build` | ✔ |
+| Referência | `pnpm check:reference` | ✔ (390 ficheiros, 855 referências, 0 problemas) |
+
+**Critérios de aceitação:**
+- [x] Nenhuma linha termina em `— CSS class selector.` — `grep` por "CSS class selector" só encontra a descrição da própria verificação `checkDescriptions`; amostra de 40 descrições lida: uma frase em inglês que nomeia a parte do componente.
+- [x] Estados nomeados — script (fora do repositório; ficheiro temporário removido): por cada `.css`, extraiu `data-*`, `aria-*` e pseudo-classes de estado dos seletores que começam por cada classe e confirmou-os na descrição; 126 entradas, 0 em falta.
+- [x] Patterns coerentes — script nas 36 secções `.css`: `data-*`, `@media` e `var(--ds-` listados só quando o ficheiro os usa; 0 incoerências.
+- [x] Caminhos, linhas e nomes inalterados; sem secções acrescentadas ou removidas — `git diff --stat 54c45de~1 54c45de` (4 ficheiros) e `pnpm check:reference` a 0; as três entradas novas (`checkDescriptions` x2, `GENERIC_DESCRIPTION`) e as linhas deslocadas em `check-reference.mjs/.d.mts` estão descritas em 02-desenvolvimento.md.
+- [x] Verificação (d) em `scripts/check-reference.mjs` — lido o diff: falha com descrição igual a `CSS class selector.` ou vazia (regex aceita descrição vazia para a apanhar); entra no relatório e no código de saída.
+- [x] `pnpm check:reference` sai com 0; Prettier não aponta Markdown nem scripts.
+- [x] Nenhum `.css`, componente, `packages/`, `.claude/`, `.github/` ou `CLAUDE.md` mudou — `git diff --stat 54c45de~1 5fb3cd0 -- .claude .github CLAUDE.md packages` vazio.
+- [x] G1 a G3 — sem alterações a `package.json` nem lockfile; sem changeset.
+
+**Testes exigidos:**
+- [x] Unitários (`apps/docs/src/check-reference.test.ts`, 25 casos): falha com `CSS class selector.`, falha com descrição vazia, passa com descrição própria, aparece no relatório como `(d) descriptions`; não são triviais (verificam mensagens e contagem de problemas).
+- [x] Cobertura dos estados e Patterns: scripts acima, zero em falta, zero incoerências.
+- [x] Amostra manual: 15 classes (Accordion, Alert, Checkbox, Dialog, Select, Table, Tabs, Toast, Pagination, Grid; 10 componentes) conferidas com o `.tsx` (ex.: `ds-accordion__content-inner`, `ds-select__value`, `ds-select__indicator` = `ItemIndicator`, `ds-table__sort-icon`, `ds-tabs__content` = `Tabs.Content`, `ds-toast__action`, `ds-pagination__ellipsis`, `ds-dialog__close`, `ds-alert-close`) e 3 de `apps/example/src/layout.css` (`ds-example-app` = `Tabs` raiz, `ds-example-nav` = `nav`, `ds-example-table` = `DataTable`); descrições correspondem ao elemento.
+- [x] Prova negativa (não commitada): repor `CSS class selector.` em `.ds-accordion__trigger-label` fez `pnpm check:reference` sair com 1 e a mensagem "(d) descriptions: 1 problem(s)"; texto reposto e `git status` sem alterações no documento.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; igual aos relatórios anteriores.
+2. `.ds-grid` e `.ds-stack` têm listas de estados muito longas (todos os `data-gap`/`data-columns`); cumpre o critério, mas é pouco legível.
+
+**Testes adicionados pelo testador:** nenhum.

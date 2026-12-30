@@ -76,7 +76,7 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Concluído |
 | DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Concluído |
 | DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Concluído |
-| DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Pronto para teste |
+| DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Aprovado |
 | DS-070 | DialogBody: área de scroll focável por teclado quando o conteúdo transborda | Overlays e feedback | Média | DS-025, DS-057 | Proposta |
 | DS-071 | Select e DropdownMenu: indicador visível (≥ 3:1) no item realçado | Overlays e feedback | Média | DS-018, DS-026 | Proposta |
 | DS-072 | JSDoc `@example` em cercas de código em `packages/ui` e remoção de `fenceJsxExamples` | Documentação | Baixa | DS-065 | Proposta |
@@ -2814,6 +2814,8 @@ Modelo de tarefa (copiar para cada nova tarefa):
 - 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
 - 2026-12-30 · programador · Planeado → Em desenvolvimento · início da implementação
 - 2026-12-30 · programador · Em desenvolvimento → Pronto para teste · commit 54c45de
+- 2026-12-30 · testador · Pronto para teste → Em teste · início do teste
+- 2026-12-30 · testador · Em teste → Aprovado · relatório 1 aprovado, 0 falhas
 
 ### DS-070 · DialogBody: área de scroll focável por teclado quando o conteúdo transborda
 
