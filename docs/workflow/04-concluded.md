@@ -633,6 +633,15 @@ Modelo de entrada:
 - **Documentação:** `docs/technical-reference.md` atualizado (linhas de `verify-package.mjs` e descrição de `checkTarball`); stories não aplicáveis (sem componente). Sem `TODO` na tarefa.
 - **Lições:** acrescentar linhas a `scripts/verify-package.mjs` desloca as referências `path:line`; correr `pnpm check:reference` antes de passar a `Pronto para teste`. `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). Notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" em `tokens` e "Major Changes" genérico) continuam por decidir.
 
+### DS-069 · Referência técnica: descrições próprias dos seletores CSS — concluída a 2026-12-30
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-30), commit 54c45de; depois dele só há registo de fluxo (5fb3cd0, 4ac0daf), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** as 126 entradas de classes CSS de `docs/technical-reference.md` têm descrição própria (parte do componente e estados lidos dos seletores); `scripts/check-reference.mjs` ganha a verificação (d), que falha com descrição vazia ou igual a `CSS class selector.`, coberta por 4 casos novos em `apps/docs/src/check-reference.test.ts`.
+- **Changeset:** não aplicável (só documentação e script; nenhum pacote publicado muda)
+- **Documentação:** `docs/technical-reference.md` atualizado; stories não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). Nota 2 do relatório: as listas de estados de `.ds-grid` e `.ds-stack` são longas e pouco legíveis.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
@@ -649,5 +658,7 @@ Modelo de entrada:
 - Documentação: com a DS-068 o marco já estava registado a 2026-12-18; a DS-069 continua `Planeado`, por isso não há marco novo.
 
 - Publicação: com a DS-066 todas as tarefas da fase estão `Concluído`; o marco já tinha sido registado a 2026-12-16 (DS-036 a DS-041 e DS-060), por isso não há marco novo.
+
+- Documentação: com a DS-069 o marco já estava registado a 2026-12-18; não há marco novo.
 
 <!-- O finalizador regista aqui quando uma fase do MVP fica toda Concluído (ex.: "Fundações concluídas — 2026-10-30"). -->
