@@ -2,6 +2,21 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-30
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070, DS-071, DS-072, DS-073. Não há nenhuma tarefa `Planeado`; o ciclo fica sem trabalho até aprovares.
+  2. **`pnpm lint` continua vermelho** por Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`.
+  3. **`.claude/agents/finalizador.md` e `ci.yml`:** acrescentar `pnpm check:reference` e `pnpm test:a11y:docs`.
+  4. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); notas da DS-066; decisões de 2026-12-16.
+- **Concluída:** DS-069 (descrições próprias dos 126 seletores CSS da referência técnica; `check:reference` falha com descrições vazias ou genéricas).
+- **Testada:** DS-069 aprovada à 1.ª, com prova negativa. Nota opcional: as listas de estados de `.ds-grid` e `.ds-stack` são muito longas.
+- **Desenvolvida:** DS-069 (1 iteração).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma, para não aumentar a pilha de 4 propostas por aprovar.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** aprovação de DS-070 a DS-073.
+
 ## 2026-12-29
 
 - **Decisões para o João:**
