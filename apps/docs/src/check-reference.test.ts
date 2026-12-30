@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkCoverage,
+  checkDescriptions,
   checkReference,
   checkReferences,
   checkStructure,
@@ -193,6 +194,41 @@ describe('check-reference: structure', () => {
     expect(checkStructure(text)).toEqual([
       expect.stringContaining('group out of order: apps/docs'),
     ]);
+  });
+});
+
+describe('check-reference: descriptions', () => {
+  const css = 'packages/ui/src/a.css';
+  const entry = (description: string) => `\`.ds-a\` — \`${css}:1\` — ${description}`;
+  const withEntry = (description: string) => document([section(css, [entry(description)])]);
+
+  it('passes for a description of its own', () => {
+    expect(checkDescriptions(withEntry('Trigger button of each item; states: `:hover`.'))).toEqual(
+      [],
+    );
+  });
+
+  it('fails for the generic text of a CSS class selector', () => {
+    const problems = checkDescriptions(withEntry('CSS class selector.'));
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('the description is the generic "CSS class selector."');
+    expect(problems[0]).toContain('`.ds-a`');
+  });
+
+  it('fails for an empty description', () => {
+    const text = document([section(css, [`\`.ds-a\` — \`${css}:1\` —`])]);
+    const problems = checkDescriptions(text);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('the description is empty');
+  });
+
+  it('is part of the report', () => {
+    const result = checkReference({
+      text: withEntry('CSS class selector.'),
+      files: [css],
+      readFile: files({ [css]: '.ds-a {}\n' }),
+    });
+    expect(formatReport(result)).toContain('(d) descriptions: 1 problem(s)');
   });
 });
 

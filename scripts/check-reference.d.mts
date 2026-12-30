@@ -28,6 +28,7 @@ export interface CheckResult {
   coverage: string[];
   referenceProblems: string[];
   structure: string[];
+  descriptions: string[];
 }
 
 export const EXCLUSIONS: RegExp[];
@@ -39,6 +40,7 @@ export function findDeclarations(path: string, name: string, content: string): n
 export function extractReferences(text: string): Reference[];
 export function checkReferences(text: string, readFile: ReadFile): string[];
 export function checkStructure(text: string): string[];
+export function checkDescriptions(text: string): string[];
 export function checkReference(input: {
   text: string;
   files: string[];

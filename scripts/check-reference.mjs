@@ -2,11 +2,12 @@
 //
 //   pnpm check:reference
 //
-// Three checks, all reported (it does not stop at the first problem):
+// Four checks, all reported (it does not stop at the first problem):
 //   (a) coverage:   every versioned file (minus the exclusions) has one `###` section, and
 //                   every section has a file; no duplicated titles; no section for an excluded file;
 //   (b) references: every `name` — `path:line` — entry points to an existing line that holds the name;
-//   (c) structure:  the five entries of each section, one line for tests and stories, group order.
+//   (c) structure:  the five entries of each section, one line for tests and stories, group order;
+//   (d) descriptions: no entry has an empty description or the generic `CSS class selector.`.
 //
 // Exits with 0 (and one summary line) only if there are no problems. The checks are pure functions
 // that receive the text of the document, the list of files and a function that reads files, so they
@@ -144,7 +145,10 @@ function lineHoldsName(path, name, line, description) {
   return /^Re-exports/.test(description) && /^\s*export\s+(type\s+)?\{/.test(line);
 }
 
-const REFERENCE = /^\s*- `([^`]+)` — `([^`:]+):(\d+)` — (.*)$/;
+/** Text that the CSS class entries had before they got a description of their own (DS-069). */
+const GENERIC_DESCRIPTION = 'CSS class selector.';
+
+const REFERENCE = /^\s*- `([^`]+)` — `([^`:]+):(\d+)` —(?: (.*))?$/;
 
 /** Every entry of the document that has the shape `name` — `path:line` — description. */
 export function extractReferences(text) {
@@ -160,7 +164,7 @@ export function extractReferences(text) {
       name: match[1],
       path: match[2],
       line: Number(match[3]),
-      description: match[4],
+      description: (match[4] ?? '').trim(),
       at: index + 1,
       section: sections.find((s) => s.line <= index + 1 && index + 1 <= s.end)?.title,
     });
@@ -247,7 +251,24 @@ export function checkStructure(text) {
   return problems;
 }
 
-/** Runs the three checks and counts what was checked. */
+/** (d) No entry with an empty description or with the generic text of a CSS class selector. */
+export function checkDescriptions(text) {
+  const problems = [];
+  for (const ref of extractReferences(text)) {
+    const where = `${documentPath}:${ref.at}`;
+    const written = `\`${ref.name}\` — \`${ref.path}:${ref.line}\``;
+    if (ref.description === '') {
+      problems.push(`${where}: ${written}: the description is empty`);
+    } else if (ref.description === GENERIC_DESCRIPTION) {
+      problems.push(
+        `${where}: ${written}: the description is the generic "${GENERIC_DESCRIPTION}"`,
+      );
+    }
+  }
+  return problems;
+}
+
+/** Runs the four checks and counts what was checked. */
 export function checkReference({ text, files, readFile }) {
   return {
     files: files.filter((file) => !isExcluded(file)).length,
@@ -255,6 +276,7 @@ export function checkReference({ text, files, readFile }) {
     coverage: checkCoverage(text, files),
     referenceProblems: checkReferences(text, readFile),
     structure: checkStructure(text),
+    descriptions: checkDescriptions(text),
   };
 }
 
@@ -263,6 +285,7 @@ export function formatReport(result) {
     ['(a) coverage', result.coverage],
     ['(b) references', result.referenceProblems],
     ['(c) structure', result.structure],
+    ['(d) descriptions', result.descriptions],
   ];
   const total = groups.reduce((sum, [, list]) => sum + list.length, 0);
   if (total === 0) {
@@ -293,7 +316,11 @@ function main() {
   const result = checkReference({ text, files, readFile });
   const report = formatReport(result);
   const failed =
-    result.coverage.length + result.referenceProblems.length + result.structure.length > 0;
+    result.coverage.length +
+      result.referenceProblems.length +
+      result.structure.length +
+      result.descriptions.length >
+    0;
   if (failed) {
     console.error(report);
     process.exitCode = 1;
