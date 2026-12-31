@@ -2,6 +2,19 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2026-12-31
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070, DS-071, DS-072, DS-073. Não há nenhuma tarefa `Planeado`; o ciclo está parado até aprovares.
+  2. **`pnpm lint` continua vermelho** por Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`. Não foi reverificado hoje.
+  3. **`.claude/agents/finalizador.md` e `ci.yml`:** acrescentar `pnpm check:reference` e `pnpm test:a11y:docs`.
+  4. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); notas da DS-066; decisões de 2026-12-16.
+- **Concluídas, testadas, desenvolvidas:** nenhuma (sem tarefas `Aprovado`, `Pronto para teste`, `Reprovado` ou `Planeado`).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma, para não aumentar a pilha de 4 propostas por aprovar.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** aprovação de DS-070 a DS-073.
+
 ## 2026-12-30
 
 - **Decisões para o João:**
