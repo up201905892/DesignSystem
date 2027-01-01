@@ -2,6 +2,95 @@
 
 Resumo de cada execução de `/diario`, a mais recente primeiro.
 
+## 2027-01-01
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070, DS-071, DS-072, DS-073. Não há nenhuma tarefa `Planeado`; o ciclo está parado até aprovares.
+  2. **`pnpm lint` continua vermelho** por Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`. Não foi reverificado hoje.
+  3. **`.claude/agents/finalizador.md` e `ci.yml`:** acrescentar `pnpm check:reference` e `pnpm test:a11y:docs`.
+  4. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); notas da DS-066; decisões de 2026-12-16.
+  5. **Estado da árvore não verificado:** os comandos `git status` e `grep` pediram aprovação e não foram executados no fim da execução. O `git status` inicial veio "indisponível"; se houver alterações por guardar, não foram tratadas.
+- **Concluídas, testadas, desenvolvidas:** nenhuma (sem tarefas `Aprovado`, `Pronto para teste`, `Reprovado` ou `Planeado`).
+- **Decisões aplicadas:** nenhuma (todas as linhas de `aprovacoes.md` já constam em "Decisões aplicadas").
+- **Propostas novas:** nenhuma, para não aumentar a pilha de 4 propostas por aprovar.
+- **Violações de regras:** nenhuma detetada na tabela-índice (DS-001 a DS-069 `Concluído`, DS-070 a DS-073 `Proposta`; 0 tarefas em desenvolvimento ou em teste).
+- **Próximo passo:** aprovação de DS-070 a DS-073.
+
+## 2026-12-31
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070, DS-071, DS-072, DS-073. Não há nenhuma tarefa `Planeado`; o ciclo está parado até aprovares.
+  2. **`pnpm lint` continua vermelho** por Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`. Não foi reverificado hoje.
+  3. **`.claude/agents/finalizador.md` e `ci.yml`:** acrescentar `pnpm check:reference` e `pnpm test:a11y:docs`.
+  4. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); notas da DS-066; decisões de 2026-12-16.
+- **Concluídas, testadas, desenvolvidas:** nenhuma (sem tarefas `Aprovado`, `Pronto para teste`, `Reprovado` ou `Planeado`).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma, para não aumentar a pilha de 4 propostas por aprovar.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** aprovação de DS-070 a DS-073.
+
+## 2026-12-30
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070, DS-071, DS-072, DS-073. Não há nenhuma tarefa `Planeado`; o ciclo fica sem trabalho até aprovares.
+  2. **`pnpm lint` continua vermelho** por Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`.
+  3. **`.claude/agents/finalizador.md` e `ci.yml`:** acrescentar `pnpm check:reference` e `pnpm test:a11y:docs`.
+  4. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); notas da DS-066; decisões de 2026-12-16.
+- **Concluída:** DS-069 (descrições próprias dos 126 seletores CSS da referência técnica; `check:reference` falha com descrições vazias ou genéricas).
+- **Testada:** DS-069 aprovada à 1.ª, com prova negativa. Nota opcional: as listas de estados de `.ds-grid` e `.ds-stack` são muito longas.
+- **Desenvolvida:** DS-069 (1 iteração).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma, para não aumentar a pilha de 4 propostas por aprovar.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** aprovação de DS-070 a DS-073.
+
+## 2026-12-29
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070, DS-071, DS-072, DS-073 (ainda sem aprovação). Só a DS-069 está `Planeado`; depois dela o ciclo fica sem trabalho.
+  2. **`pnpm lint` continua vermelho** por Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`; o testador tem aprovado com esta nota.
+  3. **`.claude/agents/finalizador.md` e `ci.yml`:** acrescentar `pnpm check:reference` (já existe, DS-068) e `pnpm test:a11y:docs`.
+  4. **Notas da DS-066 por decidir:** o texto "Stylelint rejects…" no CHANGELOG de `tokens` e o "Major Changes" genérico em `tokens`/`icons` (opcional, sem proposta).
+  5. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); decisões de 2026-12-16.
+- **Concluídas:** DS-068 (`pnpm check:reference`: 390 ficheiros, 852 referências, 0 problemas) e DS-066 (CHANGELOG 1.0.0 de `tokens` e `icons` com texto próprio e incluídos nos tarballs).
+- **Testadas:** DS-068 aprovada à 1.ª. DS-066 reprovada 2 vezes (CHANGELOG fora de `files`; referências `path:line` desviadas) e aprovada à 3.ª. Não houve 3 reprovações seguidas.
+- **Desenvolvidas:** DS-068 (1 iteração) e DS-066 (3 iterações).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** nenhuma, para não aumentar a pilha de 4 propostas por aprovar.
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** DS-069 (`Planeado`, desbloqueada pela DS-068).
+
+## 2026-12-28
+
+- **Decisões para o João:**
+  1. **Aprovar propostas** (em `aprovacoes.md`): DS-070 (DialogBody com scroll focável), DS-071 (indicador ≥ 3:1 no item realçado de Select/DropdownMenu), DS-072 (`@example` do JSDoc em cercas, retirar `fenceJsxExamples`), DS-073 (páginas `docs` no tema escuro e focus de "Show code" ≥ 3:1).
+  2. **`pnpm lint` continua vermelho** por formatação Prettier em `packages/tokens/src/tokens.test.ts` (commit externo). Corrige com `prettier --write`.
+  3. **`ci.yml`:** acrescentar `pnpm test:a11y:docs` depois de `pnpm build:docs` (DS-064/DS-065; agora cobre 32 páginas e demora vários minutos).
+  4. Continuam pendentes: ativar o GitHub Pages (`pages.yml`); regra no `.claude/agents/finalizador.md` para manter `docs/technical-reference.md` e `docs/project-overview.md`; `pnpm check:reference` no `ci.yml` quando existir; decisões de 2026-12-16.
+- **Concluídas:** DS-065 (páginas `docs` dos componentes a 320px e 1280px, 32 páginas sem violações axe) e DS-067 (`test:pages` segue a ligação "Live example").
+- **Testadas:** DS-065 e DS-067, ambas aprovadas à 1.ª, com prova negativa.
+- **Desenvolvidas:** DS-065 e DS-067 (1 iteração cada; limite de 2 por execução).
+- **Decisões aplicadas:** nenhuma (`aprovacoes.md` sem linhas novas).
+- **Propostas novas:** DS-070 a DS-073 (`Proposta`).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste.
+- **Próximo passo:** DS-066 e DS-068 (`Planeado`); DS-069 depende da DS-068.
+
+## 2026-12-25
+
+- **Decisões para o João:**
+  1. **`pnpm lint` está vermelho** por formatação Prettier em `packages/tokens/src/tokens.test.ts` (commit externo "Update tokens.test.ts"). Corrige com `prettier --write` ou pede uma tarefa; o CI falha no lint até lá.
+  2. **`ci.yml`:** acrescentar o passo `pnpm test:a11y:docs` depois de `pnpm build:docs` e `pnpm test:a11y:setup` (DS-064).
+  3. **GitHub Pages:** as ligações novas dos READMEs (DS-063) dão 404 até o Pages estar ativo (`pages.yml`, DS-047). Ativar antes da primeira publicação no npm.
+  4. Continuam pendentes: regra no `.claude/agents/finalizador.md` para manter `docs/technical-reference.md` e `docs/project-overview.md`; `pnpm check:reference` no `ci.yml` quando existir; decisões de 2026-12-16 (política de API pública da DS-043, Stylelint, notas cosméticas).
+  5. Sugestões do testador da DS-064 (opcionais, sem proposta): `test:a11y:docs` falhar com regiões de tabela sem nome próprio; anel do "Copy" cortado à direita e em baixo; nome "Components table" genérico.
+- **Concluídas:** DS-063 (READMEs com ligações para o Storybook publicado) e DS-064 (MDX a 320px, "Copy" com focus visível, nomes próprios das regiões de tabela, `pnpm test:a11y:docs`).
+- **Testadas:** DS-063 e DS-064, ambas aprovadas à 1.ª, com provas negativas repetidas pelo testador.
+- **Desenvolvidas:** DS-063 e DS-064 (1 iteração cada; limite de 2 por execução). A DS-064 teve 3 desvios (sem teste axe unitário em `apps/docs`, focus verificado por `outline`, sufixo " table" nos nomes); o testador aceitou-os.
+- **Decisões aplicadas:** 2026-12-25 · Aprovar · DS-063 a DS-069 (agora `Planeado`).
+- **Propostas novas:** nenhuma (5 tarefas `Planeado` por fazer: DS-065 a DS-069).
+- **Violações de regras:** nenhuma. 0 tarefas em desenvolvimento ou em teste. O commit da DS-063 inclui também a aplicação da aprovação (mesma edição de `01-planeamento.md`).
+- **Próximo passo:** DS-065 (desbloqueada pela DS-064), DS-067 e DS-068.
+
 ## 2026-12-24
 
 - **Decisões para o João:**

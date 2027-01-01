@@ -54,6 +54,7 @@
   },
   "files": [
     "dist",
+    "CHANGELOG.md",
     "LICENSE-LUCIDE"
   ],
   "scripts": {

@@ -579,6 +579,69 @@ Modelo de entrada:
 - **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (página MDX, sem componente). Sem `TODO` na tarefa (o único em `getting-started.test.ts` é uma expressão de teste).
 - **Lições:** o registo do programador não tem o hash (modo autónomo); o testador usou o fornecido pelo orquestrador. Sem sugestões novas para o planeador.
 
+### DS-063 · READMEs dos pacotes: ligações para o Storybook publicado — concluída a 2026-12-25
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-25), commit f2b0711; depois dele só há o registo de fluxo f980676, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** os READMEs de `ui`, `tokens` e `icons` deixam de mandar correr `pnpm storybook` e de citar caminhos do repositório; passam a ligar para o Storybook publicado (Getting started, Accessibility conformance, páginas de fundações, galeria de ícones); `readme-content.test.ts` exige o URL base do Pages e proíbe `pnpm storybook`, `localhost`, `apps/` e `.mdx`; `pages.test.ts` confirma os ids das ligações no `index.json`.
+- **Changeset:** `.changeset/ds-063-readme-links.md` (`patch` para ui, tokens e icons; o README publicado muda)
+- **Documentação:** a própria tarefa é documentação; stories e props não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** as ligações só abrem depois de o GitHub Pages estar ativo; a primeira publicação manual (DS-041) deve acontecer depois disso. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier, commit externo, fora do âmbito); convém corrigir antes de o CI correr.
+
+### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` — concluída a 2026-12-25
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-25), commit ad5fef8; depois dele só há o registo de fluxo 5d76d3a, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** as quatro páginas MDX do Storybook passam no axe (WCAG 2.1 AA) a 320px e 1280px (blocos de código com quebra de linha, anel de focus nos botões "Copy" com os tokens de focus, regiões de tabela com nome próprio) e `pnpm test:a11y:docs` verifica-o, com páginas lidas do `index.json`.
+- **Changeset:** não aplicável (só `apps/docs`, que é privado, e a raiz)
+- **Documentação:** `apps/docs/README.md` documenta o comando; stories não aplicáveis (páginas MDX, sem componente; sem tema escuro nas páginas de docs, fora de âmbito). Sem `TODO` na tarefa.
+- **Lições:** `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier, commit externo). Sugestões do testador para o planeador: (1) `test:a11y:docs` deve falhar com regiões de tabela sem nome próprio, repetidas ou chamadas "Table" (hoje a derivação do nome no DOM não tem cobertura automática); (2) o anel do botão "Copy" fica cortado nos lados direito e inferior pelo `overflow` do bloco; (3) "Components table" é genérico, um `h2` ou nome explícito mais específico seria melhor (alteração ao MDX).
+
+### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow — concluída a 2026-12-28
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-28), commit 5926f17; depois dele só há o registo de fluxo 5730854, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** as 32 páginas `docs` do Storybook (componentes e ícones) passam no axe (WCAG 2.1 AA) a 320px e 1280px, sem scroll horizontal da página: tabela de props só de leitura (`ArgTypes`) numa região "Props" focável, exemplos de JSDoc em bloco de código, stories com tema próprio em caixa e Select fechado em modo docs; `pnpm test:a11y:docs` cobre todas as páginas lidas do `index.json`.
+- **Changeset:** não aplicável (só `apps/docs`, privado, e uma story em `packages/ui`, fora de `dist`; nenhum componente, `.css` ou API mudou)
+- **Documentação:** `apps/docs/README.md` atualizado; stories não aplicáveis (a tarefa é sobre as páginas de docs; sem exceções, logo sem secção "Known limitations"). Sem `TODO` na tarefa.
+- **Lições:** `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier, externo). Sugestões para o planeador: (1) tema escuro nas páginas `docs` (hoje a página é branca e as stories embebidas escuras dão `color-contrast` em Button e DataTable); (2) cercar o `@example` do JSDoc em `packages/ui` e retirar `fenceJsxExamples`; (3) `.ds-dialog__body` com scroll não é focável em viewports pequenos; (4) itens de menu realçados só por fundo e o indicador de "Show code" (cerca de 2,9:1) abaixo de 3:1.
+
+### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" — concluída a 2026-12-28
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-28), commit 0c2676c; depois dele só há o registo de fluxo 9e01db4, sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `pnpm test:pages` ganha o passo 5: clica (e repete com focus + Enter) na ligação "Live example" de "Getting started", exige que a janela de topo chegue a `<base>example/` com o h1 "Overview" e confirma com `page.reload()`; cada condição falhada gera a sua mensagem com o URL obtido. O servidor `preview-pages.mjs` passa a responder `301` para pastas sem `/` final (query preservada), como o GitHub Pages. Prova negativa feita pelo programador e pelo testador.
+- **Changeset:** não aplicável (só `apps/docs`, privado)
+- **Documentação:** comentário de cabeçalho de `test-pages.mjs` atualizado; stories não aplicáveis (script de verificação, sem componente). `docs/github-pages.md` já descreve `pnpm test:pages` em termos gerais e alterá-lo estava fora de âmbito. Sem `TODO` na tarefa.
+- **Lições:** correr `pnpm build:pages` antes de `pnpm test:pages` (`test:a11y` apaga `example/` de `storybook-static`). `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). A variante `PAGES_SERVE_ROOT=1` não foi testada por restrição de permissões do testador.
+
+### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) — concluída a 2026-12-29
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-29), commit 7ff8edc; depois dele só há registo de fluxo (c027ebd, 12549d6), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** `pnpm check:reference` verifica `docs/technical-reference.md` (cobertura de ficheiros, referências `path:line` com sugestão da linha certa, estrutura das secções), com funções puras testadas (21 casos) e o documento corrigido (389 ficheiros, 852 referências, 0 problemas).
+- **Changeset:** não aplicável (só infraestrutura e documentação; nenhum pacote publicado muda)
+- **Documentação:** introdução de `docs/technical-reference.md` menciona o comando; stories não aplicáveis (script de verificação, sem componente). Sem `TODO` na tarefa.
+- **Lições:** o comando ainda não está na regra do `finalizador` nem no `ci.yml` (decisão do João, já pedida pelo programador); sem isso o documento volta a desatualizar-se. `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo). Sugestão ao planeador: verificar a coluna Tasks contra `git log --follow`.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — concluída a 2026-12-29
+
+- **Relatório de testes que aprovou:** Relatório 3 (2026-12-29), commit bd889f4; depois dele só há registo de fluxo (d811161, 571ab03), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 3
+- **Entregue:** a entrada 1.0.0 ("First release") de `packages/tokens/CHANGELOG.md` descreve só os tokens e a de `packages/icons/CHANGELOG.md` só os ícones; `packages/ui/CHANGELOG.md`, versões e hashes ficam iguais. Os tarballs de `tokens` e `icons` passam a incluir `CHANGELOG.md` (`files`), `verify:package` exige-o, e `apps/docs/src/changelogs.test.ts` (7 casos) impede o regresso do texto de componentes.
+- **Changeset:** não aplicável (a tarefa corrige o texto de changelogs já gerados; o critério 5 proíbe um changeset novo; `changeset status` igual)
+- **Documentação:** `docs/technical-reference.md` atualizado (linhas de `verify-package.mjs` e descrição de `checkTarball`); stories não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** acrescentar linhas a `scripts/verify-package.mjs` desloca as referências `path:line`; correr `pnpm check:reference` antes de passar a `Pronto para teste`. `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). Notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" em `tokens` e "Major Changes" genérico) continuam por decidir.
+
+### DS-069 · Referência técnica: descrições próprias dos seletores CSS — concluída a 2026-12-30
+
+- **Relatório de testes que aprovou:** Relatório 1 (2026-12-30), commit 54c45de; depois dele só há registo de fluxo (5fb3cd0, 4ac0daf), sem alterações em `packages/*/src`
+- **Iterações de desenvolvimento:** 1
+- **Entregue:** as 126 entradas de classes CSS de `docs/technical-reference.md` têm descrição própria (parte do componente e estados lidos dos seletores); `scripts/check-reference.mjs` ganha a verificação (d), que falha com descrição vazia ou igual a `CSS class selector.`, coberta por 4 casos novos em `apps/docs/src/check-reference.test.ts`.
+- **Changeset:** não aplicável (só documentação e script; nenhum pacote publicado muda)
+- **Documentação:** `docs/technical-reference.md` atualizado; stories não aplicáveis (sem componente). Sem `TODO` na tarefa.
+- **Lições:** `pnpm lint` continua a falhar só por `packages/tokens/src/tokens.test.ts` (Prettier, externo; sugestão ao planeador já registada). Nota 2 do relatório: as listas de estados de `.ds-grid` e `.ds-stack` são longas e pouco legíveis.
+
 ## Marcos
 
 - Fundações concluídas — 2026-10-13 (DS-001 a DS-009)
@@ -591,5 +654,11 @@ Modelo de entrada:
 - Publicação concluída — 2026-12-16 (DS-036 a DS-041 e DS-060; a publicação efetiva no npm continua a ser um passo manual do João, descrito em `docs/publishing.md`)
 
 - Documentação concluída — 2026-12-18 (DS-042 a DS-049 e DS-061; as tarefas de seguimento DS-063 a DS-065 e DS-067 a DS-069 continuam como Proposta, tal como nas fases anteriores)
+
+- Documentação: com a DS-068 o marco já estava registado a 2026-12-18; a DS-069 continua `Planeado`, por isso não há marco novo.
+
+- Publicação: com a DS-066 todas as tarefas da fase estão `Concluído`; o marco já tinha sido registado a 2026-12-16 (DS-036 a DS-041 e DS-060), por isso não há marco novo.
+
+- Documentação: com a DS-069 o marco já estava registado a 2026-12-18; não há marco novo.
 
 <!-- O finalizador regista aqui quando uma fase do MVP fica toda Concluído (ex.: "Fundações concluídas — 2026-10-30"). -->

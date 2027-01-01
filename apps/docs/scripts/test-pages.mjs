@@ -1,6 +1,9 @@
 // Serves the built site under /<repository-name>/ and checks it in Chromium:
 // the "Getting started" page appears, a component story renders inside the iframe and
-// no network request ends in an error status (404 or worse). Exit code is not 0 on failure.
+// no network request ends in an error status (404 or worse). Steps: (1) "Getting started",
+// (2) a story, (3) the bare iframe URL, (4) the example app, (5) the "Live example" link on
+// "Getting started", followed with the mouse and with the keyboard, ending on <base>example/
+// in the top window and surviving a reload. Exit code is not 0 on failure.
 //
 // Environment: PAGES_SERVE_ROOT=1 serves the folder at "/" instead of under the base path
 // (used only to prove that the check fails when the base path is wrong).
@@ -59,6 +62,48 @@ try {
   await page.getByRole('button', { name: /Switch to (dark|light) theme/ }).click();
   const after = await html.getAttribute('data-theme');
   if (!after || after === before) failures.push(`theme did not change (${before} -> ${after})`);
+
+  // 5. The "Live example" link on "Getting started" takes the top window to <base>example/,
+  //    with a mouse click and with the keyboard, and the app survives a reload (real navigation).
+  const target = `${origin}${base}example/`;
+  for (const mode of ['click', 'keyboard']) {
+    await page.goto(`${origin}${base}?path=/docs/getting-started--docs`, { timeout });
+    const link = page
+      .frameLocator('#storybook-preview-iframe')
+      .getByRole('link', { name: 'Live example' });
+    try {
+      await link.waitFor({ timeout: 10_000 });
+    } catch {
+      failures.push(`live example (${mode}): link "Live example" not found (${page.url()})`);
+      continue;
+    }
+    if (mode === 'click') await link.click();
+    else {
+      await link.focus();
+      await page.keyboard.press('Enter');
+    }
+    try {
+      await page.waitForURL((url) => url.href === target, { timeout: 10_000 });
+    } catch {
+      failures.push(`live example (${mode}): top window is at ${page.url()}, expected ${target}`);
+      continue;
+    }
+    const overview = page.getByRole('heading', { level: 1, name: 'Overview' });
+    try {
+      await overview.waitFor({ timeout: 10_000 });
+    } catch {
+      failures.push(`live example (${mode}): heading "Overview" not visible at ${page.url()}`);
+      continue;
+    }
+    if (mode === 'click') {
+      await page.reload({ timeout });
+      try {
+        await overview.waitFor({ timeout: 10_000 });
+      } catch {
+        failures.push(`live example (reload): heading "Overview" not visible at ${page.url()}`);
+      }
+    }
+  }
 } catch (error) {
   failures.push(String(error instanceof Error ? error.message.split('\n')[0] : error));
 } finally {

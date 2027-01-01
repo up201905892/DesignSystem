@@ -5,7 +5,7 @@
 // 1. builds all packages;
 // 2. packs the three packages with `pnpm pack` into a temporary folder (outside the repository);
 // 3. runs publint and @arethetypeswrong/cli on every tarball;
-// 4. checks the content of every tarball (only dist/, package.json, README and licences,
+// 4. checks the content of every tarball (only dist/, package.json, README, CHANGELOG and licences,
 //    and no `workspace:` left in the dependencies);
 // 5. installs the tarballs in tests/consumer (copied to the temporary folder, so that the
 //    repository stays clean) and runs its checks.
@@ -50,7 +50,7 @@ function capture(command, args, options = {}) {
 }
 
 /** Names of the files that a package may ship, besides `dist/`. */
-const allowedRoot = /^package\/(package\.json|README\.md|LICENSE(-[A-Za-z]+)?)$/;
+const allowedRoot = /^package\/(package\.json|README\.md|CHANGELOG\.md|LICENSE(-[A-Za-z]+)?)$/;
 const forbiddenInDist = /\.(test|stories)\.|\/(src|test|tests|__tests__|\.storybook)\//;
 
 function checkTarball(name, tarball) {
@@ -63,12 +63,15 @@ function checkTarball(name, tarball) {
       if (forbiddenInDist.test(entry)) fail(`${name}: ${entry} must not be in the tarball`);
     } else if (!allowedRoot.test(entry)) {
       fail(
-        `${name}: ${entry} must not be in the tarball (only dist/, package.json, README and licences)`,
+        `${name}: ${entry} must not be in the tarball (only dist/, package.json, README, CHANGELOG and licences)`,
       );
     }
   }
   for (const required of ['package/package.json', 'package/README.md', 'package/LICENSE']) {
     if (!entries.includes(required)) fail(`${name}: ${required} is missing from the tarball`);
+  }
+  if ((name === 'tokens' || name === 'icons') && !entries.includes('package/CHANGELOG.md')) {
+    fail(`${name}: package/CHANGELOG.md is missing from the tarball`);
   }
   if (!entries.some((entry) => entry.startsWith('package/dist/'))) fail(`${name}: dist/ is empty`);
 

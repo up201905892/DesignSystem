@@ -70,13 +70,17 @@ Estados: `Proposta` → `Planeado` → `Em desenvolvimento` → `Pronto para tes
 | DS-060 | Build tree-shakeable de `@up201905892/ui` | Publicação | Alta | DS-036, DS-010 a DS-035, DS-051 a DS-057 | Concluído |
 | DS-061 | "Getting started": ligação para "Accessibility/Conformance" | Documentação | Média | DS-040, DS-042 | Concluído |
 | DS-062 | Helper de axe: falhar quando o alvo ou um ascendente está escondido (`aria-hidden`, `inert`, `hidden`, `display: none`) | Fundações | Média | DS-059 | Concluído |
-| DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Proposta |
-| DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Proposta |
-| DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Proposta |
-| DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Proposta |
-| DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Proposta |
-| DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Proposta |
-| DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Proposta |
+| DS-063 | READMEs dos pacotes: ligações para o Storybook publicado em vez de `pnpm storybook` | Documentação | Média | DS-046, DS-047 | Concluído |
+| DS-064 | Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` | Documentação | Média | DS-040, DS-042, DS-043 | Concluído |
+| DS-065 | Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow | Documentação | Média | DS-064 | Concluído |
+| DS-066 | CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote | Publicação | Baixa | DS-041 | Concluído |
+| DS-067 | `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" | Documentação | Média | DS-048 | Concluído |
+| DS-068 | `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) | Documentação | Média | DS-049 | Concluído |
+| DS-069 | Referência técnica: descrições próprias dos seletores CSS | Documentação | Baixa | DS-068 | Concluído |
+| DS-070 | DialogBody: área de scroll focável por teclado quando o conteúdo transborda | Overlays e feedback | Média | DS-025, DS-057 | Proposta |
+| DS-071 | Select e DropdownMenu: indicador visível (≥ 3:1) no item realçado | Overlays e feedback | Média | DS-018, DS-026 | Proposta |
+| DS-072 | JSDoc `@example` em cercas de código em `packages/ui` e remoção de `fenceJsxExamples` | Documentação | Baixa | DS-065 | Proposta |
+| DS-073 | Páginas `docs` do Storybook no tema escuro e focus de "Show code" ≥ 3:1 | Documentação | Média | DS-065 | Proposta |
 
 ## Decisões aplicadas
 
@@ -113,6 +117,7 @@ Linhas de `aprovacoes.md` já tratadas pelo planeador (evita aplicar a mesma dec
 | 2026-11-26 | Responder | DS-039 | 2026-11-26 |
 | 2026-12-14 | Desbloquear | DS-040, DS-042 | 2026-12-15 |
 | 2026-12-14 | Responder | DS-041, DS-043, DS-046 a DS-049, DS-061 | 2026-12-15 |
+| 2026-12-25 | Aprovar | DS-063 a DS-069 | 2026-12-25 |
 
 ## Decisões técnicas
 
@@ -2558,6 +2563,12 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · sugestão do programador e do finalizador das DS-046 e DS-047 (02-desenvolvimento.md, 04-concluded.md)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-25 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-25 · programador · Em desenvolvimento → Pronto para teste · sem commit (modo autónomo; o orquestrador faz o commit)
+- 2026-12-25 · testador · Pronto para teste → Em teste · início do teste (commit f2b0711)
+- 2026-12-25 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md: todos os critérios verificados, provas negativas feitas, zero falhas; `pnpm lint` falha só por tokens.test.ts (pré-existente, fora do âmbito)
+- 2026-12-25 · finalizador · Aprovado → Concluído · relatório 1 aprovado; só registos de fluxo depois do commit testado (f2b0711); changeset patch já existente (ds-063-readme-links.md)
 
 ### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs`
 
@@ -2591,6 +2602,12 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · sugestões (a), (c) e (d) do testador (03-testing.md, relatório 5 da DS-040 e relatório 2 da DS-042; registo-diario.md, 2026-12-15), agrupadas por tocarem todas em `apps/docs/.storybook/` e nas mesmas quatro páginas
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-25 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-25 · programador · Em desenvolvimento → Pronto para teste · commit pendente (modo autónomo, o orquestrador faz o commit); ver 02-desenvolvimento.md
+- 2026-12-25 · testador · Pronto para teste → Em teste · início do teste (commit ad5fef8)
+- 2026-12-25 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md: todos os critérios verificados, provas negativas repetidas, zero falhas; `pnpm lint` falha só por tokens.test.ts (externo, fora do âmbito)
+- 2026-12-25 · finalizador · Aprovado → Concluído · relatório 1 aprovado; só registo de fluxo (5d76d3a) depois do commit testado (ad5fef8); changeset não aplicável (apps/docs privado)
 
 ### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow
 
@@ -2624,6 +2641,12 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · sugestão (b) do testador (03-testing.md, relatório 5 da DS-040, nota 2; registo-diario.md, 2026-12-15)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-28 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-28 · programador · Em desenvolvimento → Pronto para teste · commit 5926f17
+- 2026-12-28 · testador · Pronto para teste → Em teste · início do relatório 1
+- 2026-12-28 · testador · Em teste → Aprovado · relatório 1 em 03-testing.md: todos os critérios verificados, prova negativa (Controls) repetida, zero falhas; `pnpm lint` falha só por tokens.test.ts (externo, fora do âmbito)
+- 2026-12-28 · finalizador · Aprovado → Concluído · changeset não aplicável; entrada em 04-concluded.md
 
 ### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote
 
@@ -2655,6 +2678,20 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-16 · planeador · — → Proposta · nota cosmética do registo diário de 2026-12-16 (Decisões para o João, ponto 3)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-29 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-29 · programador · Em desenvolvimento → Pronto para teste · commit 22bbf36
+- 2026-12-29 · testador · Pronto para teste → Em teste · início do relatório 1
+- 2026-12-29 · testador · Em teste → Reprovado · relatório 1 em 03-testing.md: os tarballs de tokens e icons não incluem CHANGELOG.md (critério 6)
+- 2026-12-29 · programador · Reprovado → Em desenvolvimento · correção da falha 1 do relatório 1
+- 2026-12-29 · programador · Em desenvolvimento → Pronto para teste · commit 5b87237
+- 2026-12-29 · testador · Pronto para teste → Em teste · início do relatório 2
+- 2026-12-29 · testador · Em teste → Reprovado · relatório 2 em 03-testing.md: `pnpm check:reference` falha (linhas de `leaves` e `main` em verify-package.mjs deslocadas, technical-reference.md desatualizado)
+- 2026-12-29 · programador · Reprovado → Em desenvolvimento · correção da falha do relatório 2
+- 2026-12-29 · programador · Em desenvolvimento → Pronto para teste · commit bd889f4
+- 2026-12-29 · testador · Pronto para teste → Em teste · início do relatório 3
+- 2026-12-29 · testador · Em teste → Aprovado · relatório 3 em 03-testing.md: todos os critérios verificados, zero falhas; `pnpm lint` falha só por tokens.test.ts (externo, fora do âmbito)
+- 2026-12-29 · finalizador · Aprovado → Concluído · relatório 3 aprovado (bd889f4), sem código de produção posterior; changeset não aplicável (correção de texto de changelogs já gerados); entrada em 04-concluded.md; marco de Publicação já registado
 
 ### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started"
 
@@ -2688,6 +2725,12 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-17 · planeador · — → Proposta · sugestão do programador (02-desenvolvimento.md, DS-048 iteração 2), do testador (03-testing.md, DS-048 relatório 2, nota 2) e do finalizador (04-concluded.md, DS-048); inclui a nota 1 dos relatórios 1 e 2 da DS-048 (pasta sem barra final no `preview-pages.mjs`)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-28 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-28 · programador · Em desenvolvimento → Pronto para teste · commit 0c2676c
+- 2026-12-28 · testador · Pronto para teste → Em teste · início do relatório 1
+- 2026-12-28 · testador · Em teste → Aprovado · relatório 1, todos os critérios verificados, zero falhas
+- 2026-12-28 · finalizador · Aprovado → Concluído · relatório 1 aprovado, sem alterações de código depois de 0c2676c, changeset não aplicável
 
 ### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura)
 
@@ -2729,6 +2772,12 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-17 · planeador · — → Proposta · sugestão (1) do programador da DS-049 (02-desenvolvimento.md) e nota 1 do relatório 1 do testador da DS-049 (03-testing.md)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-29 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-29 · programador · Em desenvolvimento → Pronto para teste · commit 7ff8edc
+- 2026-12-29 · testador · Pronto para teste → Em teste · início do teste
+- 2026-12-29 · testador · Em teste → Aprovado · relatório 1 aprovado, todos os critérios verificados
+- 2026-12-29 · finalizador · Aprovado → Concluído · relatório 1 aprovado, sem alterações de código depois de 7ff8edc, changeset não aplicável
 
 ### DS-069 · Referência técnica: descrições próprias dos seletores CSS
 
@@ -2762,3 +2811,138 @@ Modelo de tarefa (copiar para cada nova tarefa):
 
 **Histórico:**
 - 2026-12-17 · planeador · — → Proposta · sugestão (2) do programador da DS-049 (02-desenvolvimento.md) e nota 2 do relatório 1 do testador (03-testing.md)
+- 2026-12-25 · planeador · Proposta → Planeado · aprovado pelo João em aprovacoes.md
+- 2026-12-30 · programador · Planeado → Em desenvolvimento · início da implementação
+- 2026-12-30 · programador · Em desenvolvimento → Pronto para teste · commit 54c45de
+- 2026-12-30 · testador · Pronto para teste → Em teste · início do teste
+- 2026-12-30 · testador · Em teste → Aprovado · relatório 1 aprovado, 0 falhas
+- 2026-12-30 · finalizador · Aprovado → Concluído · changeset não aplicável, registado em 04-concluded.md
+
+### DS-070 · DialogBody: área de scroll focável por teclado quando o conteúdo transborda
+
+- **Fase do MVP:** Overlays e feedback
+- **Prioridade:** Média
+- **Depende de:** DS-025, DS-057 (ambas `Concluído`)
+- **Estimativa:** M (≤ 1 dia)
+
+**Objetivo:** `.ds-dialog__body` tem `overflow-y: auto` mas não é focável, por isso quem só usa teclado não consegue fazer scroll de um corpo longo sem controlos (axe `scrollable-region-focusable`, WCAG 2.1.1). Hoje a story `LongContent` contorna-o com `tabIndex={0}` escrito à mão; o componente passa a tratá-lo sozinho.
+
+**Contexto (verificado no código em 2026-12-28):** `packages/ui/src/Dialog/Dialog.tsx`, `DialogBody` (linhas 189–199) é um `div` sem `tabIndex`; `Dialog.css` (linhas 88–95) tem `overflow-y: auto`. `Dialog.stories.tsx`, story `LongContent` (linha 121): `<DialogBody tabIndex={0}>`. A falha apareceu em "Dialog > LongWord" numa frame de 320px na auditoria da DS-065. O Radix Dialog põe o focus inicial no primeiro elemento tabulável do conteúdo; a regra axe passa se a região tiver um descendente focável. Sugestão (2) do programador da DS-065 (02-desenvolvimento.md).
+
+**Critérios de aceitação:**
+- [ ] `DialogBody` passa a ter `tabIndex={0}` **só** quando o conteúdo transborda (`scrollHeight > clientHeight` ou `scrollWidth > clientWidth`) **e** não contém nenhum descendente tabulável; caso contrário não tem `tabIndex`. O estado é recalculado quando o tamanho do corpo ou do conteúdo muda (`ResizeObserver` sobre o corpo e o primeiro filho, ou equivalente; sem dependências novas) e quando os filhos mudam.
+- [ ] Um `tabIndex` passado pelo consumidor tem sempre prioridade (incluindo `tabIndex={-1}`); `ref` continua a apontar para o `div` (o `ref` interno de medição combina-se com o do consumidor).
+- [ ] Quando é focável, `DialogBody` tem `data-scrollable` (para o CSS) e o anel de focus com `:focus-visible` usa os tokens de focus (`--ds-focus-ring-width`, `--ds-focus-ring-offset` negativo ou inset para não ser cortado, `--ds-color-focus-ring`), sem valores escritos à mão.
+- [ ] O focus inicial ao abrir não muda nos casos em que o corpo tem controlos (ex.: `WithForm` continua a pôr o focus no primeiro campo); num corpo longo só de texto o focus inicial pode ir para o corpo, e isso fica documentado no JSDoc.
+- [ ] A story `LongContent` deixa de passar `tabIndex={0}`; a story `LongWord` e uma story nova `LongContentSmallViewport` (viewport de 320 × 480 via `parameters.viewport` ou caixa de altura fixa) passam `pnpm test:a11y`, `pnpm test:a11y:reflow` e `pnpm test:a11y:docs` sem `scrollable-region-focusable`.
+- [ ] JSDoc de `DialogBody` explica o comportamento (focável só quando faz scroll e não tem controlos); linha do `Dialog` na página "Accessibility/Conformance" acrescenta "`DialogBody` focusable when it scrolls" à coluna de atributos.
+- [ ] Changeset `patch` para `@up201905892/ui`.
+- [ ] C1 a C5; G1 a G3 (sem dependências novas).
+
+**Testes exigidos:**
+- Unitários (`Dialog.test.tsx`, com `ResizeObserver` e `scrollHeight`/`clientHeight` simulados): corpo sem transbordo não tem `tabindex`; corpo com transbordo e só texto tem `tabindex="0"` e `data-scrollable`; corpo com transbordo e um `input` não tem `tabindex`; mudar o tamanho (callback do observer) de transbordo para sem transbordo retira o `tabindex`; `tabIndex={-1}` do consumidor é respeitado; `ref` do consumidor recebe o `div`; axe sem violações nos três casos.
+- Acessibilidade e teclado (story `KeyboardInteraction` ou `LongContent` com `play`, `@storybook/test`): abrir o diálogo, Tab até ao corpo, ArrowDown e PageDown aumentam `scrollTop`, End leva ao fim; Tab sai do corpo para o botão seguinte e Shift+Tab volta (focus continua preso no diálogo); Escape fecha e devolve o focus ao gatilho. Contraste do anel ≥ 3:1 contra `--ds-color-bg-surface` nos dois temas (par já coberto pelos testes de contraste dos tokens; confirmar).
+- Prova negativa (não commitada), registada em `02-desenvolvimento.md`: retirar o `tabIndex` automático faz `pnpm test:a11y` falhar em `LongContentSmallViewport` com `scrollable-region-focusable`.
+- Visual/Storybook: `LongContent`, `LongContentSmallViewport`, `LongWord` e `DarkTheme` (com o corpo focado).
+
+**Fora de âmbito:** dar papel `region` ou nome acessível ao corpo; scroll do `PopoverContent` e das listas do `Select`/`DropdownMenu` (já tratados pelo Radix); mudar tamanhos ou alturas máximas do diálogo.
+
+**Histórico:**
+- 2026-12-28 · planeador · — → Proposta · sugestão (2) do programador da DS-065 (02-desenvolvimento.md, iteração 1)
+
+### DS-071 · Select e DropdownMenu: indicador visível (≥ 3:1) no item realçado
+
+- **Fase do MVP:** Overlays e feedback
+- **Prioridade:** Média
+- **Depende de:** DS-018, DS-026 (ambas `Concluído`)
+- **Estimativa:** M (≤ 1 dia)
+
+**Objetivo:** nos menus e listas o focus fica no item (`data-highlighted` do Radix), mas o único sinal é o fundo `--ds-color-bg-subtle` com `outline: none`. A diferença entre esse fundo e o do menu (`--ds-color-bg-surface`) fica muito abaixo de 3:1, o que põe em causa o 2.4.7 e a regra do projeto (C4: indicador de focus ≥ 3:1 nos dois temas). A tarefa mede o contraste e dá ao item realçado um indicador que cumpre a regra.
+
+**Contexto (verificado no código em 2026-12-28):** `packages/ui/src/DropdownMenu/DropdownMenu.css` (linhas 27–40: `outline: none`, `[data-highlighted]` com `bg-subtle`, `danger` com `danger-subtle`) e `packages/ui/src/Select/Select.css` (linhas 114–119). `packages/tokens/src/contrast-pairs.ts` já garante `color-focus-ring` ≥ 3:1 sobre `bg-canvas`, `bg-surface` e `bg-subtle`, mas não sobre `danger-subtle`. A verificação de focus de `pnpm test:a11y:docs` ignora o conteúdo de overlays (desvio 2 da DS-065), por isso nenhum teste automático mede isto hoje. Sugestão (3) do programador da DS-065 (02-desenvolvimento.md).
+
+**Critérios de aceitação:**
+- [ ] Antes de mudar o CSS, o programador regista em `02-desenvolvimento.md` a razão de contraste entre o fundo do item realçado e o fundo do menu/lista (`bg-subtle` vs `bg-surface`; `danger-subtle` vs `bg-surface`) nos temas claro e escuro.
+- [ ] `.ds-dropdown-menu__item[data-highlighted]` e `.ds-select__item[data-highlighted]` (incluindo a variante `danger` e itens `data-state='checked'`) mostram um indicador com contraste ≥ 3:1 contra o fundo adjacente nos dois temas: anel interior com `--ds-focus-ring-width` e `--ds-color-focus-ring` (ex.: `outline` com `outline-offset` negativo igual à largura, ou `box-shadow: inset`), só com tokens. O fundo atual mantém-se.
+- [ ] O indicador aparece com teclado e com ponteiro (o Radix usa o mesmo `data-highlighted`); itens `data-disabled` nunca o mostram.
+- [ ] O anel não é cortado pelo `overflow` do conteúdo do menu/lista nem pelo raio dos itens (verificado em captura).
+- [ ] `contrast-pairs.ts` ganha o par não textual `color-focus-ring` sobre `color-danger-subtle`; se falhar num tema, a tarefa para e o caso vai para "Decisões para o João" (mudar tokens semânticos é decisão dele).
+- [ ] Página "Accessibility/Conformance": as linhas `Select` e `DropdownMenu` passam a citar 1.4.11 e a dizer como se verifica o indicador.
+- [ ] Changeset `patch` para `@up201905892/ui` (e para `@up201905892/tokens` se `contrast-pairs.ts` for publicado; caso contrário, nenhum para tokens).
+- [ ] C3, C4 e C5 nos dois componentes; G1 a G3 (sem dependências novas).
+
+**Testes exigidos:**
+- Unitários: teste de CSS (como os de `Badge.css.test.ts`) que lê `DropdownMenu.css` e `Select.css` e confirma que cada regra `[data-highlighted]` define `outline`/`box-shadow` com `var(--ds-focus-ring-width)` e `var(--ds-color-focus-ring)` e que nenhuma tem `outline: none` sem substituto; teste de tokens com o par novo em claro e escuro.
+- Acessibilidade e teclado (`play` com `@storybook/test` nas stories `KeyboardInteraction` de `Select` e `DropdownMenu`): abrir com Enter, ArrowDown move o realce, e o item realçado tem `getComputedStyle` com `outline-style` ≠ `none` e largura > 0 (ou `box-shadow` ≠ `none`); Home/End movem o realce e o indicador acompanha; o item desativado é saltado. Mesmo teste na story `DarkTheme` de cada componente.
+- Prova negativa (não commitada): repor `outline: none` sem substituto faz o teste de CSS e o `play` falharem.
+- Visual/Storybook: capturas (em `apps/docs/coverage/qa/`, não commitadas) de `KeyboardInteraction` e `DarkTheme` de `Select` e `DropdownMenu` com um item realçado, incluindo `DangerItem`.
+
+**Fora de âmbito:** Tabs, RadioGroup e Accordion (têm `:focus-visible` próprio); mudar valores de tokens semânticos; alargar a verificação de focus de `pnpm test:a11y:docs` ao conteúdo de overlays.
+
+**Histórico:**
+- 2026-12-28 · planeador · — → Proposta · sugestão (3) do programador da DS-065 (02-desenvolvimento.md, iteração 1; desvio 2 nas notas para o testador)
+
+### DS-072 · JSDoc `@example` em cercas de código em `packages/ui` e remoção de `fenceJsxExamples`
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Baixa
+- **Depende de:** DS-065 (`Concluído`)
+- **Estimativa:** M (≤ 1 dia)
+
+**Objetivo:** o `@example` do JSDoc dos componentes tem JSX sem cerca de código. O Storybook mostra-o como HTML real (botões e campos vazios, sem nome) e a DS-065 contornou isso em `apps/docs` com `fenceJsxExamples`. A causa corrige-se na origem: os exemplos passam a estar em cercas `tsx`, o que também melhora o que os editores mostram a quem consome o pacote. O contorno sai do código.
+
+**Contexto (verificado no código em 2026-12-28):** 31 ficheiros de `packages/ui/src` têm `@example` (componentes, `usePagination.ts`, `useTableSort.ts` e três `.stories.tsx`); por exemplo `Button.tsx` (linhas 78–84), onde o parágrafo "Accessibility: …" vem depois do exemplo e fica, para o TypeScript, dentro da tag `@example`. `apps/docs/.storybook/description.ts` (`fenceJsxExamples`) é usado em `DocsPage.tsx` (linha 11) e testado em `apps/docs/src/docs-pages.test.ts` (linhas 54–71). Sugestão (1) do programador da DS-065 (02-desenvolvimento.md).
+
+**Critérios de aceitação:**
+- [ ] Em todos os ficheiros de `packages/ui/src` com `@example`, o exemplo fica entre uma linha `` ```tsx `` e uma linha `` ``` ``, dentro do comentário; o código do exemplo não muda.
+- [ ] Texto em prosa que hoje vem depois do exemplo (ex.: "Accessibility: …") passa para antes de `@example`, para não fazer parte da tag; a partir do fecho da cerca até ao fim do comentário só pode haver linhas vazias ou outra tag `@…`.
+- [ ] O teste de convenções da DS-009 ganha uma regra: em `packages/ui/src/**/*.{ts,tsx}`, cada `@example` é seguido (ignorando linhas vazias do comentário) de `` ```tsx ``, as cercas estão equilibradas em cada bloco de comentário e não há prosa depois do fecho. A regra falha com ficheiro e linha.
+- [ ] `apps/docs/.storybook/description.ts` é apagado; `DocsPage.tsx` passa a usar o `Description` do Storybook sem transformação (ou o bloco por defeito); os testes de `fenceJsxExamples` em `docs-pages.test.ts` são retirados e substituídos por um que confirma que `DocsPage.tsx` não transforma a descrição.
+- [ ] Nas páginas `docs` de Button, IconButton, Field, Input, Textarea e Tooltip o exemplo aparece como bloco de código e não como elementos HTML; `pnpm build:docs && pnpm test:a11y:docs` sai com 0 (sem `button-name`, `nested-interactive`, `aria-prohibited-attr`, `label`, `link-name`, `list`).
+- [ ] O `.d.ts` gerado por `pnpm build` mantém os comentários com as cercas (verificado em `packages/ui/dist` para `Button`).
+- [ ] Se `pnpm check:reference` (DS-068) já existir, sai com 0 (secção de `description.ts` retirada de `docs/technical-reference.md`, referências de `DocsPage.tsx` atualizadas).
+- [ ] Changeset `patch` para `@up201905892/ui` (texto: documentação dos tipos, sem mudança de API).
+- [ ] Nenhuma mudança de comportamento, CSS ou API; G1 a G3 (sem dependências novas).
+
+**Testes exigidos:**
+- Unitários: regra nova do teste de convenções, com casos de exemplo (texto em memória): `@example` com cerca passa; sem cerca falha; cerca por fechar falha; prosa depois do fecho falha; e a regra aplicada ao código real passa.
+- Prova negativa (não commitada), registada em `02-desenvolvimento.md`: tirar a cerca do `@example` de `Button.tsx` faz o teste de convenções falhar e, depois de `pnpm build:docs`, `pnpm test:a11y:docs` falhar com `button-name` na página de Button.
+- Acessibilidade: `pnpm test:a11y:docs` com código 0 (32 páginas × 2 larguras); `pnpm test:a11y` verde.
+- Visual/Storybook: captura (não commitada) da página `docs` de Button com o exemplo em bloco de código.
+
+**Fora de âmbito:** reescrever o conteúdo dos exemplos ou da prosa; `@example` em `packages/icons` e `packages/tokens`; gerar documentação a partir do JSDoc fora do Storybook.
+
+**Histórico:**
+- 2026-12-28 · planeador · — → Proposta · sugestão (1) do programador da DS-065 (02-desenvolvimento.md, iteração 1)
+
+### DS-073 · Páginas `docs` do Storybook no tema escuro e focus de "Show code" ≥ 3:1
+
+- **Fase do MVP:** Documentação
+- **Prioridade:** Média
+- **Depende de:** DS-065 (`Concluído`)
+- **Estimativa:** L (≤ 3 dias)
+
+**Objetivo:** com o tema escuro escolhido na barra do Storybook, a página `docs` continua branca e as stories embebidas usam os tokens escuros, o que dá falhas de contraste (Button `Ghost` 1,04:1; resumo de paginação do DataTable 1,48:1). A página passa a seguir o tema da barra, e a verificação automática corre nos dois temas. Junta-se a correção do indicador de focus do botão "Show code" (~2,9:1), que está nas mesmas páginas e no mesmo `docs.css`.
+
+**Contexto (verificado nos registos e no código em 2026-12-28):** relatório 1 da DS-065 em `03-testing.md`, notas 2 e 4. `apps/docs/.storybook/preview.tsx`: em `viewMode === 'docs'`, `DocsThemeFrame` só muda `data-theme` do `html` e não pinta o fundo nem o texto da página. `apps/docs/.storybook/docs.css` já trata blocos de código, ligações e botões "Copy" (regra `.docblock-source button:focus-visible`), mas não o botão "Show code" das stories (barra interior de 3px `#029cfd` do Storybook, sem `outline`). `pnpm test:a11y:docs` (`apps/docs/scripts/test-a11y-docs.mjs`) corre só no tema por defeito. `@storybook/theming` não é dependência direta de `apps/docs`.
+
+**Critérios de aceitação:**
+- [ ] Com `globals=theme:dark` (barra ou URL), a página `docs` inteira (fundo, títulos, texto, ligações, tabela de props `ArgTypes`, regiões de scroll, blocos "Show code") usa os tokens do tema escuro; com `theme:light` fica como hoje. A mudança faz-se em `apps/docs/.storybook/` (CSS com `var(--ds-*)` sob `[data-theme='dark']` e/ou contentor de docs próprio), sem dependências novas. Se só for possível com uma dependência nova (ex.: `@storybook/theming` direta), a tarefa para e o pedido vai para "Decisões para o João".
+- [ ] As stories com `parameters.theme` próprio continuam desenhadas na sua caixa (DS-065), em qualquer tema da página.
+- [ ] Trocar o tema na barra com a página aberta atualiza a página sem recarregar.
+- [ ] O botão "Show code" mostra com `:focus-visible` um anel com os tokens de focus (`--ds-focus-ring-width`, `--ds-focus-ring-offset`, cor de focus da documentação) com contraste ≥ 3:1 contra a página e contra o fundo da story, nos dois temas. O seletor usado e a razão medida ficam registados em `02-desenvolvimento.md`.
+- [ ] `pnpm test:a11y:docs` passa a correr cada página nos dois temas (32 páginas × 2 larguras × 2 temas, via `globals=theme:dark` no URL do iframe), com as mesmas verificações. A verificação de focus exige `outline` (não só `box-shadow`) também no botão "Show code", como já faz nos botões "Copy". A saída indica o tema em cada falha.
+- [ ] `pnpm test:a11y:docs` sai com 0 depois de `pnpm build && pnpm build:docs`; `pnpm test:a11y`, `:reflow` e `:sizes` continuam verdes.
+- [ ] O guia "Guides/Theming" ganha uma frase a dizer que as páginas de docs seguem o tema da barra (única alteração ao conteúdo MDX).
+- [ ] Nenhuma alteração a `packages/` nem a `.github/`; G1 a G3 (sem dependências novas); sem changeset (`apps/docs` é privado).
+
+**Testes exigidos:**
+- Unitários (`apps/docs/src/docs-pages.test.ts`): o decorador/contentor em modo docs aplica o tema da barra à página; `docs.css` tem regra `:focus-visible` para o botão "Show code" com `var(--ds-focus-ring-*)` e sem `px`; o script de `test:a11y:docs` percorre os dois temas.
+- Acessibilidade: `pnpm test:a11y:docs` com código 0 nos dois temas (número de páginas × larguras × temas no relatório). O testador repete Button e DataTable a 320px e 1280px no tema escuro (zero `color-contrast`) e confirma em captura o fundo escuro da página. Teclado em Button, tema escuro: Tab chega a "Show code" com anel visível; Enter abre o código; Shift+Tab volta sem armadilha.
+- Prova negativa (não commitada), registada em `02-desenvolvimento.md`: desligar a pintura da página no tema escuro faz `pnpm test:a11y:docs` falhar com `color-contrast` em Button e DataTable (tema `dark`); retirar a regra de focus de "Show code" faz a verificação de focus falhar.
+- Visual/Storybook: capturas (em `apps/docs/coverage/qa/`, não commitadas) das páginas Button e DataTable a 320px nos dois temas e de "Show code" com focus.
+
+**Fora de âmbito:** tema escuro na interface do gestor do Storybook (barra lateral, toolbar); páginas MDX além da frase em "Guides/Theming"; componentes de `packages/ui`; atualizar o Storybook de versão principal.
+
+**Histórico:**
+- 2026-12-28 · planeador · — → Proposta · notas 2 e 4 do relatório 1 da DS-065 (03-testing.md), agrupadas por tocarem nas mesmas páginas `docs` e em `apps/docs/.storybook/`

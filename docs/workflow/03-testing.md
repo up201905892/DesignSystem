@@ -2621,3 +2621,367 @@ Nota de método: o ambiente não permitiu criar um clone novo fora do repositór
 2. O contorno de foco medido é o `auto` do browser (`rgb(16,16,16)`), visível sobre o fundo branco.
 
 **Testes adicionados pelo testador:** nenhum (script só em `apps/docs/coverage/qa/`, ignorada pelo git).
+
+### DS-063 · READMEs dos pacotes: ligações para o Storybook publicado — Relatório 1 — 2026-12-25
+
+- **Commit testado:** f2b0711 (no histórico de `develop`; `git status` limpo antes de começar; o registo em `02-desenvolvimento.md` diz "nenhum commit" porque o commit foi feito depois pelo orquestrador, e o hash foi confirmado com `git show --stat`)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, commit externo "Update tokens.test.ts", fora do âmbito). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-063 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 174 + 6 skipped, example 28); repetido `pnpm --filter docs test` com o site construído: 180 passed, 0 skipped | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build`, `pnpm build:docs`, `pnpm build:pages` | ✔ |
+| Pages | `pnpm test:pages` | ✔ (código 0) |
+| Pacotes | `pnpm verify:package` (publint, attw, 9 testes do consumidor; os tarballs incluem os três README) | ✔ |
+
+**Critérios de aceitação:**
+- [x] `packages/ui/README.md`: sem `pnpm storybook`; liga para o "published Storybook" (`?path=/docs/getting-started--docs`) e para "Accessibility conformance" (`?path=/docs/accessibility-conformance--docs`) — `git show f2b0711` e leitura.
+- [x] `packages/tokens/README.md`: secção "Documentation" liga para Colour tokens, Spacing/type/other scales e Light and dark theme; sem `pnpm storybook`. Usa `?path=/story/` porque `Foundations/*` não tem página docs (confirmado no `index.json`).
+- [x] `packages/icons/README.md`: secção "Documentation" nova com a galeria `icons-icons--docs`; "Credits" e "License" mantêm-se.
+- [x] Nenhum dos três contém `pnpm storybook`, `localhost`, `apps/` nem `.mdx` (teste de conteúdo verde; confirmado pela prova negativa).
+- [x] `README.md` da raiz e `apps/docs/README.md` não mudam (`git diff f2b0711~1 f2b0711` sem saída para estes ficheiros).
+- [x] Todas as ligações usam o URL base de `pagesUrl(readRepository())`; o teste exige o prefixo e que qualquer URL `github.io` comece por ele.
+- [x] Ids existentes no `index.json` do `storybook-static` construído: `getting-started--docs`, `accessibility-conformance--docs`, `foundations-colors--colors`, `foundations-scales--spacing`, `foundations-theme--default`, `icons-icons--docs` (verificados com `grep` e pelo teste novo).
+- [x] Texto das ligações descritivo, em inglês, sem "here" nem "click".
+- [x] Changeset `patch` para `ui`, `tokens` e `icons` (`.changeset/ds-063-readme-links.md`).
+- [x] `pnpm verify:package` passa; tarballs com os READMEs.
+- [x] G1 a G3: sem dependências novas; Prettier limpo nos ficheiros da tarefa; commit em inglês com o ID.
+
+**Testes exigidos:**
+- `readme-content.test.ts`: exige a ligação com o URL base, proíbe os quatro textos e mantém a proibição de npm; não é trivial.
+- `pages.test.ts` (ids contra `index.json`): extrai os ids `?path=/docs|story/` dos três READMEs; exige pelo menos um por README; só corre com o site construído (0 skipped depois de `build:pages`).
+- Prova negativa (feita pelo testador, a programadora não a registou; a especificação diz "não commitada", por isso não é entrega): (1) `accessibility-conformance--story` no README do ui faz o teste dos ids falhar (`accessibility-conformance--story: expected false to be true`); (2) `pnpm storybook` no README do icons faz o teste de conteúdo falhar. Ambas as alterações foram repostas; `git status` confirma que só mudou o registo do fluxo.
+- Acessibilidade: títulos sem saltos (a secção nova é `##`); testes da DS-046 verdes.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier), alterado pelo commit externo "Update tokens.test.ts". Fora do âmbito da DS-063; a especificação não pede lint global verde. Convém corrigir antes de o CI correr.
+2. As ligações só abrem depois de o GitHub Pages estar ativo (nota da tarefa; passo do João).
+3. O `02-desenvolvimento.md` não regista a prova negativa; o testador fê-la.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-064 · Páginas MDX do Storybook a 320px: blocos de código focáveis, focus visível nos botões "Copy", nomes próprios das regiões de tabela e `pnpm test:a11y:docs` — Relatório 1 — 2026-12-25
+
+- **Commit testado:** ad5fef8 (no histórico de `develop`; `git status` limpo antes de começar; o registo em `02-desenvolvimento.md` diz "nenhum commit" porque o commit foi feito depois pelo orquestrador; hash confirmado com `git show --stat`)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; commit externo, fora do âmbito; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-064 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 186 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes); `pnpm test:a11y:reflow` (34 suites, 238 testes); `pnpm test:a11y:docs` (4 páginas x 2 larguras, código 0) | ✔ |
+| Build | `pnpm build`, `pnpm build:docs` | ✔ |
+| Browser | script em `apps/docs/coverage/qa/` (não commitado): axe `wcag2a/2aa/21a/21aa`, scrollWidth, nomes das regiões, Tab, setas, capturas, nos dois valores de `globals=theme` | ✔ |
+
+**Critérios de aceitação:**
+- [x] Script `pnpm test:a11y:docs` (raiz e `apps/docs`) — lido `apps/docs/scripts/test-a11y-docs.mjs`: reutiliza `startServer` de `preview-pages.mjs`, páginas do `index.json` (`type: "docs"` + tag `unattached-mdx`, 4 páginas, nada escrito à mão), axe com as quatro tags, `scrollWidth` <= largura, Tab com indicador de focus, `process.exit(1)` com página, largura, regra e seletor. Sem dependências novas (`git diff --stat`: só uma linha em cada `package.json`). Corrido: código 0; com falha provocada, código 1 e lista completa (provas negativas abaixo).
+- [x] (a) A 320px sem `scrollable-region-focusable` — opção "deixa de fazer scroll" (quebra de linha em `.docblock-source pre div`), justificada em `02-desenvolvimento.md`. No browser: 0 elementos com scroll horizontal dentro de `.docblock-source` nas 4 páginas, 320px e 1280px, nos dois valores de tema; axe sem violações. Como não há blocos focáveis, a parte "setas e Tab sem armadilha" aplica-se só às regiões de tabela: com focus na região da conformidade a 320px, ArrowRight levou `scrollLeft` de 0 para 120 (scroll suave) e Tab/Shift+Tab saem e voltam sem armadilha.
+- [x] (d) Botões "Copy" com `:focus-visible` — computado: `outline: 2px solid rgb(37,99,235)`, offset 2px (`--ds-focus-ring-width`, `--ds-focus-ring-offset`, `--ds-color-primary-600`, a mesma cor das tabelas). Contraste calculado: 5,17:1 contra a página branca e 3,30:1 contra o fundo do bloco (#1b1c1d), ambos >= 3:1. Capturas: `ds064-gs-copy-0.png`, `ds064-copy-zoom.png`.
+- [x] (c) Nomes das regiões — árvore de acessibilidade/`aria-label` no browser: Theming "How themes are resolved table", Styling "Classes and data attributes table", Conformance "Components table"; Getting started sem tabelas. Nenhuma região se chama "Table" e não há nomes repetidos (uma região por página; a lógica de repetidos " (1)", " (2)" só é coberta pelo teste unitário). `ariaSnapshot` da página de conformidade: `region "Components table"`.
+- [x] `docs.css` sem comprimentos de `outline` à mão — lido; `.docs-table-scroll:focus-visible` usa `var(--ds-focus-ring-width)` e `var(--ds-focus-ring-offset)`; o teste de configuração exige-o.
+- [x] Conteúdo das quatro páginas MDX não muda — `git diff --stat c549e37 HEAD`: nenhum `.mdx` alterado (só `.storybook/`, scripts, teste, README, `package.json`).
+- [x] `pnpm test:a11y:docs` sai com 0 depois de `pnpm build:docs` — corrido. Pedido do passo para `ci.yml` registado em "Decisões para o João" no `02-desenvolvimento.md`; `.github/` intocado.
+- [x] `apps/docs/README.md` documenta o comando (linha 15 e seguintes).
+- [x] G1 a G3 — sem dependências novas, sem changeset (`apps/docs` privado), Prettier/ESLint/Stylelint limpos nos ficheiros da tarefa, commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/scrollable-table.test.ts` (12 testes): nome do título anterior (`headingName`), `h3` mais próximo, sem título, nomes únicos, nome explícito, nunca "Table", região focável; configuração de `docs.css` (focus dos botões com `var(--ds-focus-ring-*)`, sem `px` em `outline`, quebra de linha). Não triviais.
+- Desvio 1 (sem teste axe com o helper da DS-009 em `apps/docs`): confirmado que `apps/docs` não tem `jsdom` nem `vitest-axe` (`package.json`) e que acrescentá-los violaria G1. A cobertura axe das regiões de tabela e das páginas é feita no browser real por `test:a11y:docs`. Aceite: o requisito é de testes, não de critério de aceitação, e o comportamento está coberto.
+- Desvio 2 (focus nos elementos de `.docblock-source` só conta `outline`): mais estrito do que o critério, e é o que torna possível a prova negativa (o Storybook dá aos "Copy" uma sombra interna). Aceite.
+- Desvio 3 (sufixo " table" nos nomes): o critério pede que o nome derive do título e que "diga o que lista", com "Component conformance" só como exemplo ("ex."). "Components table" deriva do `h2` "Components" e a tabela lista componentes. Aceite (ver sugestão 2).
+- Prova negativa, repetida pelo testador (temporária, reposta; `git status` confirma): (i) `aria-label="Table"` fixo em `ScrollableTable.tsx`: 2 testes falham ("uses the explicit name when there is one" e "is never named Table"). (ii) seletor da quebra de linha estragado (`divX`, no CSS construído em `storybook-static`): `pnpm test:a11y:docs` sai com 1 e lista 16 `scrollable-region-focusable` nas 3 páginas com blocos a 320px. (iii) seletor da regra de focus dos "Copy" estragado: sai com 1, `focus: no indicator on button.css-otxova "Copy"` nas 3 páginas, a 320px e 1280px. Depois de repor, `pnpm test:a11y:docs` volta a 0.
+- Teclado em "Getting started" a 320px: Tab percorre 7 botões "Copy" e 1 botão da página, todos com anel `outline` de 2px, depois as ligações (indicador nativo do Chromium), e sai do documento; Shift+Tab volta atrás.
+- Capturas (não commitadas): `apps/docs/coverage/qa/ds064-gs-copy-0.png`, `ds064-copy-zoom.png`, `ds064-conformance-table-focus.png`.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha por `packages/tokens/src/tokens.test.ts` (Prettier), commit externo, fora do âmbito (indicado pelo João).
+2. O anel do botão "Copy" fica cortado nos lados direito e inferior, porque o botão está encostado ao canto do bloco, que tem `overflow` escondido (`ds064-copy-zoom.png`). Os lados superior e esquerdo mostram o anel completo, por isso o indicador é visível e cumpre o critério; os testes só leem o `outline` computado e não o detetariam.
+3. Os testes não cobrem a derivação do nome no DOM (o `useLayoutEffect` de `ScrollableTable`): se fosse removido, os testes unitários e `test:a11y:docs` continuariam verdes e todas as regiões ficariam "Data table". Verifiquei o comportamento real no browser; convém que `test:a11y:docs` passe a falhar com regiões sem nome próprio, repetidas ou chamadas "Table".
+4. O nome "Components table" é descritivo mas genérico; um `h2` mais específico ou um nome explícito (alteração ao MDX) diria melhor o que a tabela lista.
+5. O 02-desenvolvimento.md refere "nenhum commit" (modo autónomo); o commit é ad5fef8.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-065 · Páginas `docs` dos componentes (autodocs) a 320px e 1280px: auditoria axe e reflow — Relatório 1 — 2026-12-28
+
+- **Commit testado:** 5926f17 (mais 5730854, só registo de fluxo)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; ficheiro externo à tarefa, já assinalado nos relatórios da DS-064 e na iteração do programador; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-065 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 197 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y`, `:reflow`, `:sizes` (34 suites, 238 testes cada); `pnpm test:a11y:docs` (32 páginas x 2 larguras, código 0, corrido 2 vezes com resultado verde, antes e depois da prova negativa) | ✔ |
+| Build | `pnpm build`, `pnpm build:docs` | ✔ |
+| Browser | script em `apps/docs/coverage/qa/` (não commitado, ignorado pelo git; a pasta temporária fora do repositório foi recusada pelas permissões): axe `wcag2a/2aa/21a/21aa`, `scrollWidth`, regiões, Tab, setas, capturas; Button, Table, DataTable, Icons a 320px e 1280px | ✔ no tema claro (ver nota 2 para o escuro) |
+
+**Critérios de aceitação:**
+- [x] `pnpm test:a11y:docs` cobre todas as páginas `docs` lidas do `index.json` — lido o script: filtra `entry.type === 'docs'` (sem lista à mão), axe com as quatro tags, `scrollWidth` a 320px e 1280px, focus visível por Tab. `index.json` tem 32 entradas `docs` (4 MDX, 27 de componentes, `icons-icons`); não existem entradas `docs` de fundações (as páginas de Foundations são só stories), logo nada ficou por cobrir. Corrido: 32 páginas x 2 larguras, código 0.
+- [x] Auditoria registada antes de corrigir — tabela em `02-desenvolvimento.md` (página/regra/largura/origem, resumo por regra com nós). Aceite o resumo por regra; a tabela por página está em `coverage/qa/` (não commitada).
+- [x] Violações do repositório corrigidas sem mudar `packages/ui` além de stories — `git show --stat 5926f17`: em `packages/ui` só `Select/Select.stories.tsx`; nenhum componente, `.css`, API ou `package.json`. Nada em `.github/`, `.claude/`.
+- [x] Tabela de props por configuração do Storybook — `parameters.docs.page: DocsPage` em `preview.tsx`, `ArgTypes` no lugar de `Controls`; no browser, 0 widgets de controlo (`input/select/textarea/button`) na tabela e linhas de props com descrição (Button 11, DataTable 15, Table 4, Icons 2). Descrições JSDoc mantidas.
+- [x] Reflow — `scrollWidth` = 320 (e 1280) nas quatro páginas da amostra, nos dois valores de `globals=theme`; tabela de props em `div[role=region][aria-label=Props][tabindex=0]` (`scrollWidth` 436 > `clientWidth` 280 em Button). As tabelas de `Table`/`DataTable` das stories estão em regiões focáveis com nome (`Team members`, `Sortable team members`; as de `DataTable` pelo `aria-labelledby` da legenda "People").
+- [x] Exceções — não há nenhuma: `pnpm test:a11y:docs` passa sem lista; teste confirma que o script não contém lista de exceções. Os testes de exceções e da secção "Known limitations" não se aplicam (a lista é vazia). Aceite.
+- [x] `pnpm test:a11y:docs` com 0; `test:a11y`, `:reflow`, `:sizes` verdes — corridos.
+- [x] Sem alterações a `packages/ui` (exceto story), `.css` ou `.github/` — `git show --stat`.
+- [x] G1 a G3 — `git show --stat 5926f17`: nenhum `package.json`, nenhum changeset (`apps/docs` privado), commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/docs-pages.test.ts` (11 testes): `parameters.docs.page` definido em `preview.tsx`; `DocsPage` usa `ArgTypes` e nunca `Controls`; mantém Title/Subtitle/Primary/Stories/Description; `ScrollRegion` renderiza `role="region"`, `aria-label` e `tabindex="0"`; moldura de tema em docs; `fenceJsxExamples` (3 casos); o script lê `type === 'docs'` e não tem lista de exceções; Select fechado em docs. São testes sobre o texto-fonte (`?raw`), por isso só detetam a configuração e não o resultado no browser; o resultado é coberto por `test:a11y:docs`. Aceite.
+- Prova negativa (temporária, reposta; `git status` limpo): `Controls` no lugar de `ArgTypes` em `DocsPage.tsx`: `docs-pages.test.ts` falha 2 testes; depois de `pnpm build:docs`, `pnpm test:a11y:docs` sai com 1 e lista `aria-allowed-attr`, `select-name`, `color-contrast` (`.rejt-*`) e `list` em muitas páginas, a 320px e 1280px. Reposto e reconstruído: volta a 0. A prova da lista de exceções não se aplica (não há lista).
+- Teclado em `Table` a 320px: Tab percorre os botões da página, a região "Team members" e "Show code" de cada story, a região "Props" (outline sólido de 2px), depois as regiões ordenáveis e os botões "Name/Role/Balance/Joined"; nenhuma armadilha. Com focus em "Props", ArrowRight x2 move `scrollLeft` de 0 para 80 (máximo 86); Shift+Tab sai da região e Tab volta a entrar.
+- Capturas (não commitadas): `apps/docs/coverage/qa/ds065-components-button-320.png`, `ds065-components-datatable-320.png`, `ds065-table-props-focus-320.png`, `ds065-showcode-focus.png`.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), ficheiro fora do âmbito, igual ao relatório 1 da DS-064.
+2. Tema escuro: com `globals=theme:dark` a página `docs` continua branca (fora de âmbito: "tema escuro nas páginas de docs") e as stories embebidas usam os tokens escuros, o que dá `color-contrast` em Button (1 nó, `Ghost`, 1,04:1) e DataTable (7 nós, resumo da paginação a 1,48:1) a 320px e 1280px. Não afeta `test:a11y:docs`, que corre no tema por defeito. Sugestão ao planeador: tarefa para pintar a página `docs` com o tema do toolbar ou desligar o toggle de tema nas páginas `docs`.
+3. A verificação de focus ignora o conteúdo de overlays abertos por stories (desvio 2 do programador). Aceite: esse conteúdo é auditado com focus por `pnpm test:a11y`.
+4. O indicador de focus de "Show code" é uma barra interior de 3px `#029cfd` (sombra do Storybook, sem `outline`), cerca de 2,9:1 contra o branco. Visível e sem exigência de contraste no WCAG 2.1 AA para o indicador, mas abaixo dos 3:1 que o projeto usa nos seus próprios anéis; vem do código do Storybook.
+5. O passo `pnpm test:a11y:docs` no `ci.yml` é pedido ao João (`.github/` não é dos agentes); consta de "Decisões para o João" em `02-desenvolvimento.md`.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-067 · `pnpm test:pages`: seguir a ligação "Live example" a partir de "Getting started" — Relatório 1 — 2026-12-28
+
+- **Commit testado:** 0c2676c (mais 9e01db4, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; ficheiro fora da tarefa, igual aos relatórios das DS-064 e DS-065; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-067 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 204, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pages | `pnpm build:pages` e `pnpm test:pages` | ✔ código 0 ("test:pages passed") |
+
+**Critérios de aceitação:**
+- [x] Passo novo (5) em `test-pages.mjs` — lido o código: abre `?path=/docs/getting-started--docs`, `frameLocator('#storybook-preview-iframe').getByRole('link', { name: 'Live example' })`, clica, `page.waitForURL` com `url.href === ${origin}${base}example/` (comparação exata) e h1 "Overview" visível. Corrido: passa.
+- [x] Volta com teclado — `link.focus()` + `keyboard.press('Enter')`, mesmo URL e h1 (o ciclo `['click','keyboard']` cobre os dois).
+- [x] `page.reload()` e "Overview" visível — feito após a volta do clique (desvio documentado pelo programador: a volta de teclado termina no mesmo URL; aceite, a prova de navegação real fica feita uma vez).
+- [x] Mensagens por condição e código ≠ 0 — três ramos distintos em `failures` (ligação não encontrada, URL de topo errado com o URL obtido, h1 ausente), mais o de reload; o `response >= 400` mantém-se. Prova negativa feita por mim (ver abaixo): código 1 com a mensagem do passo novo.
+- [x] `preview-pages.mjs` — pasta sem `/` final dentro de `base` dá 301 com `Location` com `/` e query preservada; raiz sem barra mantém o 301 para `base`; ficheiros sem redirecionamento (lido o código e coberto pelo teste unitário).
+- [x] Comentário de cabeçalho de `test-pages.mjs` lista o passo 5.
+- [x] `pnpm build:pages && pnpm test:pages` sai com 0 — corrido (duas vezes, antes e depois da prova negativa).
+- [x] Nenhum ficheiro de `.github/`, `packages/`, `apps/example/` nem `getting-started.mdx` mudou — `git diff --stat 5926f17 HEAD` sobre esses caminhos vazio; `git show --stat 0c2676c` só toca `apps/docs/scripts/*` e `pages.test.ts`.
+- [x] G1 a G3 — sem `package.json` alterado, sem dependências novas, sem changeset (`apps/docs` privado), commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/pages.test.ts`, bloco "preview server folder redirects": `startServer` sobre pasta temporária com `sub/index.html`; cobre `sub` (301 e `Location` `<base>sub/`), `sub?x=1` (301, `<base>sub/?x=1`), `sub/` (200), `sub/index.html` (200) e `/repo` sem barra (301 para `<base>`). Verificam estado e cabeçalho, não são triviais. Passam (docs 204 testes).
+- Prova negativa (temporária, reposta; confirmado por `git status` e novo `build:pages`): troquei a âncora por `[Live example](./example/)`, `pnpm build:pages` e `pnpm test:pages` deu código 1 com "live example (click): top window is at http://127.0.0.1:6008/example/, expected http://127.0.0.1:6008/DesignSystem/example/" (e a mesma para teclado). Âncora reposta, `pnpm build:pages && pnpm test:pages` volta a código 0.
+- Acessibilidade: a ligação é encontrada por papel e nome acessível, não por seletor CSS; focus + Enter fazem parte do passo.
+- Visual/Storybook: não aplicável; `pnpm test:a11y` verde.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; continua por corrigir (sugestão ao planeador já registada).
+2. Não consegui correr a variante `PAGES_SERVE_ROOT=1 pnpm test:pages`: o comando com prefixo de variável de ambiente foi recusado pelas permissões ("This command requires approval"). Não é necessária para os critérios; a prova negativa da âncora cobre o caminho de falha.
+3. O teste unitário usa uma porta aleatória entre 6100 e 6899; risco mínimo de colisão, sem impacto observado.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-068 · `pnpm check:reference`: verificação automática da referência técnica (cobertura, `path:line` e estrutura) — Relatório 1 — 2026-12-29
+
+- **Commit testado:** 7ff8edc (mais c027ebd, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; ficheiro fora da tarefa, igual aos relatórios das DS-064, DS-065 e DS-067; nota 1). ESLint, Stylelint e Prettier não apontam nenhum ficheiro da DS-068 |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 219 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Referência | `pnpm check:reference` | ✔ código 0: `389 files, 852 references, 0 problems` |
+
+**Critérios de aceitação:**
+- [x] `scripts/check-reference.mjs` e `pnpm check:reference` — `package.json` ganha só essa linha (`git diff 7ff8edc~1 7ff8edc -- package.json`); script em Node puro, sem dependências novas; corrido.
+- [x] Verificações (a), (b), (c) sem parar no primeiro erro — cobertas pelos testes de relatório ("lists the problems grouped by check": dois problemas em (a) e (b) no mesmo resultado) e pela prova negativa.
+- [x] Saída e códigos — código 0 com a linha de resumo; com uma referência alterada, código 1, lista agrupada por `(b) references` e resumo `... 1 problems` (prova negativa abaixo).
+- [x] Funções puras exportadas e `scripts/check-reference.d.mts` presentes; `pnpm typecheck` verde; os testes importam-nas.
+- [x] Fora de `pnpm test` — o script `test` não o inclui; os testes usam só dados de exemplo.
+- [x] Sai com 0 sobre o repositório real — corrido.
+- [x] Introdução de `docs/technical-reference.md` (linha 10) menciona `pnpm check:reference`; `docs/workflow/` só aparece como exclusão, não como fonte do formato.
+- [x] Nada em `.claude/`, `.github/` ou `CLAUDE.md` — `git show --stat 7ff8edc` só toca 5 ficheiros (teste, referência, `package.json`, `.d.mts`, `.mjs`).
+- [x] G1 a G3 — sem dependências novas, sem changeset (nenhum pacote publicado muda), commit em inglês com o ID.
+
+**Testes exigidos:**
+- `apps/docs/src/check-reference.test.ts` (21 casos, lidos um a um): cobertura (em falta, a mais, quatro exclusões, duplicado, completo), referências (certa, desviada com sugestão, ficheiro inexistente, além do fim, reexportação em várias linhas e de tipo, seletor CSS, prefixo de outra classe, chave JSON de topo e aninhada), estrutura (sem Tasks, teste com duas linhas, grupos fora de ordem) e relatório. Verificam conteúdo das mensagens e não só ausência de erro; não são triviais. Passam.
+- Verificação independente: `grep -c "^### "` dá 389 secções (iguais aos 389 ficheiros da lista `git ls-files` com as exclusões, via `git ls-files` com `:(exclude)`) e um `grep -cE` sobre as linhas de referência dá 852; coincide com o script (389 files, 852 references).
+- Prova negativa minha (temporária, reposta): `useTableSort.ts:70` passado a `:71` em `docs/technical-reference.md` deu código 1 com "(b) references: 1 problem(s)" e "the declaration is at line 70". Reposto; `git status` mostra apenas os ficheiros de registo de fluxo.
+- Acessibilidade e Storybook: não aplicável (sem browser), conforme a especificação.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; continua por corrigir.
+2. A verificação (b) aceita o nome em qualquer parte da linha (como a especificação); não confirma que é a primeira ocorrência de um seletor CSS (assinalado pelo programador).
+3. A coluna **Tasks** não é verificada (fora de âmbito); as secções antigas que as DS-065 e DS-067 tocaram não listam esses IDs.
+4. O `pnpm check:reference` na regra do `finalizador` e no `ci.yml` fica como decisão do João (já registada por o programador).
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — Relatório 1 — 2026-12-29
+
+- **Commit testado:** 22bbf36 (mais a3b857a, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, fora da tarefa; nota 1). Nenhum ficheiro da DS-066 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 226 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pacote | `pnpm verify:package` | ✔ (mas os tarballs não têm CHANGELOG; falha 1) |
+| Referência | `pnpm check:reference` | ✔ `390 files, 852 references, 0 problems` |
+| Changesets | `pnpm changeset status` | ✔ patch em icons, tokens e ui, igual ao antes |
+
+**Critérios de aceitação:**
+- [x] CHANGELOG de `tokens` — lido o ficheiro: a entrada `51a7049` descreve temas claro e escuro, paleta, escalas, larguras de borda, anel de focus, sombras semânticas e exportação TypeScript; sem componentes nem props.
+- [x] CHANGELOG de `icons` — a entrada descreve subconjunto do Lucide, componentes React, `size`, `title` e `aria-hidden` por omissão; "Patch Changes" (`f223b83`) mantém-se.
+- [x] `packages/ui/CHANGELOG.md` não muda — `git diff 22bbf36~1 HEAD -- packages/ui` vazio.
+- [x] Títulos, secções e hashes mantêm-se — diff do commit só altera o corpo de `51a7049`.
+- [x] Versões, `.changeset/` e lockfile sem alterações (diff vazio); `changeset status` igual.
+- [ ] `pnpm verify:package` passa e os tarballs incluem os CHANGELOG corrigidos — FALHA parcial: `verify:package` passa, mas a lista "Tarball Contents" de `tokens` (dist/*, LICENSE, package.json, README.md) e de `icons` (dist/*, LICENSE, LICENSE-LUCIDE, package.json, README.md) não contém `CHANGELOG.md`. O campo `files` de ambos (`["dist"]` e `["dist","LICENSE-LUCIDE"]`) não o inclui e o npm/pnpm não o acrescenta sozinho. Os textos corrigidos não chegam, por isso, ao tarball nem à página do npm.
+- [x] G1 a G3 — sem dependências novas; Prettier não aponta os Markdown alterados nem o teste.
+
+**Testes exigidos:**
+- `apps/docs/src/changelogs.test.ts` (7 casos, lidos um a um): lista de exportações lida de `packages/ui/src/index.ts`; versão 1.0.0 igual ao `package.json`; três secções presentes; nenhuma exportação do `ui` nem `sideOffset`, `focusableWhenDisabled`, `colSpan` na secção 1.0.0. Verificam conteúdo; não são triviais. Passam.
+- Prova negativa: a do programador está registada em 02-desenvolvimento.md; não repeti (o teste compara listas e o caso `toEqual([])` mostra os nomes encontrados).
+- Acessibilidade e Storybook: não aplicável.
+
+**Falhas encontradas:**
+1. Os tarballs de `@up201905892/tokens` e `@up201905892/icons` não incluem `CHANGELOG.md`. Reproduzir: `pnpm verify:package` e ver "Tarball Contents" (ou `pnpm --filter @up201905892/tokens pack`). Esperado (critério 6): CHANGELOG corrigido no tarball. Obtido: ausente. Ficheiros prováveis: `packages/tokens/package.json` e `packages/icons/package.json` (campo `files`), ou a especificação do critério, se o João decidir que o CHANGELOG não deve ir no pacote (decisão a registar).
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente; igual aos relatórios anteriores.
+2. O texto de `tokens` menciona "Stylelint rejects literal lengths" (regra do repositório, não conteúdo do pacote); não viola o critério, mas é ruído para quem lê o npm.
+3. A entrada "Major Changes" de `tokens` e `icons` fala em "components, props, design tokens and icons"; é texto genérico mantido pelo critério 4.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — Relatório 2 — 2026-12-29
+
+- **Commit testado:** 5b87237 (mais 79ac14d, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Reprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, fora da tarefa; nota 1). Nenhum ficheiro da DS-066 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 226 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pacote | `pnpm verify:package` | ✔ ("Tarball Contents" de `tokens` e `icons` já inclui `CHANGELOG.md`; publint e attw sem problemas; consumidor 9/9) |
+| Referência | `pnpm check:reference` | ✘ 2 problemas (falha 1) |
+| Changesets | `pnpm changeset status` | ✔ patch em icons, tokens e ui, igual ao antes |
+
+**Falha 1 do relatório 1 (tarballs sem CHANGELOG):** corrigida. `files` de `tokens` e `icons` inclui `CHANGELOG.md`; `verify-package.mjs` exige-o nesses dois tarballs.
+
+**Critérios de aceitação:**
+- [x] CHANGELOG de `tokens` — verificado no relatório 1; ficheiro não mudou desde 22bbf36 (`git diff 22bbf36 HEAD -- packages/tokens/CHANGELOG.md` vazio).
+- [x] CHANGELOG de `icons` — idem; "Patch Changes" mantém-se.
+- [x] `packages/ui/CHANGELOG.md` não muda — sem diferenças desde 22bbf36~1.
+- [x] Títulos, secções e hashes mantêm-se — sem alterações além do corpo de `51a7049`.
+- [x] Versões, `.changeset/` e lockfile sem alterações (`git diff 22bbf36~1 HEAD --stat` só mostra CHANGELOG, `files` dos `package.json` e `package-metadata.test.ts`); `changeset status` igual.
+- [x] `pnpm verify:package` passa e os tarballs incluem os CHANGELOG — lista "Tarball Contents" lida nos dois pacotes.
+- [x] G1 a G3 — sem dependências novas; Prettier não aponta nenhum ficheiro da tarefa.
+
+**Testes exigidos:** `apps/docs/src/changelogs.test.ts` (7 casos) passa e é substantivo (relatório 1). `verify:package` falha agora se faltar o CHANGELOG nos tarballs; `package-metadata.test.ts` atualizado e a passar.
+
+**Falhas encontradas:**
+1. `pnpm check:reference` passou de 0 para 2 problemas. A alteração de 5b87237 a `scripts/verify-package.mjs` (+3 linhas em `checkTarball`) deslocou `leaves` (declaração agora na linha 97) e `main` (linha 103), mas `docs/technical-reference.md` continua a citar `scripts/verify-package.mjs:94` e `:100` (linhas 3439 e 3440). Reproduzir: `pnpm check:reference`. Esperado: `0 problems` (como no relatório 1: `390 files, 852 references, 0 problems`). Obtido: "`leaves` — `scripts/verify-package.mjs:94`: the line does not contain the name (the declaration is at line 97)" e idem `main` (100 → 103). Ficheiro provável: `docs/technical-reference.md` (linhas 3439-3440; a nota do programador diz que não foi alterado). A descrição de `checkTarball` (linha 3438) também pode precisar de referir o CHANGELOG.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente; igual aos relatórios anteriores.
+2. As notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" e "Major Changes" genérico) mantêm-se por decidir.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-066 · CHANGELOG 1.0.0 de `tokens` e `icons`: texto próprio de cada pacote — Relatório 3 — 2026-12-29
+
+- **Commit testado:** bd889f4 (mais d811161, só registo de fluxo); `git status` limpo no início, branch `develop`
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, nenhum commit da DS-066 lhe toca; nota 1). ESLint e Stylelint passam; nenhum ficheiro da DS-066 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 226 + 6 skipped, example 28) | ✔ |
+| Acessibilidade | `pnpm test:a11y` (34 suites, 238 testes) | ✔ |
+| Build | `pnpm build` | ✔ |
+| Pacote | `pnpm verify:package` | ✔ ("Tarball Contents" de `tokens` e `icons` inclui `CHANGELOG.md`; publint e attw sem problemas; consumidor 9/9) |
+| Referência | `pnpm check:reference` | ✔ `390 files, 852 references, 0 problems` |
+| Changesets | `pnpm changeset status` | ✔ patch em icons, tokens e ui, igual ao antes |
+
+**Falha 1 do relatório 2 (`check:reference`):** corrigida. `leaves` (97) e `main` (103) atualizados em `docs/technical-reference.md` e a descrição de `checkTarball` refere o CHANGELOG.
+
+**Critérios de aceitação:**
+- [x] CHANGELOG de `tokens` — lido o diff 22bbf36~1..HEAD: a entrada `51a7049` descreve temas claro e escuro, paleta, escalas, larguras de borda, anel de focus, sombras semânticas e exportação TypeScript; sem componentes nem props.
+- [x] CHANGELOG de `icons` — a entrada descreve subconjunto do Lucide, componentes React, `size`, `title` e `aria-hidden` por omissão; "Patch Changes" não aparece no diff, mantém-se.
+- [x] `packages/ui/CHANGELOG.md` não muda — ausente do `git diff --stat 22bbf36~1 HEAD`.
+- [x] Títulos, secções e hashes mantêm-se — o diff só altera o corpo de `51a7049`.
+- [x] Versões, `.changeset/` e lockfile sem alterações (o diff --stat só mostra CHANGELOG, `files` dos `package.json`, testes, scripts e docs); `changeset status` igual.
+- [x] `pnpm verify:package` passa e os tarballs incluem os CHANGELOG — lista lida nos dois pacotes.
+- [x] G1 a G3 — sem dependências novas; Prettier não aponta nenhum ficheiro da tarefa.
+
+**Testes exigidos:** `apps/docs/src/changelogs.test.ts` (7 casos) passa e é substantivo (relatório 1: lê a lista de exportações de `packages/ui/src/index.ts`, versão igual ao `package.json`, três secções, nomes de componentes e props ausentes). `verify:package` falha se faltar o CHANGELOG nos tarballs; `package-metadata.test.ts` passa. Prova negativa registada pelo programador (02-desenvolvimento.md); não repetida.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; igual aos relatórios anteriores e a tarefas já aprovadas. Sugestão para o planeador: tarefa para o corrigir.
+2. As notas 2 e 3 do relatório 1 (texto "Stylelint rejects…" em `tokens` e "Major Changes" genérico) mantêm-se por decidir.
+
+**Testes adicionados pelo testador:** nenhum.
+
+### DS-069 · Referência técnica: descrições próprias dos seletores CSS — Relatório 1 — 2026-12-30
+
+- **Commit testado:** 54c45de (presente no histórico de `develop`; `git status` limpo antes de começar)
+- **Resultado:** Aprovado
+
+| Verificação | Comando ou método | Resultado |
+| --- | --- | --- |
+| Lint | `pnpm lint` | ✘ só por `packages/tokens/src/tokens.test.ts` (Prettier; pré-existente, fora da tarefa; nota 1). ESLint e Stylelint passam; nenhum ficheiro da DS-069 é apontado |
+| Tipos | `pnpm typecheck` | ✔ |
+| Unitários | `pnpm test` (tokens 92, icons 10, ui 1212, docs 230 + 6 ignorados, example 28) | ✔ (`pages.test.ts` corre depois de `build-storybook`) |
+| Acessibilidade | `pnpm test:a11y` (238 testes, 34 suites) | ✔ (a tarefa não toca em componentes nem stories) |
+| Build | `pnpm build` | ✔ |
+| Referência | `pnpm check:reference` | ✔ (390 ficheiros, 855 referências, 0 problemas) |
+
+**Critérios de aceitação:**
+- [x] Nenhuma linha termina em `— CSS class selector.` — `grep` por "CSS class selector" só encontra a descrição da própria verificação `checkDescriptions`; amostra de 40 descrições lida: uma frase em inglês que nomeia a parte do componente.
+- [x] Estados nomeados — script (fora do repositório; ficheiro temporário removido): por cada `.css`, extraiu `data-*`, `aria-*` e pseudo-classes de estado dos seletores que começam por cada classe e confirmou-os na descrição; 126 entradas, 0 em falta.
+- [x] Patterns coerentes — script nas 36 secções `.css`: `data-*`, `@media` e `var(--ds-` listados só quando o ficheiro os usa; 0 incoerências.
+- [x] Caminhos, linhas e nomes inalterados; sem secções acrescentadas ou removidas — `git diff --stat 54c45de~1 54c45de` (4 ficheiros) e `pnpm check:reference` a 0; as três entradas novas (`checkDescriptions` x2, `GENERIC_DESCRIPTION`) e as linhas deslocadas em `check-reference.mjs/.d.mts` estão descritas em 02-desenvolvimento.md.
+- [x] Verificação (d) em `scripts/check-reference.mjs` — lido o diff: falha com descrição igual a `CSS class selector.` ou vazia (regex aceita descrição vazia para a apanhar); entra no relatório e no código de saída.
+- [x] `pnpm check:reference` sai com 0; Prettier não aponta Markdown nem scripts.
+- [x] Nenhum `.css`, componente, `packages/`, `.claude/`, `.github/` ou `CLAUDE.md` mudou — `git diff --stat 54c45de~1 5fb3cd0 -- .claude .github CLAUDE.md packages` vazio.
+- [x] G1 a G3 — sem alterações a `package.json` nem lockfile; sem changeset.
+
+**Testes exigidos:**
+- [x] Unitários (`apps/docs/src/check-reference.test.ts`, 25 casos): falha com `CSS class selector.`, falha com descrição vazia, passa com descrição própria, aparece no relatório como `(d) descriptions`; não são triviais (verificam mensagens e contagem de problemas).
+- [x] Cobertura dos estados e Patterns: scripts acima, zero em falta, zero incoerências.
+- [x] Amostra manual: 15 classes (Accordion, Alert, Checkbox, Dialog, Select, Table, Tabs, Toast, Pagination, Grid; 10 componentes) conferidas com o `.tsx` (ex.: `ds-accordion__content-inner`, `ds-select__value`, `ds-select__indicator` = `ItemIndicator`, `ds-table__sort-icon`, `ds-tabs__content` = `Tabs.Content`, `ds-toast__action`, `ds-pagination__ellipsis`, `ds-dialog__close`, `ds-alert-close`) e 3 de `apps/example/src/layout.css` (`ds-example-app` = `Tabs` raiz, `ds-example-nav` = `nav`, `ds-example-table` = `DataTable`); descrições correspondem ao elemento.
+- [x] Prova negativa (não commitada): repor `CSS class selector.` em `.ds-accordion__trigger-label` fez `pnpm check:reference` sair com 1 e a mensagem "(d) descriptions: 1 problem(s)"; texto reposto e `git status` sem alterações no documento.
+
+**Falhas encontradas:** nenhuma.
+
+**Notas (não são falhas):**
+1. `pnpm lint` falha só por `packages/tokens/src/tokens.test.ts` (Prettier), pré-existente e fora do âmbito; igual aos relatórios anteriores.
+2. `.ds-grid` e `.ds-stack` têm listas de estados muito longas (todos os `data-gap`/`data-columns`); cumpre o critério, mas é pouco legível.
+
+**Testes adicionados pelo testador:** nenhum.

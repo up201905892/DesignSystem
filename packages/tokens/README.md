@@ -25,7 +25,7 @@ The light theme is the default. Set `data-theme="dark"` on the `<html>` element 
 
 ## Documentation
 
-The token pages (colours, scales, themes) are in the Storybook of the repository, under "Foundations". Run `pnpm storybook` from the repository root.
+The token pages are in the published Storybook, under "Foundations": [Colour tokens](https://up201905892.github.io/DesignSystem/?path=/story/foundations-colors--colors), [Spacing, type and other scales](https://up201905892.github.io/DesignSystem/?path=/story/foundations-scales--spacing) and [Light and dark theme](https://up201905892.github.io/DesignSystem/?path=/story/foundations-theme--default).
 
 ## License
 
